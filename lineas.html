@@ -22,6 +22,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;backg
 #start{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:16px;padding:12px 22px;background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00;cursor:pointer}
 .pop{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(24,52,130,.92);padding:6px 14px;border-radius:12px;font-size:14px;pointer-events:none;animation:fade 2.4s forwards;white-space:nowrap}
 @keyframes fade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+
+#spd{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:14px;padding:10px 0;width:58px;background:#fff;color:#183482;box-shadow:0 5px 0 #A9B8E8;cursor:pointer}
 </style></head><body>
 <div id="top"><h1>Líneas</h1><div id="info">Viajeros <b id="sc">0</b><br>Récord <b id="bs">0</b></div></div>
 <div id="wrap"><canvas id="cv"></canvas>
@@ -56,7 +58,7 @@ function ui(){const bar=document.getElementById('bar');bar.innerHTML='';
   b.className='ln'+(used?'':' free')+(c===selLine?' sel':'');b.style.background=LC[c];b.setAttribute('aria-label','Línea '+(c+1));
   b.onclick=()=>{if(!used)return;selLine=selLine===c?-1:c;ui();};bar.appendChild(b);}
  const d=document.createElement('button');d.id='del';d.textContent='Quitar línea';d.disabled=selLine<0;
- d.onclick=()=>{if(selLine<0)return;const l=lines.find(l=>l.c===selLine);if(l)removeLine(l);selLine=-1;ui();};bar.appendChild(d);
+ d.onclick=()=>{if(selLine<0)return;const l=lines.find(l=>l.c===selLine);if(l)removeLine(l);selLine=-1;ui();};bar.appendChild(d);if(typeof spdBtn==='function')spdBtn();
  document.getElementById('sc').textContent=score;document.getElementById('bs').textContent=Math.max(best,score);}
 function removeLine(l){for(const t of trains.filter(t=>t.l===l)){/* los viajeros bajan en la estación más cercana */const s=nearestOnLine(t);if(s)s.q.push(...t.load);}
  trains=trains.filter(t=>t.l!==l);lines=lines.filter(x=>x!==l);}
@@ -113,13 +115,15 @@ function draw(){ctx.clearRect(0,0,W,H);
   if(s.warn>0){ctx.strokeStyle='rgba(255,149,0,.9)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(s.x,s.y,R+9,-Math.PI/2,-Math.PI/2+s.warn*Math.PI*2);ctx.stroke();}
   ctx.fillStyle='#fff';ctx.strokeStyle='#183482';ctx.lineWidth=3.5;shapePath(s.x,s.y,s.s,R);ctx.fill();ctx.stroke();
   s.q.forEach((p,i)=>{ctx.fillStyle=i>=MAXQ?'#FFB45C':'#D3E2FF';const qx=s.x+R+8+(i%6)*9,qy=s.y-R+4+Math.floor(i/6)*9;shapePath(Math.min(qx,W-6),qy,p,3.3);ctx.fill();});}}
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!over&&!paused){step(dt);saveT+=dt;if(saveT>2){saveT=0;save();}}if(st)draw();requestAnimationFrame(loop);}
+let speed=+(LS.get('speedLineas')||1);if(![1,1.5,2].includes(speed))speed=1;
+function spdBtn(){let b=document.getElementById('spd');if(!b){b=document.createElement('button');b.id='spd';b.setAttribute('aria-label','Velocidad');b.onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;LS.set('speedLineas',speed);spdBtn();};}b.textContent='x'+String(speed).replace('.',',');const bar=document.getElementById('bar');if(b.parentNode!==bar||bar.firstChild!==b)bar.insertBefore(b,bar.firstChild);}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;if(!over&&!paused){step(dt);saveT+=dt;if(saveT>2){saveT=0;save();}}if(st)draw();requestAnimationFrame(loop);}
 function start(){newGame();over=false;paused=false;document.getElementById('over').classList.remove('show');}
 function pause(){if(over||paused)return;paused=true;save();document.getElementById('ovt').textContent='En pausa';document.getElementById('ovp').textContent='Tus líneas te esperan.';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.add('show');}
 document.getElementById('start').onclick=()=>{if(paused){paused=false;document.getElementById('over').classList.remove('show');}else start();};
 addEventListener('message',e=>{if(e.data==='pause')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-requestAnimationFrame(()=>{resize();newGame();restore();ui();requestAnimationFrame(loop);});
+requestAnimationFrame(()=>{resize();newGame();restore();ui();spdBtn();requestAnimationFrame(loop);});
 addEventListener('pagehide',()=>save());
 new ResizeObserver(()=>resize()).observe(cv);
 window.dbg={get s(){return{st,lines,trains,score,over,maxLines}},step,setClock:v=>clock=v};

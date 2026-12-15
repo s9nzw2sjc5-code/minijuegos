@@ -10,7 +10,7 @@ h1{margin:0;font-size:26px;text-shadow:0 3px 0 #183482}
 #info{color:#D3E2FF;font-size:14px;text-align:right}
 #wrap{flex:1;position:relative;min-height:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;background:#5CC28A;box-shadow:0 6px 0 #183482;touch-action:none}
-#bar{display:flex;gap:10px;margin-top:14px;align-items:center;justify-content:center;min-height:50px}
+#bar{display:flex;gap:8px;margin-top:14px;align-items:center;justify-content:center;min-height:50px}
 #bar button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:14px;padding:11px 16px;cursor:pointer}
 #road{background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00}
 #erase{background:#4F7BE8;color:#fff;box-shadow:0 5px 0 #1F429E}
@@ -23,6 +23,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;backg
 #start{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:16px;padding:12px 22px;background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00;cursor:pointer}
 .pop{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(24,52,130,.92);padding:6px 14px;border-radius:12px;font-size:14px;pointer-events:none;animation:fade 2.4s forwards;white-space:nowrap}
 @keyframes fade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+
+#spd{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:14px;padding:10px 0;width:58px;background:#fff;color:#183482;box-shadow:0 5px 0 #A9B8E8;cursor:pointer}
 </style></head><body>
 <div id="top"><h1>Caminos</h1><div id="info">Viajes <b id="sc">0</b><br>Récord <b id="bs">0</b></div></div>
 <div id="wrap"><canvas id="cv"></canvas>
@@ -108,13 +110,15 @@ function draw(){ctx.clearRect(0,0,W,H);const o=oy();
  for(const car of cars){if(car.state==='home'||!car.path)continue;const a=car.path[car.i],b=car.path[Math.min(car.i+1,car.path.length-1)];
   const x=(a[0]+(b[0]-a[0])*car.f)*cell+cell/2,y=o+(a[1]+(b[1]-a[1])*car.f)*cell+cell/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=COLS[car.h.col];ctx.strokeStyle='#fff';ctx.lineWidth=1.5;rr(-cell*.2,-cell*.12,cell*.4,cell*.24,4);ctx.fill();ctx.stroke();ctx.restore();}}
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!over&&!paused){step(dt);saveT+=dt;if(saveT>2){saveT=0;save();}}if(roads)draw();requestAnimationFrame(loop);}
+let speed=+(LS.get('speedCaminos')||1);if(![1,1.5,2].includes(speed))speed=1;
+function spdBtn(){let b=document.getElementById('spd');if(!b){b=document.createElement('button');b.id='spd';b.setAttribute('aria-label','Velocidad');b.onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;LS.set('speedCaminos',speed);spdBtn();};}b.textContent='x'+String(speed).replace('.',',');const bar=document.getElementById('bar');if(b.parentNode!==bar||bar.firstChild!==b)bar.insertBefore(b,bar.firstChild);}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;if(!over&&!paused){step(dt);saveT+=dt;if(saveT>2){saveT=0;save();}}if(roads)draw();requestAnimationFrame(loop);}
 function start(){newGame();over=false;paused=false;document.getElementById('over').classList.add('hide');}
 function pause(){if(over||paused)return;paused=true;save();document.getElementById('ovt').textContent='En pausa';document.getElementById('ovp').textContent='Los coches te esperan.';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.remove('hide');}
 document.getElementById('start').onclick=()=>{if(paused){paused=false;document.getElementById('over').classList.add('hide');}else start();};
 addEventListener('message',e=>{if(e.data==='pause')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-requestAnimationFrame(()=>{resize();newGame();restore();requestAnimationFrame(loop);});
+requestAnimationFrame(()=>{resize();newGame();restore();spdBtn();requestAnimationFrame(loop);});
 addEventListener('pagehide',()=>save());
 new ResizeObserver(()=>resize()).observe(cv);
 window.dbg={get s(){return{roads,houses,dests,cars,score,over,left,cell,NR,oy:oy()}},step};
