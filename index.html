@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4A7BE0">
+<title>Minijuegos</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Minijuegos">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Colección de minijuegos tranquilos para el móvil: un puzzle de encajar bloques en un tablero 8x8, 2048 y un juego de piezas que caen. El menú muestra una miniatura de cada juego con el récord. Estilo azul claro con piezas de colores.">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#4A7BE0,#2A52B8);background-attachment:fixed;color:#fff;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:800;padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+h1{margin:4px 0 2px;font-size:34px;text-shadow:0 3px 0 #183482}
+.sub{margin:0 0 18px;color:#D3E2FF;font-weight:700;font-size:15px}
+.sub{margin-bottom:16px}
+#menu{display:flex;flex-direction:column;gap:16px;max-width:520px;margin:0 auto}
+.card{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:150px;font:inherit;border:0;border-radius:24px;padding:14px;cursor:pointer;overflow:hidden;transition:transform .1s}
+.card:active{transform:translateY(3px)}
+.card[data-g=bloques]{background:#FFD23F;box-shadow:0 6px 0 #C99A00}
+.card[data-g="2048"]{background:#fff;box-shadow:0 6px 0 #1F429E}
+.card[data-g=tetris]{background:#30D5C8;box-shadow:0 6px 0 #1E9A90}
+.mb{display:grid;background:#1F429E;border-radius:12px;padding:5px;gap:3px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.mb i{display:block;border-radius:3px;background:#2E55BE}
+.mb i.f{box-shadow:inset 0 -2px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.3)}
+.mb.n i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:14px;border-radius:7px}
+.side{display:flex;flex-direction:column;gap:8px;align-items:center}
+.mp{display:grid;gap:2px}.mp i{display:block;width:12px;height:12px;border-radius:3px}
+.rec{position:absolute;right:10px;bottom:10px;background:rgba(24,52,130,.85);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:4px 9px}
+.rec:empty{display:none}
+#bar{display:none;align-items:center;height:44px;margin:-12px 0 2px}
+#back{font:inherit;font-weight:800;font-size:15px;color:#183482;background:#FFD23F;border:0;border-radius:14px;padding:8px 14px;box-shadow:0 4px 0 #C99A00;cursor:pointer}
+.gf{display:none;width:100%;border:0;background:transparent}
+.gf.on{display:block;height:calc(100vh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+body.playing{padding:calc(12px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)}
+body.playing #bar{display:flex;padding:0 14px;margin:0 0 4px}
+body.playing #menu,body.playing h1,body.playing .sub{display:none}
+</style></head><body>
+<h1>Minijuegos</h1>
+<p class="sub">Para desconectar un rato</p>
+<div id="menu">
+<button class="card" data-g="bloques" aria-label="Bloques"><div id="t-bloques"></div><span class="rec" id="r-bloques"></span></button>
+<button class="card" data-g="2048" aria-label="2048"><div id="t-2048"></div><span class="rec" id="r-2048"></span></button>
+<button class="card" data-g="tetris" aria-label="Tetris"><div id="t-tetris"></div><span class="rec" id="r-tetris"></span></button>
+</div>
+<div id="bar"><button id="back">← Menú</button></div>
+<iframe id="f-bloques" class="gf" title="Bloques" data-src="bloques.html"></iframe>
+<iframe id="f-2048" class="gf" title="2048" data-src="2048.html"></iframe>
+<iframe id="f-tetris" class="gf" title="Tetris" data-src="tetris.html"></iframe>
+
+<script>
+const frames=[...document.querySelectorAll('.gf')];
+const get=k=>{try{return +(localStorage.getItem(k)||0)}catch(_){return 0}};
+function records(){[['bloques','bloques-best'],['2048','bs2048'],['tetris','bsTetris']].forEach(([g,k])=>{const v=get(k);document.getElementById('r-'+g).textContent=v?'🏆 '+v.toLocaleString('es-ES'):'';});}
+// Miniaturas dibujadas con casillas (sin imágenes externas)
+const C={r:'#E8453C',y:'#FFC53D',g:'#34C759',b:'#2F8CFF',p:'#AF52DE',o:'#FF9500',t:'#30D5C8',k:'#FF5FA2'};
+function board(rows,cell,cls){const d=document.createElement('div');d.className='mb'+(cls?' '+cls:'');d.style.gridTemplateColumns='repeat('+rows[0].length+','+cell+'px)';
+ rows.join('').split('').forEach(ch=>{const i=document.createElement('i');i.style.height=cell+'px';if(C[ch]){i.style.background=C[ch];i.className='f';}d.appendChild(i);});return d;}
+function piece(rows,col){const d=document.createElement('div');d.className='mp';d.style.gridTemplateColumns='repeat('+rows[0].length+',12px)';
+ rows.join('').split('').forEach(ch=>{const i=document.createElement('i');if(ch==='#')i.style.background=C[col];d.appendChild(i);});return d;}
+(function thumbs(){
+ const tb=document.getElementById('t-bloques');tb.style.cssText='display:flex;gap:16px;align-items:center';
+ tb.appendChild(board(['........','..b.....','..bb..k.','r....kkk','rr.g....','yyyyyyy.','pp.ggo.t','pp.ooo.t'],11));
+ const sd=document.createElement('div');sd.className='side';sd.append(piece(['#','#'],'t'),piece(['##','##'],'o'),piece(['#.','##'],'g'));tb.appendChild(sd);
+ const t2=document.getElementById('t-2048');const v=[2,'',4,'', 8,2,'',16, 32,64,4,2, 128,256,512,8];
+ const COL={2:'#2F8CFF',4:'#30D5C8',8:'#34C759',16:'#FFC53D',32:'#FF9500',64:'#E8453C',128:'#AF52DE',256:'#FF5FA2',512:'#8E6A3F'};
+ const g=document.createElement('div');g.className='mb n';g.style.gridTemplateColumns='repeat(4,28px)';
+ v.forEach(n=>{const i=document.createElement('i');i.style.height='26px';if(n){i.textContent=n;i.style.background=COL[n];i.className='f';if(n>=100)i.style.fontSize='10px';}g.appendChild(i);});t2.appendChild(g);
+ const tt=document.getElementById('t-tetris');
+ tt.appendChild(board(['....pp....','.....pp...','..........','..........','y.......bb','yy.oo..tbb','gyyoo.ttbr','ggprrbbbrr','gpppro.bbr'].map(r=>r.replace(/p(?=p)|p/g,m=>m)),11));
+})();
+function open(k){frames.forEach(f=>{const on=f.id==='f-'+k;if(on&&!f.src)f.src=f.dataset.src;f.classList.toggle('on',on);});document.body.classList.add('playing');scrollTo(0,0);}
+function close(){frames.forEach(f=>{f.classList.remove('on');try{f.contentWindow.postMessage('pause','*')}catch(_){}});document.body.classList.remove('playing');records();}
+document.querySelectorAll('.card').forEach(b=>b.onclick=()=>open(b.dataset.g));
+document.getElementById('back').onclick=close;
+records();
+</script></body></html>

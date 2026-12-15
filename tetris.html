@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#2A3FA0,#121C52);color:#fff;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:800;display:flex;flex-direction:column;align-items:center;padding:20px 16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1{margin:0 0 10px;font-size:30px;text-shadow:0 3px 0 #0A1238}
+#info{color:#A9B8E8;margin-bottom:8px;font-size:16px}
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(80vw,300px);aspect-ratio:10/20;background:#0F1A4A;padding:6px;border-radius:16px;box-shadow:inset 0 4px 10px rgba(0,0,0,.4),0 6px 0 #0A1238;position:relative}
+.b{border-radius:4px;background:#1A2868}
+.b.f{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.3)}
+#pad{display:grid;grid-template-columns:repeat(4,68px);gap:10px;margin-top:16px}
+button{font:inherit;font-weight:800;border:0;border-radius:16px;background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00;font-size:24px;height:58px;cursor:pointer}
+button.alt{background:#2F4BB5;color:#fff;box-shadow:0 5px 0 #1A2B7A}
+#start{margin-top:14px;padding:12px 22px;font-size:17px;height:auto}
+#over{position:absolute;inset:0;background:rgba(10,18,60,.82);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;border-radius:16px}
+#over.show{display:flex}
+
+/* v2 */
+:root{--tw:min(80vw,300px,calc((100vh - 200px) / 2))}
+@supports (height:100dvh){:root{--tw:min(80vw,300px,calc((100dvh - 200px) / 2))}}
+html,body{height:100%;background:transparent}
+body{background:transparent;padding:6px 12px 10px;min-height:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+#top{display:flex;align-items:baseline;justify-content:space-between;width:max(var(--tw),260px);margin-bottom:8px}
+h1{margin:0;font-size:26px;text-shadow:0 3px 0 #183482}
+#info{margin:0;color:#D3E2FF;font-size:14px;text-align:right}
+#board{width:var(--tw);background:#1F429E;box-shadow:inset 0 4px 10px rgba(0,0,0,.25),0 6px 0 #183482;gap:2px;padding:5px;border-radius:14px}
+.b{background:#2E55BE;border-radius:3px}
+#pad{grid-template-columns:repeat(4,60px);gap:8px;margin-top:12px}
+#pad button{height:52px}
+button.alt{background:#4F7BE8;box-shadow:0 5px 0 #1F429E}
+#drop{margin-top:10px !important;width:264px !important;height:46px !important}
+#over{background:rgba(31,66,158,.88)}
+</style></head><body>
+<div id="top"><h1>Tetris</h1><div id="info">Puntos <b id="sc">0</b> · Líneas <b id="ln">0</b><br>Récord <b id="bs">0</b></div></div>
+<div id="board"><div id="over"><b id="ovt" style="font-size:20px">Tetris</b><button id="start">Empezar</button></div></div>
+<div id="pad">
+ <button class="alt" data-k="L">←</button><button class="alt" data-k="R">→</button><button class="alt" data-k="rot">↻</button><button class="alt" data-k="D">↓</button>
+</div>
+<button id="drop" style="margin-top:12px;width:228px;height:52px;font-size:18px">Dejar caer</button>
+<script>
+const W=10,H=20,COL={I:'#30D5C8',O:'#FFC53D',T:'#AF52DE',S:'#34C759',Z:'#E8453C',J:'#2F8CFF',L:'#FF9500'};
+const SH={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]};
+const names=Object.keys(SH);const pick=()=>names[Math.floor(Math.random()*names.length)];
+const board=document.getElementById('board');const cells=[];
+for(let i=0;i<W*H;i++){const d=document.createElement('div');d.className='b';board.insertBefore(d,document.getElementById('over'));cells.push(d);}
+const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+let B,cur,nxt,score,lines,over=true,timer,paused=false,best=+(LS.get('bsTetris')||0);
+const rot=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse());
+function ok(m,x,y){return m.every((row,i)=>row.every((v,j)=>!v||(x+j>=0&&x+j<W&&y+i<H&&(y+i<0||!B[y+i][x+j]))));}
+function spawn(){cur={n:nxt,m:SH[nxt].map(r=>r.slice()),x:3,y:-1};nxt=pick();if(!ok(cur.m,cur.x,cur.y))endGame();}
+function lock(){cur.m.forEach((row,i)=>row.forEach((v,j)=>{if(v&&cur.y+i>=0)B[cur.y+i][cur.x+j]=COL[cur.n];}));
+ let n=0;B=B.filter(r=>{const full=r.every(Boolean);if(full)n++;return!full;});while(B.length<H)B.unshift(Array(W).fill(0));
+ lines+=n;score+=[0,100,300,500,800][n];spawn();draw();}
+function move(dx,dy){if(over||paused)return;if(ok(cur.m,cur.x+dx,cur.y+dy)){cur.x+=dx;cur.y+=dy;}else if(dy===1){lock();return;}draw();}
+function rotate(){if(over||paused)return;const r=rot(cur.m);for(const k of[0,-1,1,-2,2])if(ok(r,cur.x+k,cur.y)){cur.m=r;cur.x+=k;break;}draw();}
+function drop(){if(over||paused)return;while(ok(cur.m,cur.x,cur.y+1))cur.y++;lock();}
+function draw(){const view=B.map(r=>r.slice());cur.m.forEach((row,i)=>row.forEach((v,j)=>{const y=cur.y+i,x=cur.x+j;if(v&&y>=0&&y<H&&x>=0&&x<W)view[y][x]=COL[cur.n];}));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=view[y][x];const el=cells[y*W+x];el.className='b'+(v?' f':'');el.style.background=v||'';}
+ document.getElementById('sc').textContent=score;if(score>best){best=score;LS.set('bsTetris',best);}document.getElementById('bs').textContent=best;document.getElementById('ln').textContent=lines;}
+function endGame(){over=true;clearInterval(timer);document.getElementById('ovt').textContent='Fin de partida';document.getElementById('start').textContent='Jugar de nuevo';document.getElementById('over').classList.add('show');}
+function pause(){if(over||paused)return;paused=true;clearInterval(timer);document.getElementById('ovt').textContent='En pausa';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.add('show');}
+function resume(){paused=false;document.getElementById('over').classList.remove('show');clearInterval(timer);timer=setInterval(()=>move(0,1),550);}
+addEventListener('message',e=>{if(e.data==='pause')pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+function start(){B=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;over=false;nxt=pick();spawn();
+ document.getElementById('over').classList.remove('show');draw();clearInterval(timer);timer=setInterval(()=>move(0,1),550);}
+const KEY={ArrowLeft:()=>move(-1,0),ArrowRight:()=>move(1,0),ArrowDown:()=>move(0,1),ArrowUp:rotate,' ':drop};
+addEventListener('keydown',e=>{if(KEY[e.key]){e.preventDefault();KEY[e.key]();}});
+document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>({L:()=>move(-1,0),R:()=>move(1,0),D:()=>move(0,1),rot:rotate})[b.dataset.k]());
+document.getElementById('drop').onclick=drop;
+document.getElementById('start').onclick=()=>paused?resume():start();
+B=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;nxt=pick();cur={n:'O',m:[[0]],x:0,y:0};draw();document.getElementById('over').classList.add('show');
+</script></body></html>
