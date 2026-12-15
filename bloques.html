@@ -192,7 +192,8 @@ function pieceDom(p) { const g = document.createElement("div"); g.className = "p
   for (const row of VARS[p].rows) for (const ch of row) { const i = document.createElement("i"); if (ch === "#") i.style.background = COLS[VARS[p].fam]; else i.className = "e"; g.appendChild(i); }
   return g; }
 
-function render() { renderBoard(); renderTray(); renderStats(); }
+function save() { if (over) { LS.set("bloques-save", ""); return; } LS.set("bloques-save", JSON.stringify({ board, pieces, score, lines, revives, streak })); }
+function render() { renderBoard(); renderTray(); renderStats(); if (!drag) save(); }
 function renderBoard() {
   const bd = document.getElementById("board"); bd.innerHTML = "";
   const pv = drag ? pieces[drag.k] : (sel >= 0 ? pieces[sel] : null);
@@ -297,7 +298,9 @@ document.getElementById("fit").onclick = () => {
   if (!fits(board, pieces[sel], r, c)) { msg = "Ahí no cabe"; render(); return; }
   place(sel, r, c);
 };
-newGame();
+(function restore() { try { const s = JSON.parse(LS.get("bloques-save") || "null");
+  if (s && Array.isArray(s.board) && s.board.length === N * N && Array.isArray(s.pieces)) { newGame(); board = s.board; pieces = s.pieces; score = s.score; lines = s.lines; revives = s.revives; streak = s.streak;
+    if (pieces.every(p => p === null)) pieces = deal(); sel = pieces.findIndex(p => p !== null); render(); checkOver(); return; } } catch (_) {} newGame(); })();
 </script>
 </body>
 </html>

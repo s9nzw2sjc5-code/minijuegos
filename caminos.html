@@ -61,7 +61,7 @@ function line(a,b){/* rellena casillas entre dos puntos para trazos rápidos */l
 cv.addEventListener('pointerdown',e=>{if(over||paused)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=cellAt(e);drag={last:p};if(p)paint(...p);});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=cellAt(e);if(!p)return;if(!drag.last){drag.last=p;paint(...p);return;}
  if(p[0]===drag.last[0]&&p[1]===drag.last[1])return;for(const q of line(drag.last,p))paint(...q);drag.last=p;});
-const endDrag=()=>{drag=null;};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+const endDrag=()=>{if(drag)save();drag=null;};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 function bfs(from,to){const goal=key(to.c,to.r),prev=new Map([[key(from.c,from.r),null]]),qu=[[from.c,from.r]];
  while(qu.length){const [c,r]=qu.shift();if(key(c,r)===goal){const path=[];let k=goal;while(k){path.unshift(k.split(',').map(Number));k=prev.get(k);}return path;}
   for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const nc=c+dc,nr=r+dr,k=key(nc,nr);if(prev.has(k))continue;if(roads.has(k)||k===goal){prev.set(k,key(c,r));qu.push([nc,nr]);}}}return null;}
@@ -77,7 +77,12 @@ function step(dt){clock+=dt;
   car.f+=sp;while(car.f>=1&&car.state!=='home'){car.f-=1;car.i++;if(car.i>=car.path.length-1){
    if(car.state==='go'){const d=car.d;d.res--;d.pins=Math.max(0,d.pins-1);score++;if(score>best){best=score;LS.set('bsCaminos',best);}ui();car.path=car.path.slice().reverse();car.i=0;car.state='back';}
    else{car.state='home';car.wait=.4;car.f=0;}}}}}
-function end(){over=true;document.getElementById('ovt').textContent='Un edificio se cansó de esperar';document.getElementById('ovp').textContent=score+' viajes hechos. ¡Buen paseo!';document.getElementById('start').textContent='Jugar de nuevo';document.getElementById('over').classList.remove('hide');}
+function save(){if(over){LS.set('saveCaminos','');return;}LS.set('saveCaminos',JSON.stringify({NR,roads:[...roads],houses,dests,cars:cars.map(c=>({...c,h:houses.indexOf(c.h),d:c.d?dests.indexOf(c.d):-1})),score,clock,left,nextH,nextD,nextTiles}));}
+function restore(){try{const s=JSON.parse(LS.get('saveCaminos')||'null');if(!s||!s.houses)return false;
+ roads=new Set(s.roads.filter(k=>+k.split(',')[1]<NR));houses=s.houses;dests=s.dests;cars=s.cars.map(c=>({...c,h:houses[c.h],d:c.d>=0?dests[c.d]:null}));score=s.score;clock=s.clock;left=s.left;nextH=s.nextH;nextD=s.nextD;nextTiles=s.nextTiles;
+ over=false;paused=true;document.getElementById('ovt').textContent='Partida guardada';document.getElementById('ovp').textContent='Los coches te esperan.';document.getElementById('start').textContent='Seguir';ui();return true;}catch(_){return false;}}
+let saveT=0;
+function end(){over=true;LS.set('saveCaminos','');document.getElementById('ovt').textContent='Un edificio se cansó de esperar';document.getElementById('ovp').textContent=score+' viajes hechos. ¡Buen paseo!';document.getElementById('start').textContent='Jugar de nuevo';document.getElementById('over').classList.remove('hide');}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function draw(){ctx.clearRect(0,0,W,H);const o=oy();
  // hierba con cuadrícula suave
@@ -103,13 +108,14 @@ function draw(){ctx.clearRect(0,0,W,H);const o=oy();
  for(const car of cars){if(car.state==='home'||!car.path)continue;const a=car.path[car.i],b=car.path[Math.min(car.i+1,car.path.length-1)];
   const x=(a[0]+(b[0]-a[0])*car.f)*cell+cell/2,y=o+(a[1]+(b[1]-a[1])*car.f)*cell+cell/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=COLS[car.h.col];ctx.strokeStyle='#fff';ctx.lineWidth=1.5;rr(-cell*.2,-cell*.12,cell*.4,cell*.24,4);ctx.fill();ctx.stroke();ctx.restore();}}
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!over&&!paused)step(dt);if(roads)draw();requestAnimationFrame(loop);}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!over&&!paused){step(dt);saveT+=dt;if(saveT>2){saveT=0;save();}}if(roads)draw();requestAnimationFrame(loop);}
 function start(){newGame();over=false;paused=false;document.getElementById('over').classList.add('hide');}
-function pause(){if(over||paused)return;paused=true;document.getElementById('ovt').textContent='En pausa';document.getElementById('ovp').textContent='Los coches te esperan.';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.remove('hide');}
+function pause(){if(over||paused)return;paused=true;save();document.getElementById('ovt').textContent='En pausa';document.getElementById('ovp').textContent='Los coches te esperan.';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.remove('hide');}
 document.getElementById('start').onclick=()=>{if(paused){paused=false;document.getElementById('over').classList.add('hide');}else start();};
 addEventListener('message',e=>{if(e.data==='pause')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-requestAnimationFrame(()=>{resize();newGame();requestAnimationFrame(loop);});
+requestAnimationFrame(()=>{resize();newGame();restore();requestAnimationFrame(loop);});
+addEventListener('pagehide',()=>save());
 new ResizeObserver(()=>resize()).observe(cv);
 window.dbg={get s(){return{roads,houses,dests,cars,score,over,left,cell,NR,oy:oy()}},step};
 }

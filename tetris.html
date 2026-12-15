@@ -49,15 +49,16 @@ function ok(m,x,y){return m.every((row,i)=>row.every((v,j)=>!v||(x+j>=0&&x+j<W&&
 function spawn(){cur={n:nxt,m:SH[nxt].map(r=>r.slice()),x:3,y:-1};nxt=pick();if(!ok(cur.m,cur.x,cur.y))endGame();}
 function lock(){cur.m.forEach((row,i)=>row.forEach((v,j)=>{if(v&&cur.y+i>=0)B[cur.y+i][cur.x+j]=COL[cur.n];}));
  let n=0;B=B.filter(r=>{const full=r.every(Boolean);if(full)n++;return!full;});while(B.length<H)B.unshift(Array(W).fill(0));
- lines+=n;score+=[0,100,300,500,800][n];spawn();draw();}
+ lines+=n;score+=[0,100,300,500,800][n];spawn();draw();save();}
 function move(dx,dy){if(over||paused)return;if(ok(cur.m,cur.x+dx,cur.y+dy)){cur.x+=dx;cur.y+=dy;}else if(dy===1){lock();return;}draw();}
 function rotate(){if(over||paused)return;const r=rot(cur.m);for(const k of[0,-1,1,-2,2])if(ok(r,cur.x+k,cur.y)){cur.m=r;cur.x+=k;break;}draw();}
 function drop(){if(over||paused)return;while(ok(cur.m,cur.x,cur.y+1))cur.y++;lock();}
 function draw(){const view=B.map(r=>r.slice());cur.m.forEach((row,i)=>row.forEach((v,j)=>{const y=cur.y+i,x=cur.x+j;if(v&&y>=0&&y<H&&x>=0&&x<W)view[y][x]=COL[cur.n];}));
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=view[y][x];const el=cells[y*W+x];el.className='b'+(v?' f':'');el.style.background=v||'';}
  document.getElementById('sc').textContent=score;if(score>best){best=score;LS.set('bsTetris',best);}document.getElementById('bs').textContent=best;document.getElementById('ln').textContent=lines;}
-function endGame(){over=true;clearInterval(timer);document.getElementById('ovt').textContent='Fin de partida';document.getElementById('start').textContent='Jugar de nuevo';document.getElementById('over').classList.add('show');}
-function pause(){if(over||paused)return;paused=true;clearInterval(timer);document.getElementById('ovt').textContent='En pausa';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.add('show');}
+function save(){LS.set('saveTetris',over?'':JSON.stringify({B,cur,nxt,score,lines}));}
+function endGame(){over=true;LS.set('saveTetris','');clearInterval(timer);document.getElementById('ovt').textContent='Fin de partida';document.getElementById('start').textContent='Jugar de nuevo';document.getElementById('over').classList.add('show');}
+function pause(){if(over||paused)return;paused=true;save();clearInterval(timer);document.getElementById('ovt').textContent='En pausa';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.add('show');}
 function resume(){paused=false;document.getElementById('over').classList.remove('show');clearInterval(timer);timer=setInterval(()=>move(0,1),550);}
 addEventListener('message',e=>{if(e.data==='pause')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
@@ -69,4 +70,6 @@ document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>({L:()=>move(-
 document.getElementById('drop').onclick=drop;
 document.getElementById('start').onclick=()=>paused?resume():start();
 B=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;nxt=pick();cur={n:'O',m:[[0]],x:0,y:0};draw();document.getElementById('over').classList.add('show');
+try{const s=JSON.parse(LS.get('saveTetris')||'null');if(s&&s.B&&s.cur){B=s.B;cur=s.cur;nxt=s.nxt;score=s.score;lines=s.lines;over=false;paused=true;draw();document.getElementById('ovt').textContent='Partida guardada';document.getElementById('start').textContent='Seguir';}}catch(_){}
+addEventListener('pagehide',()=>{if(!over)save();});
 </script></body></html>

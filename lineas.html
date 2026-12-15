@@ -76,7 +76,7 @@ cv.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=pt(e);drawi
  const l=drawing.l;if(l.st.includes(s.id)){return;}
  if(drawing.head)l.st.unshift(s.id);else l.st.push(s.id);
  if(l.st.length===2&&!trains.some(t=>t.l===l))trains.push({l,from:l.st[0],to:l.st[1],f:0,dir:1,load:[],wait:0});});
-function endDraw(){if(!drawing)return;const l=drawing.l;drawing=null;if(l.st.length<2){lines=lines.filter(x=>x!==l);selLine=-1;}ui();}
+function endDraw(){if(!drawing)return;const l=drawing.l;drawing=null;if(l.st.length<2){lines=lines.filter(x=>x!==l);selLine=-1;}ui();save();}
 cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
 function lineHas(l,shape,except){return l.st.some(id=>id!==except&&byId(id).s===shape);}
 function step(dt){clock+=dt;
@@ -94,7 +94,12 @@ function step(dt){clock+=dt;
    if(i+t.dir<0||i+t.dir>=l.st.length)t.dir*=-1;
    const ni=Math.max(0,Math.min(l.st.length-1,i+t.dir));t.from=s.id;t.to=l.st[ni];if(t.to===t.from){t.wait=.5;}}}
  for(const s of st){if(s.q.length>MAXQ){s.warn+=dt/22;if(s.warn>=1)return end(s);}else s.warn=Math.max(0,s.warn-dt/12);}}
-function end(){over=true;document.getElementById('ovt').textContent='Se llenó una estación';
+function save(){if(over){LS.set('saveLineas','');return;}LS.set('saveLineas',JSON.stringify({W,H,st,lines,trains:trains.map(t=>({...t,l:lines.indexOf(t.l)})),score,clock,nextSt,nextPax,nextLine,maxLines,sid}));}
+function restore(){try{const s=JSON.parse(LS.get('saveLineas')||'null');if(!s||!s.st)return false;
+ st=s.st.map(o=>({...o,x:o.x/s.W*W,y:o.y/s.H*H}));lines=s.lines;trains=s.trains.filter(t=>lines[t.l]).map(t=>({...t,l:lines[t.l]}));score=s.score;clock=s.clock;nextSt=s.nextSt;nextPax=s.nextPax;nextLine=s.nextLine;maxLines=s.maxLines;sid=s.sid;selLine=-1;drawing=null;
+ over=false;paused=true;document.getElementById('ovt').textContent='Partida guardada';document.getElementById('ovp').textContent='Tus líneas te esperan.';document.getElementById('start').textContent='Seguir';ui();return true;}catch(_){return false;}}
+let saveT=0;
+function end(){over=true;LS.set('saveLineas','');document.getElementById('ovt').textContent='Se llenó una estación';
  document.getElementById('ovp').textContent=score+' viajeros llevados a su destino. ¡Buen viaje!';document.getElementById('start').textContent='Jugar de nuevo';
  document.getElementById('over').classList.add('show');}
 function draw(){ctx.clearRect(0,0,W,H);
@@ -108,13 +113,14 @@ function draw(){ctx.clearRect(0,0,W,H);
   if(s.warn>0){ctx.strokeStyle='rgba(255,149,0,.9)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(s.x,s.y,R+9,-Math.PI/2,-Math.PI/2+s.warn*Math.PI*2);ctx.stroke();}
   ctx.fillStyle='#fff';ctx.strokeStyle='#183482';ctx.lineWidth=3.5;shapePath(s.x,s.y,s.s,R);ctx.fill();ctx.stroke();
   s.q.forEach((p,i)=>{ctx.fillStyle=i>=MAXQ?'#FFB45C':'#D3E2FF';const qx=s.x+R+8+(i%6)*9,qy=s.y-R+4+Math.floor(i/6)*9;shapePath(Math.min(qx,W-6),qy,p,3.3);ctx.fill();});}}
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!over&&!paused)step(dt);if(st)draw();requestAnimationFrame(loop);}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!over&&!paused){step(dt);saveT+=dt;if(saveT>2){saveT=0;save();}}if(st)draw();requestAnimationFrame(loop);}
 function start(){newGame();over=false;paused=false;document.getElementById('over').classList.remove('show');}
-function pause(){if(over||paused)return;paused=true;document.getElementById('ovt').textContent='En pausa';document.getElementById('ovp').textContent='Tus líneas te esperan.';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.add('show');}
+function pause(){if(over||paused)return;paused=true;save();document.getElementById('ovt').textContent='En pausa';document.getElementById('ovp').textContent='Tus líneas te esperan.';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.add('show');}
 document.getElementById('start').onclick=()=>{if(paused){paused=false;document.getElementById('over').classList.remove('show');}else start();};
 addEventListener('message',e=>{if(e.data==='pause')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-requestAnimationFrame(()=>{resize();newGame();ui();requestAnimationFrame(loop);});
+requestAnimationFrame(()=>{resize();newGame();restore();ui();requestAnimationFrame(loop);});
+addEventListener('pagehide',()=>save());
 new ResizeObserver(()=>resize()).observe(cv);
 window.dbg={get s(){return{st,lines,trains,score,over,maxLines}},step,setClock:v=>clock=v};
 }

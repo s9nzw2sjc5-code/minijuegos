@@ -55,7 +55,7 @@ function step(d){let moved=false,gain=0;for(let k=0;k<4;k++){const idx=[];for(le
 function canMove(){for(let i=0;i<16;i++){if(!g[i])return true;const r=i>>2,c=i&3;if(c<3&&g[i]===g[i+1])return true;if(r<3&&g[i]===g[i+4])return true;}return false;}
 function draw(){cells.forEach((el,i)=>{const v=g[i];el.className=v?'t'+(v>=100?' big':'')+(el.dataset.v!=String(v)?' pop':''):'c';el.dataset.v=v||'';el.style.background=v?(COL[v]||'#fff'):'';el.textContent=v||'';el.style.color=v>4?'#fff':'#14215A';});
  document.getElementById('sc').textContent=score;best=Math.max(best,score);LS.set('bs2048',best);document.getElementById('bs').textContent=best;
- document.getElementById('over').classList.toggle('show',!canMove());}
+ document.getElementById('over').classList.toggle('show',!canMove());LS.set('save2048',canMove()?JSON.stringify({g,score}):'');}
 function go(d){if(!canMove())return;if(step(d))draw();}
 function newGame(){g=Array(16).fill(0);score=0;add();add();document.getElementById('msg').textContent='';draw();}
 const KEY={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'};
@@ -64,5 +64,5 @@ let sx=null,sy;document.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.cli
 document.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
  go(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));sx=null;});
 document.getElementById('again').onclick=newGame;
-newGame();
+(function(){try{const s=JSON.parse(LS.get('save2048')||'null');if(s&&Array.isArray(s.g)&&s.g.length===16){g=s.g;score=s.score||0;draw();return;}}catch(_){}newGame();})();
 </script></body></html>
