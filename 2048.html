@@ -22,8 +22,8 @@ button.alt{background:#2F4BB5;color:#fff;box-shadow:0 5px 0 #1A2B7A}
 #over.show{display:flex}
 
 /* v2 */
-:root{--ink:#fff;--muted:#D3E2FF;--cell:#1F429E;--gw:min(92vw,420px,calc(100vh - 250px))}
-@supports (height:100dvh){:root{--gw:min(92vw,420px,calc(100dvh - 250px))}}
+:root{--ink:#fff;--muted:#D3E2FF;--cell:#1F429E;--gw:min(92vw,420px,calc(100vh - 120px))}
+@supports (height:100dvh){:root{--gw:min(92vw,420px,calc(100dvh - 120px))}}
 html,body{height:100%;background:transparent}
 body{background:transparent;padding:6px 12px 10px;min-height:0;overflow:hidden;overscroll-behavior:none}
 header{max-width:var(--gw);margin-bottom:10px}
@@ -40,11 +40,7 @@ button.alt{background:#4F7BE8;box-shadow:0 5px 0 #1F429E}
 </style></head><body>
 <header><h1>2048</h1><div class="stats"><div class="stat"><small>Puntos</small><b id="sc">0</b></div><div class="stat"><small>Récord</small><b id="bs">0</b></div></div></header>
 <div id="grid"><div id="over"><b style="font-size:22px">Sin movimientos</b><button id="again">Nueva partida</button></div></div>
-<div class="pad">
- <div></div><button class="alt" data-d="U">↑</button><div></div>
- <button class="alt" data-d="L">←</button><button class="alt" data-d="D">↓</button><button class="alt" data-d="R">→</button>
-</div>
-<div id="msg">Desliza o usa las flechas</div>
+<div id="msg">Desliza para mover</div>
 <script>
 const COL={2:'#2F8CFF',4:'#30D5C8',8:'#34C759',16:'#FFC53D',32:'#FF9500',64:'#E8453C',128:'#AF52DE',256:'#FF5FA2',512:'#8E6A3F',1024:'#A8E04A',2048:'#FFD23F'};
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
@@ -64,10 +60,9 @@ function go(d){if(!canMove())return;if(step(d))draw();}
 function newGame(){g=Array(16).fill(0);score=0;add();add();document.getElementById('msg').textContent='';draw();}
 const KEY={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'};
 addEventListener('keydown',e=>{if(KEY[e.key]){e.preventDefault();go(KEY[e.key]);}});
-document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>go(b.dataset.d));
-let sx,sy;grid.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});
-grid.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
- go(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));});
+let sx=null,sy;document.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});
+document.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+ go(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));sx=null;});
 document.getElementById('again').onclick=newGame;
 newGame();
 </script></body></html>
