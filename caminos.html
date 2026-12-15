@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caminos</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:transparent;overflow:hidden;overscroll-behavior:none}
+body{color:#fff;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:800;display:flex;flex-direction:column;padding:6px 10px 10px;user-select:none;-webkit-user-select:none;touch-action:none}
+#top{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 8px}
+h1{margin:0;font-size:26px;text-shadow:0 3px 0 #183482}
+#info{color:#D3E2FF;font-size:14px;text-align:right}
+#wrap{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;background:#5CC28A;box-shadow:0 6px 0 #183482;touch-action:none}
+#bar{display:flex;gap:10px;margin-top:14px;align-items:center;justify-content:center;min-height:50px}
+#bar button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:14px;padding:11px 16px;cursor:pointer}
+#road{background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00}
+#erase{background:#4F7BE8;color:#fff;box-shadow:0 5px 0 #1F429E}
+#bar button.on{outline:4px solid #fff;outline-offset:2px}
+#left{color:#D3E2FF;font-size:14px;min-width:76px;text-align:center}
+#left b{display:block;color:#fff;font-size:20px}
+#over{position:absolute;inset:0;background:rgba(31,66,158,.9);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;border-radius:20px;text-align:center;padding:20px}
+#over.hide{display:none}
+#over p{margin:0;color:#D3E2FF;font-size:15px;font-weight:700;max-width:280px;line-height:1.4}
+#start{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:16px;padding:12px 22px;background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00;cursor:pointer}
+.pop{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(24,52,130,.92);padding:6px 14px;border-radius:12px;font-size:14px;pointer-events:none;animation:fade 2.4s forwards;white-space:nowrap}
+@keyframes fade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+</style></head><body>
+<div id="top"><h1>Caminos</h1><div id="info">Viajes <b id="sc">0</b><br>Récord <b id="bs">0</b></div></div>
+<div id="wrap"><canvas id="cv"></canvas>
+<div id="over"><b id="ovt" style="font-size:22px">Caminos</b><p id="ovp">Arrastra el dedo por la hierba para hacer carreteras. Cada coche va a los edificios de su color cuando tienen avisos.</p><button id="start">Empezar</button></div></div>
+<div id="bar"><button id="road" class="on">Carretera</button><div id="left">Te quedan<b id="lf">0</b></div><button id="erase">Borrar</button></div>
+<script>
+{
+const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
+const COLS=['#FF5A4E','#2F8CFF','#FFC53D','#AF52DE'];
+const COLSD=['#C2362E','#1F5FC2','#C99A00','#7E35A8'];
+const NC=8,MAXP=6;
+let W=0,H=0,cell=40,NR=12,roads,houses,dests,cars,score,best=+(LS.get('bsCaminos')||0),over=true,paused=false,clock,left,nextH,nextD,nextTiles,mode='road',drag=null,last=0;
+const key=(c,r)=>c+','+r;
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;cell=W/NC;NR=Math.max(8,Math.floor(H/cell));}
+addEventListener('resize',resize);
+const oy=()=>(H-NR*cell)/2;
+const occupied=(c,r)=>houses.some(h=>h.c===c&&h.r===r)||dests.some(d=>d.c===c&&d.r===r);
+function freeSpot(nearC,nearR,maxD){for(let k=0;k<300;k++){const c=nearC==null?1+Math.floor(Math.random()*(NC-2)):nearC+Math.round((Math.random()*2-1)*maxD),r=nearR==null?1+Math.floor(Math.random()*(NR-2)):nearR+Math.round((Math.random()*2-1)*maxD);
+ if(c<0||r<0||c>=NC||r>=NR)continue;if(occupied(c,r)||roads.has(key(c,r)))continue;
+ if([...houses,...dests].some(o=>Math.abs(o.c-c)+Math.abs(o.r-r)<2))continue;return[c,r];}return null;}
+function addDest(){const col=dests.length;const s=freeSpot();if(!s)return;dests.push({c:s[0],r:s[1],col,pins:0,res:0,warn:0,t:4});addHouse(col);addHouse(col);}
+function addHouse(col){if(col==null)col=Math.floor(Math.random()*dests.length);const d=dests.find(d=>d.col===col);const s=freeSpot()||null;if(!s)return;houses.push({c:s[0],r:s[1],col});cars.push({h:houses[houses.length-1],state:'home',path:null,i:0,f:0});}
+function newGame(){roads=new Set();houses=[];dests=[];cars=[];score=0;clock=0;left=24;nextH=22;nextD=70;nextTiles=45;addDest();ui();}
+function ui(){document.getElementById('sc').textContent=score;document.getElementById('bs').textContent=Math.max(best,score);document.getElementById('lf').textContent=left;
+ document.getElementById('road').classList.toggle('on',mode==='road');document.getElementById('erase').classList.toggle('on',mode==='erase');}
+document.getElementById('road').onclick=()=>{mode='road';ui();};
+document.getElementById('erase').onclick=()=>{mode='erase';ui();};
+function pop(t){const d=document.createElement('div');d.className='pop';d.textContent=t;wrap.appendChild(d);setTimeout(()=>d.remove(),2400);}
+function cellAt(e){const r=cv.getBoundingClientRect();const c=Math.floor((e.clientX-r.left)/cell),rr=Math.floor((e.clientY-r.top-oy())/cell);return(c<0||rr<0||c>=NC||rr>=NR)?null:[c,rr];}
+function paint(c,r){const k=key(c,r);
+ if(mode==='erase'){if(roads.delete(k)){left++;ui();}return;}
+ if(occupied(c,r)||roads.has(k))return;if(left<=0){if(!drag.warned){pop('Sin carreteras: espera a que lleguen más');drag.warned=true;}return;}
+ roads.add(k);left--;ui();}
+function line(a,b){/* rellena casillas entre dos puntos para trazos rápidos */let [c,r]=a;const out=[];while(c!==b[0]||r!==b[1]){if(c!==b[0])c+=Math.sign(b[0]-c);else r+=Math.sign(b[1]-r);out.push([c,r]);}return out;}
+cv.addEventListener('pointerdown',e=>{if(over||paused)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=cellAt(e);drag={last:p};if(p)paint(...p);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=cellAt(e);if(!p)return;if(!drag.last){drag.last=p;paint(...p);return;}
+ if(p[0]===drag.last[0]&&p[1]===drag.last[1])return;for(const q of line(drag.last,p))paint(...q);drag.last=p;});
+const endDrag=()=>{drag=null;};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+function bfs(from,to){const goal=key(to.c,to.r),prev=new Map([[key(from.c,from.r),null]]),qu=[[from.c,from.r]];
+ while(qu.length){const [c,r]=qu.shift();if(key(c,r)===goal){const path=[];let k=goal;while(k){path.unshift(k.split(',').map(Number));k=prev.get(k);}return path;}
+  for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const nc=c+dc,nr=r+dr,k=key(nc,nr);if(prev.has(k))continue;if(roads.has(k)||k===goal){prev.set(k,key(c,r));qu.push([nc,nr]);}}}return null;}
+function step(dt){clock+=dt;
+ nextTiles-=dt;if(nextTiles<=0){left+=12;pop('+12 carreteras');ui();nextTiles=45;}
+ nextH-=dt;if(nextH<=0){addHouse();nextH=Math.max(14,24-clock/30);}
+ nextD-=dt;if(nextD<=0){if(dests.length<COLS.length){addDest();pop('Nuevo edificio');}nextD=80;}
+ for(const d of dests){const n=houses.filter(h=>h.col===d.col).length;d.t-=dt;if(d.t<=0){d.pins++;d.t=Math.max(3.2,9-clock/60)*(2/Math.max(2,n))*1.6;}
+  if(d.pins>MAXP){d.warn+=dt/25;if(d.warn>=1)return end();}else d.warn=Math.max(0,d.warn-dt/10);}
+ for(const car of cars){const sp=2.6*dt;
+  if(car.state==='home'){car.wait=(car.wait||0)-dt;if(car.wait>0)continue;
+   const opts=dests.filter(d=>d.col===car.h.col&&d.pins-d.res>0);for(const d of opts){const p=bfs(car.h,d);if(p){car.path=p;car.i=0;car.f=0;car.d=d;d.res++;car.state='go';break;}}if(car.state==='home')car.wait=.5;continue;}
+  car.f+=sp;while(car.f>=1&&car.state!=='home'){car.f-=1;car.i++;if(car.i>=car.path.length-1){
+   if(car.state==='go'){const d=car.d;d.res--;d.pins=Math.max(0,d.pins-1);score++;if(score>best){best=score;LS.set('bsCaminos',best);}ui();car.path=car.path.slice().reverse();car.i=0;car.state='back';}
+   else{car.state='home';car.wait=.4;car.f=0;}}}}}
+function end(){over=true;document.getElementById('ovt').textContent='Un edificio se cansó de esperar';document.getElementById('ovp').textContent=score+' viajes hechos. ¡Buen paseo!';document.getElementById('start').textContent='Jugar de nuevo';document.getElementById('over').classList.remove('hide');}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function draw(){ctx.clearRect(0,0,W,H);const o=oy();
+ // hierba con cuadrícula suave
+ ctx.fillStyle='rgba(255,255,255,.08)';for(let c=0;c<NC;c++)for(let r=0;r<NR;r++)if((c+r)%2)ctx.fillRect(c*cell,o+r*cell,cell,cell);
+ // carreteras: casillas unidas con sus vecinas
+ const rw=cell*.46;ctx.fillStyle='#3B4A6B';
+ for(const k of roads){const [c,r]=k.split(',').map(Number),cx=c*cell+cell/2,cy=o+r*cell+cell/2;rr(cx-rw/2,cy-rw/2,rw,rw,rw*.3);ctx.fill();
+  for(const [dc,dr] of [[1,0],[0,1],[-1,0],[0,-1]]){const nk=key(c+dc,r+dr);if(roads.has(nk)||occupied(c+dc,r+dr)){const x2=cx+dc*cell/2,y2=cy+dr*cell/2;ctx.fillRect(Math.min(cx,x2)-(dr?rw/2:0),Math.min(cy,y2)-(dc?rw/2:0),dr?rw:Math.abs(x2-cx),dc?rw:Math.abs(y2-cy));}}}
+ ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);
+ for(const k of roads){const [c,r]=k.split(',').map(Number),cx=c*cell+cell/2,cy=o+r*cell+cell/2;for(const [dc,dr] of [[1,0],[0,1]])if(roads.has(key(c+dc,r+dr))){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+dc*cell,cy+dr*cell);ctx.stroke();}}
+ ctx.setLineDash([]);
+ // edificios destino
+ for(const d of dests){const x=d.c*cell,y=o+d.r*cell,m=cell*.1;
+  if(d.warn>0){ctx.strokeStyle='rgba(255,149,0,.95)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+cell/2,y+cell/2,cell*.68,-Math.PI/2,-Math.PI/2+d.warn*Math.PI*2);ctx.stroke();}
+  ctx.fillStyle=COLSD[d.col];rr(x+m,y+m+4,cell-2*m,cell-2*m,8);ctx.fill();ctx.fillStyle=COLS[d.col];rr(x+m,y+m,cell-2*m,cell-2*m,8);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++)ctx.fillRect(x+cell*.28+(i%2)*cell*.26,y+cell*.28+Math.floor(i/2)*cell*.24,cell*.16,cell*.14);
+  for(let i=0;i<d.pins;i++){ctx.fillStyle=i>=MAXP?'#FFB45C':'#fff';ctx.beginPath();ctx.arc(x+cell*.18+(i%4)*cell*.21,y-cell*.12-Math.floor(i/4)*cell*.2,cell*.08,0,7);ctx.fill();ctx.strokeStyle=COLSD[d.col];ctx.lineWidth=2;ctx.stroke();}}
+ // casas
+ for(const h of houses){const x=h.c*cell,y=o+h.r*cell;ctx.fillStyle='#fff';rr(x+cell*.22,y+cell*.42,cell*.56,cell*.4,4);ctx.fill();
+  ctx.fillStyle=COLS[h.col];ctx.beginPath();ctx.moveTo(x+cell*.14,y+cell*.46);ctx.lineTo(x+cell*.5,y+cell*.16);ctx.lineTo(x+cell*.86,y+cell*.46);ctx.closePath();ctx.fill();
+  ctx.fillStyle=COLSD[h.col];ctx.fillRect(x+cell*.44,y+cell*.6,cell*.13,cell*.22);}
+ // coches
+ for(const car of cars){if(car.state==='home'||!car.path)continue;const a=car.path[car.i],b=car.path[Math.min(car.i+1,car.path.length-1)];
+  const x=(a[0]+(b[0]-a[0])*car.f)*cell+cell/2,y=o+(a[1]+(b[1]-a[1])*car.f)*cell+cell/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=COLS[car.h.col];ctx.strokeStyle='#fff';ctx.lineWidth=1.5;rr(-cell*.2,-cell*.12,cell*.4,cell*.24,4);ctx.fill();ctx.stroke();ctx.restore();}}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!over&&!paused)step(dt);if(roads)draw();requestAnimationFrame(loop);}
+function start(){newGame();over=false;paused=false;document.getElementById('over').classList.add('hide');}
+function pause(){if(over||paused)return;paused=true;document.getElementById('ovt').textContent='En pausa';document.getElementById('ovp').textContent='Los coches te esperan.';document.getElementById('start').textContent='Seguir';document.getElementById('over').classList.remove('hide');}
+document.getElementById('start').onclick=()=>{if(paused){paused=false;document.getElementById('over').classList.add('hide');}else start();};
+addEventListener('message',e=>{if(e.data==='pause')pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+requestAnimationFrame(()=>{resize();newGame();requestAnimationFrame(loop);});
+new ResizeObserver(()=>resize()).observe(cv);
+window.dbg={get s(){return{roads,houses,dests,cars,score,over,left,cell,NR,oy:oy()}},step};
+}
+</script></body></html>
