@@ -85,6 +85,8 @@ button.ghostbtn{margin-top:6px;color:#D3E2FF}
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(178px + env(safe-area-inset-bottom));margin:0;min-height:0;background:rgba(24,52,130,.9);color:#fff;padding:6px 14px;border-radius:12px;font-size:14px;white-space:nowrap;pointer-events:none;z-index:12}
 #msg:empty{display:none}
 #over div{background:#2A52B8;box-shadow:0 8px 0 #183482}
+.pc i.e,#drag .pc i.e{background:transparent!important;box-shadow:none!important}
+.cell.bad{outline:3px solid #FF8A80;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -187,7 +189,7 @@ function contact(v, r, c) { const own = new Set(VARS[v].cells.map(([y, x]) => (r
     if (yy < 0 || yy >= N || xx < 0 || xx >= N) n++; else if (board[yy * N + xx] && !own.has(yy * N + xx)) n++; } return n; }
 function clampSpot(v, r, c) { return [Math.max(0, Math.min(N - VARS[v].h, r)), Math.max(0, Math.min(N - VARS[v].w, c))]; }
 function pieceDom(p) { const g = document.createElement("div"); g.className = "pc"; g.style.gridTemplateColumns = "repeat(" + VARS[p].w + ", auto)";
-  for (const row of VARS[p].rows) for (const ch of row) { const i = document.createElement("i"); i.style.background = ch === "#" ? COLS[VARS[p].fam] : "transparent"; g.appendChild(i); }
+  for (const row of VARS[p].rows) for (const ch of row) { const i = document.createElement("i"); if (ch === "#") i.style.background = COLS[VARS[p].fam]; else i.className = "e"; g.appendChild(i); }
   return g; }
 
 function render() { renderBoard(); renderTray(); renderStats(); }
@@ -204,6 +206,7 @@ function renderBoard() {
     if (src[i]) d.style.background = COLS[src[i] - 1];
     if (clr && clr.has(i)) { d.classList.add("clearing"); d.style.animationDelay = (clr.get(i) * 0.03) + "s"; }
     else if (ghost.has(i) && okFit && !board[i]) { d.classList.add("ghost"); d.style.background = COLS[VARS[pv].fam]; }
+    else if (ghost.has(i) && !okFit && drag) d.classList.add("bad");
     d.onclick = () => { if (busy || over || sel < 0 || pieces[sel] === null) return; const [r, c] = clampSpot(pieces[sel], Math.floor(i / N), i % N);
       if (!fits(board, pieces[sel], r, c)) { msg = "Ahí no cabe"; render(); return; }
       hover = [r, c]; msg = "Pulsa Encajar para colocarla"; render(); };
@@ -254,6 +257,9 @@ function moveDrag(x, y) {
   const c = Math.round((left - g.r.left - g.pad) / step), r = Math.round((top - g.r.top - g.pad) / step);
   const next = (r + v.h <= 0 || c + v.w <= 0 || r >= N || c >= N || r < -1 || c < -1 || r + v.h > N + 1 || c + v.w > N + 1) ? null : [r, c];
   if (JSON.stringify(next) !== JSON.stringify(hover)) { hover = next; renderBoard(); }
+  // Si cabe, la pieza se coloca justo encima de su sitio (sin solaparse)
+  if (hover) { const [sr, sc] = clampSpot(pieces[drag.k], hover[0], hover[1]);
+    if (fits(board, pieces[drag.k], sr, sc)) el.style.transform = "translate(" + (g.r.left + g.pad + sc * step) + "px," + (g.r.top + g.pad + sr * step) + "px)"; }
 }
 window.addEventListener("pointermove", e => { if (drag) moveDrag(e.clientX, e.clientY); });
 document.addEventListener("touchmove", e => { if (drag) e.preventDefault(); }, { passive: false });
