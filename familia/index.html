@@ -138,10 +138,22 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .reset{margin-top:10px;width:100%;min-height:56px;border-radius:12px;border:3px solid #1E2B45;background:#fff;font-size:20px}
 /* Tubos */
 .tubes{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:clamp(12px,3vw,34px);width:100%;max-width:1000px}
-.tube{display:flex;flex-direction:column-reverse;align-items:center;gap:6px;padding:10px 8px;border:5px solid #1E2B45;border-top:0;border-radius:0 0 40px 40px;background:rgba(255,255,255,.75);transition:transform .15s}
-.tube.sel{transform:translateY(-16px);border-color:#2E6BE6;box-shadow:0 0 0 6px #8FB3FF}
+.tube{position:relative;display:flex;flex-direction:column-reverse;align-items:stretch;padding:0 7px 7px;margin-top:46px;border:5px solid #1E2B45;border-radius:22px 22px 46px 46px;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.9) 22%,rgba(255,255,255,.6) 40%,rgba(255,255,255,.75));transition:transform .25s ease;overflow:visible}
+.tube::before{content:"";position:absolute;left:18%;right:18%;top:-45px;height:45px;border:5px solid #1E2B45;border-bottom:0;border-radius:10px 10px 0 0;background:#FFFDF8;z-index:0}
+.tube::after{content:"";position:absolute;left:12px;top:14px;bottom:26px;width:9px;border-radius:9px;background:rgba(255,255,255,.75);pointer-events:none}
+.tube.sel{transform:translateY(-22px);border-color:#2E6BE6;box-shadow:0 0 0 6px #8FB3FF}
+.tube.sel::before{border-color:#2E6BE6}
 .tube.pista{animation:pista 1s ease-in-out infinite;border-color:#E0A100;box-shadow:0 0 0 8px #FFC93C}
-.ball{border-radius:50%;border:3px solid rgba(0,0,0,.35);box-shadow:inset -6px -8px 0 rgba(0,0,0,.15),inset 6px 6px 0 rgba(255,255,255,.35)}
+.tube.vierte{transform:translateY(-34px) rotate(var(--rot,20deg))}
+.ly{position:relative;z-index:1;flex:none;background:linear-gradient(90deg,var(--o),var(--c) 30%,var(--c) 70%,var(--o))}
+.ly:first-child{border-radius:0 0 34px 34px}
+.ly.top::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;border-radius:50%;background:var(--l)}
+.ly.nueva{animation:llena .45s ease-out}
+@keyframes llena{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.tube.lleno{border-color:#1E7A3A}
+.tube.lleno::before{border-color:#1E7A3A}
+.corcho{position:absolute;left:22%;right:22%;top:-58px;height:34px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#9C6A3C,#E0A86A 45%,#8A5A30);border:3px solid #5A3818;animation:corcho .45s ease-out;z-index:1}
+@keyframes corcho{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
 /* Final */
 #fin{align-items:center;justify-content:center;text-align:center;gap:18px}
 #fin .emo{font-size:min(36vw,26vh)}
@@ -567,6 +579,8 @@ JUEGOS.donde={titulo:'¿Dónde está?',ronda(){
 
 /* 8. Colores (tubos) */
 const COLS=[['#E53935','rojo'],['#FDD835','amarillo'],['#1E63D6','azul'],['#43A047','verde'],['#8E24AA','morado']];
+function oscurece(h,f){const n=parseInt(h.slice(1),16);return`rgb(${(n>>16)*(1-f)|0},${(n>>8&255)*(1-f)|0},${(n&255)*(1-f)|0})`;}
+function aclara(h,f){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return`rgb(${r+(255-r)*f|0},${g+(255-g)*f|0},${b+(255-b)*f|0})`;}
 function tubosResuelto(t,cap){return t.every(x=>x.length===0||(x.length===cap&&x.every(c=>c===x[0])));}
 function tubosMovs(t,cap){const m=[];for(let a=0;a<t.length;a++){if(!t[a].length)continue;const c=t[a][t[a].length-1];
   // no mover desde un tubo ya completo de un color
@@ -590,17 +604,24 @@ JUEGOS.tubos={titulo:'Colores',rondas:3,ronda(){
   const W=Math.floor(Math.min(130,(stage.clientWidth-40)/(t.length)-(horiz?34:14)));
   const D=Math.min(W-16,Math.floor((stage.clientHeight-80)/cap-8));
   const box=el('div','tubes');stage.appendChild(box);
-  let sel=null;
-  const els=t.map((_,i)=>{const d=el('button','tube');d.style.width=(D+22)+'px';d.style.height=(cap*(D+6)+26)+'px';d._i=i;box.appendChild(d);return d;});
-  const pintar=()=>els.forEach((d,i)=>{d.innerHTML='';t[i].forEach(c=>{const b=el('div','ball');b.style.width=b.style.height=D+'px';b.style.background=COLS[c][0];d.appendChild(b);});});
+  let sel=null,nueva=-1;
+  const LH=Math.max(30,Math.min(D,90,Math.floor((stage.clientHeight-150)/cap)));
+  const els=t.map((_,i)=>{const d=el('button','tube');d.style.width=(D+24)+'px';d.style.height=(cap*LH+14)+'px';d._i=i;box.appendChild(d);return d;});
+  const lleno=x=>x.length===cap&&x.every(c=>c===x[0]);
+  const pintar=()=>els.forEach((d,i)=>{d.innerHTML='';t[i].forEach((c,k)=>{const b=el('div','ly'+(k===t[i].length-1?' top':'')+(i===nueva&&k===t[i].length-1?' nueva':''));b.style.height=LH+'px';
+      const col=COLS[c][0];b.style.setProperty('--c',col);b.style.setProperty('--o',oscurece(col,.25));b.style.setProperty('--l',aclara(col,.35));d.appendChild(b);});
+    d.classList.toggle('lleno',lleno(t[i]));if(lleno(t[i]))d.appendChild(el('div','corcho'));});
   pintar();
   els.forEach(d=>d.onclick=()=>{if(ocupado)return;const i=d._i;
-    if(sel===null){if(!t[i].length){msg('Ese tubo está vacío. Toca uno con bolas.');return;}sel=i;d.classList.add('sel');tono([[520,.08]]);msg('Ahora toca dónde quieres ponerla');return;}
+    if(sel===null){if(!t[i].length){msg('Ese tubo está vacío. Toca uno con color.');return;}if(lleno(t[i])){msg('Ese ya está terminado. Toca otro.');return;}sel=i;d.classList.add('sel');tono([[520,.08]]);msg('Ahora toca dónde quieres echarlo');return;}
     if(sel===i){d.classList.remove('sel');sel=null;msg('');return;}
-    const a=sel,c=t[a][t[a].length-1];els[a].classList.remove('sel');sel=null;
-    if(t[i].length<cap&&(!t[i].length||t[i][t[i].length-1]===c)){t[i].push(t[a].pop());pintar();tono([[620,.1]]);msg('');quitarPista();
-      if(tubosResuelto(t,cap))rondaHecha('¡Muy bien! Cada color en su tubo.');else armarPista();}
-    else{err++;sNo();sacudir(d);const m=t[i].length>=cap?'Ese tubo ya está lleno.':'Ahí hay otro color. Prueba en otro tubo.';msg(m);decir(m,false);}
+    const a=sel,c=t[a][t[a].length-1];sel=null;
+    if(t[i].length<cap&&(!t[i].length||t[i][t[i].length-1]===c)){
+      ocupado=true;els[a].classList.remove('sel');els[a].style.setProperty('--rot',(i>a?18:-18)+'deg');els[a].classList.add('vierte');msg('');quitarPista();
+      setTimeout(()=>{els[a].classList.remove('vierte');t[i].push(t[a].pop());nueva=i;pintar();nueva=-1;tono([[620,.1]]);ocupado=false;
+        if(lleno(t[i]))tono([[660,.1],[880,.14]]);
+        if(tubosResuelto(t,cap))rondaHecha('¡Muy bien! Cada color en su tubo.');else armarPista();},380);}
+    else{els[a].classList.remove('sel');err++;sNo();sacudir(d);const m=t[i].length>=cap?'Ese tubo ya está lleno.':'Ahí hay otro color. Prueba en otro tubo.';msg(m);decir(m,false);}
   });
   pistaFn=()=>{const m=tubosResolver(t,cap);if(!m||m[0]<0)return null;
     if(sel!==null&&sel!==m[0]){els[sel].classList.remove('sel');sel=null;}
