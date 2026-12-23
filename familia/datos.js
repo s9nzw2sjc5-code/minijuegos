@@ -77,7 +77,6 @@ const PALABRAS={
   mujer:{q:'nombres de mujer',l:MUJER,cerca:['hombre']},
   hombre:{q:'nombres de hombre',l:HOMBRE,cerca:['mujer']},
   ciudad:{q:'ciudades de España',l:W('Granada,Málaga,Sevilla,Córdoba,Jaén,Almería,Cádiz,Huelva,Madrid,Barcelona,Valencia,Bilbao,Zaragoza,Murcia,Toledo,Salamanca,Burgos,Oviedo,Santander,Segovia,Badajoz,Cáceres,Alicante'),cerca:['mujer','hombre']},
-  pueblo:{q:'pueblos de Granada',l:W('Motril,Guadix,Baza,Loja,Peligros,Maracena,Armilla,Santa Fe,Almuñécar,Salobreña,Órgiva,Lanjarón,Atarfe,Albolote,Monachil,La Zubia,Montefrío,Íllora'),cerca:['mujer','hombre']},
   flor:{q:'flores',l:W('Rosa,Clavel,Margarita,Geranio,Jazmín,Azucena,Tulipán,Girasol,Amapola,Violeta,Lirio,Hortensia'),cerca:['mueble','comida']},
   oficio:{q:'oficios',l:W('Panadero,Albañil,Carpintero,Médico,Maestro,Pescador,Cartero,Zapatero,Peluquero,Fontanero,Electricista,Camarero,Agricultor,Pastor,Herrero,Sastre'),cerca:['hombre','mueble']},
   comida:{q:'comidas',l:W('Paella,Tortilla,Gazpacho,Croquetas,Lentejas,Cocido,Potaje,Migas,Salmorejo,Puchero,Ensalada,Sopa'),cerca:['flor','mueble']},

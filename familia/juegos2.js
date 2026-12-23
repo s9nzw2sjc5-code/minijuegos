@@ -8,7 +8,7 @@ const nOps=()=>E([2,2,2,3,3,3,3,4,4,4]);
 /* Nombres: tocar todos los que son de mujer, de hombre, ciudades… */
 const deCasa=t=>(t||'').split(',').map(x=>x.trim().slice(0,14)).filter(Boolean);
 JUEGOS.nombres={titulo:'Nombres',ronda(){
-  const d=dif(),k=elige('nombres',['mujer','hombre','mujer2','hombre2',...Object.keys(PALABRAS).filter(x=>x!=='mujer'&&x!=='hombre')]).replace('2','');
+  const d=dif(),k=elige('nombres',['mujer','hombre','mujer2','hombre2','ciudad2',...Object.keys(PALABRAS).filter(x=>x!=='mujer'&&x!=='hombre')]).replace('2','');
   const P1=PALABRAS[k],casa=k==='mujer'?deCasa(S.muj):k==='hombre'?deCasa(S.hom):[];
   const cuantas=E([4,4,6,6,6,8,8,9,12,12]);let nb=E([1,2,2,2,3,3,3,4,4,5]);
   let q=P1.q,buenas,malas;
@@ -24,7 +24,7 @@ JUEGOS.nombres={titulo:'Nombres',ronda(){
     malas=malas.filter(x=>!P1.l.includes(x)&&!casa.includes(x));
   }
   nb=buenas.length;const lista=shuffle([...buenas,...pick(malas,cuantas-nb)]);
-  preguntar(nb===1?'¿Cuál es '+({mujer:'un nombre de mujer',hombre:'un nombre de hombre',ciudad:'una ciudad de España',pueblo:'un pueblo de Granada',flor:'una flor',oficio:'un oficio',comida:'una comida',color:'un color',mueble:'un mueble'})[k]+'?':'Toca '+NUM[nb]+' '+q);
+  preguntar(nb===1?'¿Cuál es '+({mujer:'un nombre de mujer',hombre:'un nombre de hombre',ciudad:'una ciudad de España',flor:'una flor',oficio:'un oficio',comida:'una comida',color:'un color',mueble:'un mueble'})[k]+'?':'Toca '+NUM[nb]+' '+q);
   const caja=el('div','rej');stage.appendChild(caja);let quedan=nb;
   const bs=lista.map(x=>{const b=el('button','opt txt',esc(x));b._ok=buenas.includes(x);caja.appendChild(b);
     b.onclick=()=>{if(ocupado||b.classList.contains('bien'))return;
