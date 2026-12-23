@@ -72,7 +72,7 @@ function cercanos(v,n,pasos,min=1){const s=new Set([v]);let k=0;while(s.size<n&&
 
 /* Contar */
 JUEGOS.contar={titulo:'Contar',ronda(){
-  const top=E([3,4,5,6,7,8,9,10,11,12]),n=elige('contar',[...Array(Math.min(top,6)).keys()].map(i=>top-i),x=>x),x=elige('contarx',TODO);
+  const top=E([3,4,5,6,7,8,9,10,11,12]),n=elige('contar',[...Array(Math.min(top-1,6)).keys()].map(i=>top-i),x=>x),x=elige('contarx',TODO);
   const sobra=dif()>.55?E([0,0,0,0,0,2,3,4,5,6]):0,resto=pick(TODO.filter(y=>y!==x),Math.min(3,sobra));
   preguntar(sobra?'¿Cuántos hay como este?':'¿Cuántos hay?');
   if(sobra)stage.appendChild(el('div','model',emo(x)));
