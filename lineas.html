@@ -33,7 +33,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;backg
 </style></head><body>
 <div id="top"><div><h1>Líneas</h1><div id="wk">Semana 1</div></div><div id="info">Viajeros <b id="sc">0</b> · Récord <b id="bs">0</b><br>Puentes <b id="br">0</b></div></div>
 <div id="wrap"><canvas id="cv"></canvas>
-<div id="over" class="ov show"><b id="ovt" style="font-size:22px">Líneas</b><p id="ovp">Arrastra de una estación a otra para trazar una línea. Cada viajero va a una estación con su forma y puede hacer transbordo. Para acortar una línea, arrastra su extremo hacia atrás.</p><button id="start" class="big">Empezar</button></div>
+<div id="over" class="ov show"><b id="ovt" style="font-size:22px">Líneas</b><p id="ovp">Arrastra de una estación a otra para trazar una línea. Cada viajero va a una estación con su forma y puede hacer transbordo. Para meter una parada en una línea ya hecha, tira de la línea hasta ella. Para acortarla, arrastra su extremo hacia atrás. Para sacar una parada del medio, elige el color abajo y tira de ella.</p><button id="start" class="big">Empezar</button></div>
 <div id="pick" class="ov"><b style="font-size:20px" id="pkt">Nueva semana</b><p>Elige un premio</p><div id="choices"></div></div></div>
 <div id="bar"></div>
 <script>
@@ -43,7 +43,7 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.get
 const LC=['#FF5A4E','#FFD23F','#34C759','#FF5FA2','#30D5C8','#FF9500','#C9A2FF'];
 const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const R=12,CAP=6,MAXQ=7,SPEED=62,WEEK=70;
-let W=0,H=0,st,lines,trains,score,best=+(LS.get('bsLineas')||0),over=true,paused=false,picking=false,clock,nextSt,nextPax,maxLines,bridges,river,week,sid,drawing=null,selLine=-1,last=0,fx=[],saveT=0;
+let W=0,H=0,st,lines,trains,score,best=+(LS.get('bsLineas')||0),over=true,paused=false,picking=false,clock,nextSt,nextPax,maxLines,bridges,river,week,sid,drawing=null,selLine=-1,elegida=-1,last=0,fx=[],saveT=0;
 let speed=+(LS.get('speedLineas')||1);if(![1,1.5,2].includes(speed))speed=1;
 
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
@@ -92,7 +92,7 @@ function ui(){const bar=$('bar');bar.innerHTML='';
  sp.onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;LS.set('speedLineas',speed);ui();};bar.appendChild(sp);
  for(let c=0;c<maxLines;c++){const b=document.createElement('button');const used=lines.some(l=>l.c===c);
   b.className='ln'+(used?'':' free')+(c===selLine?' sel':'');b.style.background=LC[c];b.setAttribute('aria-label','Línea '+(c+1));
-  b.onclick=()=>{if(!used)return;selLine=selLine===c?-1:c;ui();};bar.appendChild(b);}
+  b.onclick=()=>{if(!used)return;selLine=selLine===c&&elegida===c?-1:c;elegida=selLine;ui();};bar.appendChild(b);}
  const d=document.createElement('button');d.id='del';d.textContent='Quitar';d.disabled=selLine<0;
  d.onclick=()=>{const l=lines.find(l=>l.c===selLine);if(l)removeLine(l);selLine=-1;ui();save();};bar.appendChild(d);
  $('sc').textContent=score;$('bs').textContent=Math.max(best,score);$('br').textContent=st?Math.max(0,freeBridges()):0;
@@ -102,16 +102,37 @@ function pop(text){const d=document.createElement('div');d.className='pop';d.tex
 function pt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
 function hit(x,y,rad){let b=null,bd=rad;for(const s of st){const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;b=s;}}return b;}
 
+// ---------- editar un tramo: tirar de la línea hasta otra parada ----------
+function distPts(P,x,y){let m=1e9;for(let i=0;i<P.length-1;i++){const[ax,ay]=P[i],[bx,by]=P[i+1],t=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2||1)));m=Math.min(m,Math.hypot(x-ax-t*(bx-ax),y-ay-t*(by-ay)));}return m;}
+function tramoEn(x,y,rad){const om=offsets();let b=null,bd=rad;for(const l of lines)for(let i=0;i<l.st.length-1;i++){const d=distPts(offPts(byId(l.st[i]),byId(l.st[i+1]),l,om),x,y)-(l.c===selLine?5:0);if(d<bd){bd=d;b={l,a:l.st[i],b:l.st[i+1]};}}return b;}
+const puentes=ids=>{let n=0;for(let i=0;i<ids.length-1;i++)if(crossesRiver(byId(ids[i]),byId(ids[i+1])))n++;return n;};
+// Los trenes que iban por un tramo que cambia siguen desde el punto más cercano del tramo nuevo
+function recoloca(l,a,b,ids){for(const t of trains.filter(t=>t.l===l)){const va=t.from===a&&t.to===b,vu=t.from===b&&t.to===a;if(!va&&!vu)continue;const[x,y]=polyAt(segPts(byId(t.from),byId(t.to)),t.f);let m=null;for(let i=0;i<ids.length-1;i++){const P=segPts(byId(ids[i]),byId(ids[i+1]));for(let f=0;f<=.96;f+=.04){const q=polyAt(P,f),d=Math.hypot(q[0]-x,q[1]-y);if(!m||d<m.d)m={d,i,f};}}
+  if(va){t.from=ids[m.i];t.to=ids[m.i+1];t.f=m.f;}else{t.from=ids[m.i+1];t.to=ids[m.i];t.f=Math.min(.98,1-m.f);}}}
+function meter(d,s){const l=d.l,i=l.st.indexOf(d.a);if(i<0||l.st[i+1]!==d.b||l.st.includes(s.id))return false;const nuevo=[d.a,s.id,d.b];
+ if(puentes(nuevo)-puentes([d.a,d.b])>freeBridges()){if(!d.warned){pop('Sin puentes: espera al premio de la semana');d.warned=true;}return false;}
+ recoloca(l,d.a,d.b,nuevo);l.st.splice(i+1,0,s.id);d.b=s.id;netChanged();fx.push({k:'ring',x:s.x,y:s.y,t:.3});return true;}
+function quitar(l,id){const i=l.st.indexOf(id);if(i<1||i>=l.st.length-1)return false;const a=l.st[i-1],b=l.st[i+1];if(puentes([a,b])-puentes([a,id,b])>freeBridges()){pop('Sin puentes para unir ese tramo');return false;}
+ for(const t of trains.filter(t=>t.l===l))if(t.from===id||t.to===id){const A=byId(t.from),B=byId(t.to),[x,y]=A===B?[A.x,A.y]:polyAt(segPts(A,B),t.f);const P=segPts(byId(a),byId(b));let m={d:1e9};for(let f=0;f<=.98;f+=.03){const q=polyAt(P,f),d=Math.hypot(q[0]-x,q[1]-y);if(d<m.d)m={d,f};}if(t.dir>0){t.from=a;t.to=b;t.f=m.f;}else{t.from=b;t.to=a;t.f=Math.min(.98,1-m.f);}}
+ l.st.splice(i,1);netChanged();return true;}
 // ---------- dibujar líneas con el dedo ----------
 cv.addEventListener('pointerdown',e=>{if(over||paused||picking)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
- const [x,y]=pt(e),s=hit(x,y,30);if(!s)return;
+ const [x,y]=pt(e),s0=hit(x,y,30),tr=tramoEn(x,y,17);
+ // sobre la línea y no sobre una parada: se tira del tramo
+ if(tr&&!hit(x,y,19)){drawing={t:'tramo',l:tr.l,a:tr.a,b:tr.b,x,y};selLine=tr.l.c;ui();return;}
+ const s=s0;if(!s)return;
+ // parada intermedia de la línea elegida: tirar de ella la suelta
+ {const l=lines.find(l=>l.c===elegida&&l.c===selLine);if(l&&l.st.indexOf(s.id)>0&&l.st.indexOf(s.id)<l.st.length-1&&!lines.some(o=>o!==l&&(o.st[0]===s.id||o.st[o.st.length-1]===s.id))){drawing={t:'soltar',l,id:s.id,x,y,x0:x,y0:y};return;}}
  const cand=lines.filter(l=>l.st[0]===s.id||l.st[l.st.length-1]===s.id);
  let l=cand.find(l=>l.c===selLine)||cand[cand.length-1];
  if(l){drawing={l,head:l.st[0]===s.id&&l.st[l.st.length-1]!==s.id,x,y};}
  else{const c=freeLine();if(c<0){pop('No quedan líneas: quita una o espera al premio');return;}
   l={c,st:[s.id]};lines.push(l);drawing={l,head:false,x,y};}
  selLine=l.c;ui();});
-cv.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=pt(e);drawing.x=x;drawing.y=y;const s=hit(x,y,22);if(!s)return;
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=pt(e);drawing.x=x;drawing.y=y;
+ if(drawing.t==='soltar'){const d=drawing;if(Math.hypot(x-d.x0,y-d.y0)>30){const i=d.l.st.indexOf(d.id),a=d.l.st[i-1],b=d.l.st[i+1];drawing=quitar(d.l,d.id)?{t:'tramo',l:d.l,a,b,x,y,fuera:d.id}:null;ui();}return;}
+ const s=hit(x,y,24);if(drawing.fuera!==undefined&&(!s||s.id!==drawing.fuera)&&Math.hypot(byId(drawing.fuera).x-x,byId(drawing.fuera).y-y)>40)drawing.fuera=undefined;if(!s)return;
+ if(drawing.t==='tramo'){if(s.id!==drawing.fuera&&meter(drawing,s))ui();return;}
  const l=drawing.l,end=drawing.head?l.st[0]:l.st[l.st.length-1];if(s.id===end)return;
  const back=drawing.head?l.st[1]:l.st[l.st.length-2];
  if(s.id===back){ // acortar la línea arrastrando hacia atrás
@@ -122,7 +143,7 @@ cv.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=pt(e);drawi
  if(crossesRiver(byId(end),s)&&freeBridges()<=0){if(!drawing.warned){pop('Sin puentes: espera al premio de la semana');drawing.warned=true;}return;}
  if(drawing.head)l.st.unshift(s.id);else l.st.push(s.id);netChanged();
  if(l.st.length===2&&!trains.some(t=>t.l===l))trains.push({l,from:l.st[0],to:l.st[1],f:0,dir:1,load:[],wait:0,cars:1});});
-function endDraw(){if(!drawing)return;const l=drawing.l;drawing=null;
+function endDraw(){if(!drawing)return;if(!drawing.t)elegida=-1;const l=drawing.l;drawing=null;
  if(l.st.length<2){removeLine(l);selLine=-1;}ui();save();}
 cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
 
@@ -187,10 +208,12 @@ function draw(){ctx.clearRect(0,0,W,H);
  for(const l of lines){
   for(let i=0;i<l.st.length-1;i++){const a=byId(l.st[i]),b=byId(l.st[i+1]),P=offPts(a,b,l,om);
    for(const [hx,hy,ux,uy] of riverHits(P)){ctx.strokeStyle='#14215A';ctx.lineWidth=16;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(hx-ux*22,hy-uy*22);ctx.lineTo(hx+ux*22,hy+uy*22);ctx.stroke();ctx.strokeStyle='#E8F1FF';ctx.lineWidth=12;ctx.stroke();ctx.lineCap='round';}
-   ctx.strokeStyle=LC[l.c];ctx.lineWidth=6.5;path(P);ctx.stroke();}
+   if(l.c===selLine){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=13;path(P);ctx.stroke();}ctx.strokeStyle=LC[l.c];ctx.lineWidth=6.5;path(P);ctx.stroke();}
   if(l.st.length>1)for(const [e,n] of [[l.st[0],l.st[1]],[l.st[l.st.length-1],l.st[l.st.length-2]]]){const a=byId(e),b=byId(n),P=segPts(a,b);let dx=P[1][0]-P[0][0],dy=P[1][1]-P[0][1];if(!dx&&!dy){dx=b.x-a.x;dy=b.y-a.y;}
    const L=Math.hypot(dx,dy)||1,ux=-dx/L,uy=-dy/L,x=a.x+ux*24,y=a.y+uy*24;ctx.strokeStyle=LC[l.c];ctx.lineWidth=6.5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x-uy*9,y+ux*9);ctx.lineTo(x+uy*9,y-ux*9);ctx.stroke();}
-  if(drawing&&drawing.l===l){const e=byId(drawing.head?l.st[0]:l.st[l.st.length-1]);ctx.globalAlpha=.6;ctx.strokeStyle=LC[l.c];ctx.lineWidth=6.5;ctx.setLineDash([2,10]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(drawing.x,drawing.y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}}
+  if(drawing&&drawing.t==='tramo'&&drawing.l===l){const A=byId(drawing.a),B=byId(drawing.b);ctx.globalAlpha=.75;ctx.strokeStyle=LC[l.c];ctx.lineWidth=6.5;ctx.setLineDash([2,10]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(drawing.x,drawing.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(drawing.x,drawing.y,8,0,7);ctx.fill();ctx.globalAlpha=1;
+   for(const s of st)if(!l.st.includes(s.id)){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,R+8+Math.sin(performance.now()/160)*1.5,0,7);ctx.stroke();}}
+  else if(drawing&&!drawing.t&&drawing.l===l){const e=byId(drawing.head?l.st[0]:l.st[l.st.length-1]);ctx.globalAlpha=.6;ctx.strokeStyle=LC[l.c];ctx.lineWidth=6.5;ctx.setLineDash([2,10]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(drawing.x,drawing.y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}}
  for(const t of trains){const a=byId(t.from),b=byId(t.to);if(!a||!b)continue;const [x,y,ang]=a===b?[a.x,a.y,0]:polyAt(offPts(a,b,t.l,om),t.f);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang);const len=20+(t.cars-1)*22;ctx.fillStyle=LC[t.l.c];ctx.strokeStyle='#fff';ctx.lineWidth=2;
   for(let c=0;c<t.cars;c++){ctx.beginPath();ctx.roundRect(-len/2+c*22,-8.5,20,17,5);ctx.fill();ctx.stroke();}
@@ -221,6 +244,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 addEventListener('pagehide',()=>save());
 requestAnimationFrame(()=>{resize();newGame();restore();ui();requestAnimationFrame(loop);});
 new ResizeObserver(()=>resize()).observe(cv);
-window.dbg={get s(){return{st,lines,trains,score,over,maxLines,bridges,week,picking}},step,dOf,freeBridges};
+window.dbg={offPts,offsets,polyAt,segPts,get sel(){return selLine},get draw(){return drawing},get s(){return{river,st,lines,trains,score,over,maxLines,bridges,week,picking}},step,dOf,freeBridges};
 }
 </script></body></html>
