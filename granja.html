@@ -7,8 +7,8 @@
 #cv{image-rendering:pixelated}
 #info{display:flex;gap:10px;align-items:center}
 #din{background:#1F429E;border-radius:12px;padding:5px 10px;font-size:16px;color:#FFE58A;white-space:nowrap}
-#bar{gap:7px}
-#bar button{display:flex;align-items:center;gap:6px;padding:8px 11px;height:48px}
+#bar{gap:5px}
+#bar button{display:flex;align-items:center;gap:6px;padding:8px;height:48px;font-size:14px;justify-content:center}
 #bar canvas{width:28px;height:28px;image-rendering:pixelated}
 .hoja{position:absolute;inset:0;background:rgba(18,28,60,.55);display:none;z-index:3;padding:12px;align-items:center;justify-content:center}
 .hoja.show{display:flex}
@@ -39,7 +39,7 @@
 #bSon{font:inherit;font-size:19px;width:36px;height:36px;border:0;border-radius:12px;background:#4F7BE8;color:#fff;padding:0;touch-action:manipulation}#bSon.no{opacity:.45}
 #din.bota{animation:bota .35s}@keyframes bota{40%{transform:scale(1.18)}}
 #guia,#meta{position:absolute;left:8px;right:8px;top:8px;z-index:2;background:#FFF3D6;color:#4A3222;border:3px solid #A9713F;border-radius:14px;padding:8px 6px 8px 12px;font-size:14px;line-height:1.3;display:none;align-items:center;gap:8px;pointer-events:none}
-.playa #guia,.playa #meta{top:auto;bottom:8px}.playa #meta{pointer-events:none}
+.playa #guia,.playa #meta{top:auto;bottom:8px}.playa #meta{pointer-events:none}.playa #meta.listo{pointer-events:auto}
 #guia.show,#tira.show{display:flex}#guia span{flex:1}#guia button{pointer-events:auto;font:inherit;font-size:13px;border:0;border-radius:9px;background:#EBD3A6;color:#6E4424;padding:10px 12px}
 #meta{font:inherit;font-size:13px;line-height:1.25;left:auto;max-width:78%;padding:6px 10px;border-width:2px;text-align:left;pointer-events:auto;opacity:.93}#meta.show{display:block}
 #tira{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:#FFF3D6;border:3px solid #A9713F;border-radius:16px;padding:8px;gap:8px;display:none;overflow-x:auto;touch-action:pan-x}
@@ -47,8 +47,13 @@
 #velo{position:absolute;inset:0;background:#0C1233;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}#velo.show{opacity:1}
 .cara{display:flex;gap:12px;align-items:center;padding:6px 2px 8px}.cara canvas{width:90px;height:75px;image-rendering:pixelated;background:#BFE3F5;border-radius:14px;flex:none}.cara b{font-size:16px;line-height:1.35;display:block}.cara small,.it small{letter-spacing:0}.cara small{color:#D9365A;font-size:20px}
 .txt.nov{background:#FFE58A;border-radius:10px;padding:8px 10px}.txt.fijo{position:sticky;top:-8px;background:#FFF3D6;padding:6px 0;z-index:1}
-#bMoc{position:relative}#bMoc.aviso::after{content:"";position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;background:#FF5A4E;border:2px solid #fff}
+#bDia{position:relative}#bDia.aviso::after{content:"";position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;background:#FF5A4E;border:2px solid #fff}
 .pop{top:64px}
+.bosque #meta{top:auto;bottom:8px}#meta.listo{background:#FFD23F;border-color:#B57A00;opacity:1;animation:late 1.2s infinite}@keyframes late{50%{transform:scale(1.03)}}
+.titcap{font-size:18px;margin:8px 4px 4px;color:#8A4B1E}
+.it button.gr{background:#EBD3A6;color:#6E4424;box-shadow:0 3px 0 #C9A66B}.it button.sg{background:#4F7BE8;box-shadow:0 3px 0 #2F52B0}
+.cara{align-items:flex-start}
+.sellos{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;padding:10px 4px 2px}.sellos span{aspect-ratio:1;border-radius:50%;border:2px dashed #C9A66B;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff}.sellos .si{background:#F0953A;border:2px solid #C96F16}
 #noche .toca{opacity:.6;margin-top:14px}
 #noche{position:absolute;inset:0;background:#0C1233;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .45s;font-size:26px;text-align:center;padding:20px}
 #noche.show{opacity:1;pointer-events:auto}#noche small{font-size:15px;color:#BFD0FF;max-width:280px;line-height:1.4}
@@ -62,9 +67,10 @@
 <div id="pesca"><canvas id="pc" width="150" height="340"></canvas><p>Mantén pulsado para subir la barra verde.<br>Suelta para bajarla. Sigue al pez.</p></div>
 <div id="hoja" class="hoja"><div class="papel"><header><span id="hT"></span><button id="hX">Cerrar</button></header><div class="tabs" id="hTabs"></div><div class="lista" id="hL"></div></div></div>
 <div id="tira"></div><button id="meta"></button><div id="guia"><span></span><button>Saltar</button></div><div id="velo"></div><div id="noche"></div></div>
-<div id="bar"><button id="bSem" class="oro"><canvas width="16" height="16"></canvas><span></span></button><button id="bMoc">Mochila</button><button id="bMap">Mapa</button><button id="bDor">Dormir</button></div>
+<div id="bar"><button id="bSem" class="oro"><canvas width="16" height="16"></canvas><span></span></button><button id="bDia">Diario</button><button id="bMoc">Mochila</button><button id="bMap">Mapa</button><button id="bDor">Dormir</button></div>
 <script src="comun.js"></script>
 <script src="granja-datos.js"></script>
 <script src="granja-arte.js"></script>
+<script src="granja-historia.js"></script>
 <script src="granja.js"></script>
 </body></html>
