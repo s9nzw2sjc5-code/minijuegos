@@ -1,6 +1,6 @@
 // Permite jugar sin internet. Con red se usa siempre lo último publicado; sin red (o si tarda), lo guardado.
-const CACHE='minijuegos-v1';
-const JUEGOS=['granja','bloques','2048','tetris','colores','lineas','caminos','hilos','tuberias','atasco','solitario'];
+const CACHE='minijuegos-v2';
+const JUEGOS=['granja','bloques','2048','tetris','colores','lineas','caminos','hilos','tuberias','atasco'];
 const LISTA=['./','comun.css','comun.js','granja-mini.png','manifest.webmanifest','icon-180.png','icon-192.png',...JUEGOS.map(j=>j+'.html')];
 const AMBITO=new URL('./',location.href).pathname;
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(LISTA.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));

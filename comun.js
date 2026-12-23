@@ -1,4 +1,4 @@
-// Piezas compartidas por Hilos, Tuberías, Atasco y Solitario
+// Piezas compartidas por Hilos, Tuberías y Atasco
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}},
  json(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}}};
 const $=id=>document.getElementById(id);
