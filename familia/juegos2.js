@@ -166,3 +166,44 @@ JUEGOS.falta={titulo:'¿Qué falta?',ronda(){
     respuestas(shuffle([falta,...otras]).map(x=>({h:emo(x),ok:x===falta,x})),{prop:1,tope:alto,bien:'¡Muy bien! Faltaba '+falta.a+'.',mal:'Ese no estaba. Prueba otro.',al:o=>{if(o.ok){cambia.className='ficha pop';cambia.innerHTML=emo(falta);rejilla(caja,n,1,230);}}});
     armarPista();};
 }};
+
+/* Atasco: hacer sitio para que salga el coche rojo. Se toca un coche y luego adónde va (si solo hay un sitio, va directo) */
+const CARROS=['#E53935','#3FA2FF','#FFC93A','#8E5BD9','#2FA56A','#F3EFE6','#20B2AA','#8D6E63','#90A4AE','#A6CE39','#3949AB','#F8A5C8'];
+function cocheSvg(c,l,h){const L=l*100,vidrio='#BFE6FF',o=mezcla(c,.28,0);
+  const s=`<rect x="${L*.17}" y="4" width="26" height="92" rx="5" fill="#20283F"/><rect x="${L*.7}" y="4" width="26" height="92" rx="5" fill="#20283F"/>`+(l===3
+    ?`<rect x="6" y="9" width="196" height="82" rx="10" fill="${c}" stroke="${o}" stroke-width="4"/><path d="M55 14v72M104 14v72M153 14v72" stroke="${o}" stroke-width="3"/><rect x="212" y="9" width="82" height="82" rx="18" fill="${c}" stroke="${o}" stroke-width="4"/><rect x="246" y="20" width="20" height="60" rx="5" fill="${vidrio}"/>`
+    :`<rect x="6" y="9" width="188" height="82" rx="26" fill="${c}" stroke="${o}" stroke-width="4"/><rect x="50" y="17" width="96" height="66" rx="14" fill="${o}"/><rect x="72" y="21" width="48" height="58" rx="8" fill="${c}"/><rect x="124" y="23" width="16" height="54" rx="5" fill="${vidrio}"/><rect x="54" y="25" width="12" height="50" rx="5" fill="${vidrio}"/>`)
+    +`<path d="M${L-12} 22v14M${L-12} 64v14" stroke="#FFF6B8" stroke-width="8" stroke-linecap="round"/>`;
+  return h?`<svg viewBox="0 0 ${L} 100">${s}</svg>`:`<svg viewBox="0 0 100 ${L}"><g transform="translate(100 0) rotate(90)">${s}</g></svg>`;}
+function atascoMovs(C,s){const g=Array(36).fill(0),m=[];C.forEach((c,i)=>{for(let j=0;j<c.l;j++)g[c.h?c.f*6+s[i]+j:(s[i]+j)*6+c.f]=1;});
+  C.forEach((c,i)=>{for(const d of[-1,1])for(let p=s[i];;){const x=d<0?p-1:p+c.l;if(x<0||x>5||g[c.h?c.f*6+x:x*6+c.f])break;p+=d;m.push([i,p]);}});return m;}
+// primer paso del camino más corto
+function atascoPaso(C,s0){const k0=s0.join(''),V=new Map([[k0,null]]),Q=[s0];
+  for(const s of Q){let k=s.join('');if(s[0]===4){let r=null;while(V.get(k)){r=V.get(k);k=r.de;}return r&&r.m;}
+    for(const m of atascoMovs(C,s)){const t=s.slice();t[m[0]]=m[1];const q=t.join('');if(!V.has(q)){V.set(q,{de:k,m});Q.push(t);}}}return null;}
+JUEGOS.atasco={titulo:'Atasco',rondas:2,ronda(){
+  const d=E([2,2,3,3,4,5,6,8,10,12]),niv=elige('atasco'+d,ATASCOS.filter(x=>x.d===d),x=>x.g),o={};
+  [...niv.g].forEach((c,i)=>{if(c!=='.')(o[c]=o[c]||[]).push(i);});
+  const C=Object.keys(o).sort().map(k=>{const a=o[k],h=a[1]-a[0]===1;return{h,l:a.length,f:h?Math.floor(a[0]/6):a[0]%6,p:h?a[0]%6:Math.floor(a[0]/6)};}),s=C.map(c=>c.p);
+  preguntar('Haz sitio para que salga el coche rojo');
+  const cel=Math.floor(Math.min((stage.clientWidth-44)/6,(stage.clientHeight-26)/6,104)),B=cel*6;
+  const box=el('div','atasco');box.style.cssText=`width:${B+16}px;height:${B+16}px;margin-right:28px`;stage.appendChild(box);
+  const sal=el('div','salida','➜');sal.style.cssText=`top:${2*cel}px;height:${cel}px;width:36px;left:${B}px`;box.appendChild(sal);
+  let sel=null,mov=0,metas=[];
+  const pon=(b,i)=>{const c=C[i];b.style.left=(c.h?s[i]:c.f)*cel+'px';b.style.top=(c.h?c.f:s[i])*cel+'px';};
+  const btns=C.map((c,i)=>{const b=el('button','carro',cocheSvg(CARROS[i%CARROS.length],c.l,c.h));b.setAttribute('aria-label',i?'Coche':'Coche rojo');b.style.width=(c.h?c.l:1)*cel+'px';b.style.height=(c.h?1:c.l)*cel+'px';pon(b,i);box.appendChild(b);return b;});
+  const suelta=()=>{sel=null;metas.forEach(m=>m.remove());metas=[];btns.forEach(b=>b.classList.remove('sel'));};
+  const mueve=(i,p)=>{suelta();quitarPista();s[i]=p;pon(btns[i],i);mov++;tono([[520,.1]]);msg('');
+    if(!i&&p===4){ocupado=true;if(mov>d*4)err+=2;
+      luego(()=>{btns[0].style.left=(6*cel+30)+'px';btns[0].style.opacity='0';luego(()=>rondaHecha('¡Muy bien! El coche rojo ya puede salir.'),500);},280);}
+    else armarPista();};
+  btns.forEach((b,i)=>b.onclick=()=>{if(ocupado)return;if(sel===i){suelta();msg('');return;}suelta();
+    const ps=atascoMovs(C,s).filter(m=>m[0]===i).map(m=>m[1]);
+    if(!ps.length){sacudir(b);const t=i?'Ese no se puede mover. Prueba otro.':'El rojo no puede salir todavía. Mueve otro.';msg(t);decir(t,false);return;}
+    if(!i&&ps.includes(4)){mueve(0,4);return;}
+    if(ps.length===1){mueve(i,ps[0]);return;}
+    sel=i;b.classList.add('sel');msg('Ahora toca un círculo');const c=C[i];
+    metas=ps.map(p=>{const x=p<s[i]?p:p+c.l-1,m=el('button','meta');m._p=p;m.setAttribute('aria-label','Llevarlo aquí');m.style.cssText=`width:${cel}px;height:${cel}px;left:${(c.h?x:c.f)*cel}px;top:${(c.h?c.f:x)*cel}px`;m.onclick=()=>{if(!ocupado)mueve(i,p);};box.appendChild(m);return m;});
+    armarPista();});
+  pistaFn=()=>{const m=atascoPaso(C,s);if(!m)return null;if(sel!==null&&sel!==m[0])suelta();return sel===null?btns[m[0]]:metas.find(x=>x._p===m[1]);};
+}};

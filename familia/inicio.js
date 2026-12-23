@@ -9,6 +9,7 @@ const ICONO={
   busca:svg('<circle cx="20" cy="20" r="13" fill="#D9ECFF"/><path d="M30 30l13 13" stroke-width="6"/>'),
   puzzle:svg('<path d="M6 14h11q-3-9 5-9t5 9h11v11q9-3 9 5t-9 5v9H6V33q8 2 8-4t-8-4z" fill="#7CC68D"/>'),
   tubos:svg('<path d="M17 4h14v8l5 6v22q0 5-5 5H17q-5 0-5-5V18l5-6z" fill="#fff"/><path d="M14 22h20v9H14z" fill="#FDD835" stroke="none"/><path d="M14 31h20v9q0 3-3 3H17q-3 0-3-3z" fill="#E53935" stroke="none"/>'),
+  atasco:cocheSvg('#E53935',2,1),
   intruso:svg('<circle cx="13" cy="13" r="8" fill="#7CC68D"/><circle cx="35" cy="13" r="8" fill="#7CC68D"/><circle cx="13" cy="35" r="8" fill="#7CC68D"/><path d="M27 27h16v16H27z" fill="#FF8A65"/>'),
   falta:svg('<rect x="9" y="5" width="30" height="38" rx="6" fill="#3D6FD8"/><text x="24" y="33" text-anchor="middle" font-size="25" font-weight="900" fill="#fff" stroke="none">?</text>'),
   nombres:svg('<rect x="3" y="10" width="42" height="28" rx="6" fill="#FFD9E6"/>'+letras('Ana',17)),
@@ -24,7 +25,7 @@ const SECCIONES=[
   {t:'Imágenes',j:['quees','busca','donde','intruso','puzzle']},
   {t:'Memoria',j:['parejas','falta']},
   {t:'Números y tiempo',j:['contar','monedas','hora','despues']},
-  {t:'Pensar',j:['pasos','sitio','tubos']},
+  {t:'Pensar',j:['pasos','sitio','tubos','atasco']},
 ];
 function ponerModo(m){MODO=m;poner('fam-modo',m);pintarHome();}
 function pintarHome(){

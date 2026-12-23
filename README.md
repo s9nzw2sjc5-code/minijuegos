@@ -7,6 +7,6 @@ Cada juego es un `.html`; `comun.css` y `comun.js` los comparten Hilos, Tubería
 Para añadir un juego: tarjeta, iframe y récord en `index.html`, y su nombre en `JUEGOS` de `sw.js` (funcionar sin internet) subiendo `CACHE`.
 Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 
-En `familia/` están los juegos sencillos con fotos: 17 juegos, tres modos (fácil, medio y difícil) y 10 niveles por modo. `datos.js` tiene el contenido (nombres, refranes, fotos…), `motor.js` lo común, `juegos.js` y `juegos2.js` los juegos e `inicio.js` la portada y los ajustes.
+En `familia/` están los juegos sencillos con fotos: 18 juegos, tres modos (fácil, medio y difícil) y 10 niveles por modo. `datos.js` tiene el contenido (nombres, refranes, fotos…), `motor.js` lo común, `juegos.js` y `juegos2.js` los juegos e `inicio.js` la portada y los ajustes. Los niveles de Atasco salen de `node familia/niveles-atasco.cjs`.
 Las fotos de `familia/img/` están hechas con IA: no hay ninguna persona real ni fotos de la familia, y no deben subirse aquí.
 Si se cambia una foto ya publicada, hay que subir el número de `CACHE` en `familia/sw.js`.

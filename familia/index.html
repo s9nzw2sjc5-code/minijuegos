@@ -179,6 +179,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .tube.lleno::before{border-color:#1E7A3A}
 .corcho{position:absolute;left:22%;right:22%;top:-58px;height:34px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#9C6A3C,#E0A86A 45%,#8A5A30);border:3px solid #5A3818;animation:corcho .45s ease-out;z-index:1}
 @keyframes corcho{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+/* Atasco */
+.atasco{position:relative;border:8px solid #E9EDF5;border-radius:16px;background:#4A5470;box-shadow:0 0 0 4px #1E2B45;flex:none}
+.carro,.meta{position:absolute;border:0;padding:0;background:none;transition:left .28s ease,top .28s ease,opacity .4s;border-radius:18px}
+.carro svg{display:block;width:100%;height:100%;pointer-events:none}
+.carro.sel{box-shadow:0 0 0 5px #fff;z-index:2}
+.carro.pista,.meta.pista{box-shadow:0 0 0 7px #FFC93C;z-index:3;animation:pista 1s ease-in-out infinite}
+.meta{z-index:4}
+.meta::after{content:"";position:absolute;inset:22%;border-radius:50%;background:#7CF29A;border:4px solid #fff}
+.salida{position:absolute;background:#4A5470;color:#FFD23F;font-size:28px;display:flex;align-items:center;justify-content:center;border-radius:0 12px 12px 0;box-shadow:4px 0 0 #1E2B45}
 /* Final */
 #fin{align-items:center;justify-content:center;text-align:center;gap:18px}
 #fin .emo{font-size:min(36vw,26vh)}
