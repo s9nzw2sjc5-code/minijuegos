@@ -140,7 +140,7 @@ function weekPrize(){picking=true;const keys=Object.keys(PRIZES).filter(k=>PRIZE
 
 // ---------- simulación ----------
 function step(dt){clock+=dt;
- const wk=Math.floor(clock/WEEK)+1;if(wk>week){week=wk;weekPrize();}
+ const wk=Math.floor(clock/WEEK)+1;if(wk>week){week=wk;weekPrize();save();}
  nextSt-=dt;if(nextSt<=0){if(st.length<18&&addStation()){const n=st[st.length-1];fx.push({k:'ring',x:n.x,y:n.y,t:0});netChanged();}nextSt=Math.max(11,18-clock/45);}
  nextPax-=dt;if(nextPax<=0){const s=st[Math.floor(Math.random()*st.length)],opts=[...new Set(st.map(x=>x.s))].filter(x=>x!==s.s);if(opts.length)s.q.push(opts[Math.floor(Math.random()*opts.length)]);
   nextPax=Math.max(.7,2.6-clock/180)*(4/Math.max(4,st.length))*2.3;}
@@ -205,11 +205,11 @@ function draw(){ctx.clearRect(0,0,W,H);
 
 // ---------- guardar ----------
 function save(){if(!st)return;if(over){LS.set('saveLineas','');return;}
- LS.set('saveLineas',JSON.stringify({v:2,W,H,st,lines,trains:trains.map(t=>({...t,l:lines.indexOf(t.l)})),score,clock,nextSt,nextPax,maxLines,bridges,river,week,sid}));}
+ LS.set('saveLineas',JSON.stringify({v:2,W,H,st,lines,trains:trains.map(t=>({...t,l:lines.indexOf(t.l)})),score,clock,nextSt,nextPax,maxLines,bridges,river,week,sid,premio:picking}));}
 function restore(){try{const s=JSON.parse(LS.get('saveLineas')||'null');if(!s||s.v!==2)return false;
  const sx=W/s.W,sy=H/s.H;st=s.st.map(o=>({...o,x:o.x*sx,y:o.y*sy}));river=s.river.map(([x,y])=>[x*sx,y*sy]);lines=s.lines;trains=s.trains.filter(t=>lines[t.l]).map(t=>({...t,l:lines[t.l]}));
  score=s.score;clock=s.clock;nextSt=s.nextSt;nextPax=s.nextPax;maxLines=s.maxLines;bridges=s.bridges;week=s.week;sid=s.sid;selLine=-1;drawing=null;netChanged();
- over=false;paused=true;$('ovt').textContent='Partida guardada';$('ovp').textContent='Tus líneas te esperan.';$('start').textContent='Seguir';ui();return true;}catch(_){return false;}}
+ over=false;paused=true;$('ovt').textContent='Partida guardada';$('ovp').textContent='Tus líneas te esperan.';$('start').textContent='Seguir';ui();if(s.premio)weekPrize();return true;}catch(_){return false;}}
 
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;
  if(!over&&!paused&&!picking){step(dt);saveT+=dt;if(saveT>2){saveT=0;save();ui();}}if(st&&W)draw();requestAnimationFrame(loop);}

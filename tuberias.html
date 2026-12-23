@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tuberías</title>
+<link rel="stylesheet" href="comun.css">
+<style>#wrap{background:linear-gradient(#8ED0A0,#5DB07A)}</style>
+</head><body>
+<div id="top"><h1>Tuberías</h1><div id="info">Nivel <b id="lv">1</b> · <b id="mv">0</b> toques<br>Flores <b id="fl">0</b></div></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="win" class="ov"></div></div>
+<div id="bar"><button id="undo">Deshacer</button><button id="reset">Reiniciar</button><button id="hint" class="oro">Pista (3)</button></div>
+<script src="comun.js"></script>
+<script>
+{
+// Cada casilla guarda sus salidas en 4 bits: 1 arriba, 2 derecha, 4 abajo, 8 izquierda
+const D=[[0,-1],[1,0],[0,1],[-1,0]],PET=['#FF7AB6','#FFD23F','#FF5A4E','#C77DFF','#FFFFFF','#FF9A1F'];
+let nivel=+(LS.get('tubosNivel')||1),C,R,sol,cur,ini,src,fijas,toques,par,pistas,hist,ganado=false,cell=40,ox=0,oy=0,dist=[],mojTs=[],moj=[],giro=[];
+const cv=$('cv'),L=lienzo(cv,()=>medir()),ctx=L.ctx;
+const gira=(m,k=1)=>{for(;k>0;k--)m=(m<<1&15)|(m>>3);return m;};
+const bits=m=>(m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1);
+function conf(l){return l<=3?[4,5]:l<=7?[5,6]:l<=13?[6,8]:l<=23?[7,9]:[8,11];}
+function generar(l){const[C,R]=conf(l),N=C*R,sol=Array(N).fill(0),src=Math.floor(R/2)*C+Math.floor(C/2),visto=new Set([src]),act=[src];
+ // árbol al azar que llega a todas las casillas
+ while(act.length){const k=Math.random()<.55?act.length-1:azar(act.length),i=act[k],x=i%C,y=Math.floor(i/C),o=[];
+  if(bits(sol[i])<3)D.forEach(([dx,dy],d)=>{const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<C&&b<R&&!visto.has(b*C+a))o.push([d,b*C+a]);});
+  if(!o.length){act.splice(k,1);continue;}const[d,j]=o[azar(o.length)];sol[i]|=1<<d;sol[j]|=1<<(d+2)%4;visto.add(j);act.push(j);}
+ return visto.size===N?{C,R,sol,src}:generar(l);}
+const vueltas=(a,b)=>{for(let k=0;k<4;k++)if(gira(a,k)===b)return k;return 0;};
+function agua(){dist=Array(C*R).fill(-1);dist[src]=0;const q=[src];while(q.length){const i=q.shift(),x=i%C,y=Math.floor(i/C);D.forEach(([dx,dy],d)=>{if(!(cur[i]>>d&1))return;const a=x+dx,b=y+dy;if(a<0||b<0||a>=C||b>=R)return;const j=b*C+a;if(dist[j]<0&&cur[j]>>(d+2)%4&1){dist[j]=dist[i]+1;q.push(j);}});}}
+function nuevo(){const g=generar(nivel);({C,R,sol,src}=g);do{cur=sol.map(m=>gira(m,azar(4)));agua();}while(dist.filter(d=>d>=0).length>C*R*.3);
+ ini=cur.slice();par=cur.reduce((s,m,i)=>s+vueltas(m,sol[i]),0);fijas=[];toques=0;pistas=3;hist=[];ganado=false;arranca();guardar();}
+function arranca(){agua();moj=dist.map(d=>d>=0?1:0);mojTs=dist.map(()=>0);giro=cur.map(()=>0);medir();ui();}
+function medir(){if(!C)return;cell=Math.min((L.W-14)/C,(L.H-14)/R,84);ox=(L.W-cell*C)/2;oy=(L.H-cell*R)/2;}
+function ui(){$('lv').textContent=nivel;$('mv').textContent=toques;const f=cur.map((m,i)=>i).filter(i=>i!==src&&bits(cur[i])===1);$('fl').textContent=f.filter(i=>dist[i]>=0).length+' de '+f.length;
+ $('undo').disabled=!hist.length||ganado;$('hint').textContent=`Pista (${pistas})`;$('hint').disabled=pistas<1||ganado;}
+function guardar(){LS.set('tubosNivel',nivel);LS.set('saveTubos',JSON.stringify({v:1,nivel,C,R,sol,src,cur,ini,fijas,toques,par,pistas,hist:hist.slice(-80)}));}
+function cambia(i,k){cur[i]=gira(cur[i],k);giro[i]-=k*Math.PI/2;const antes=dist.slice();agua();const t=performance.now();const base=Math.min(...dist.filter((d,j)=>d>=0&&antes[j]<0),1e9);
+ dist.forEach((d,j)=>{if(d>=0&&antes[j]<0)mojTs[j]=t+160+(d-base)*45;});}
+function tocar(i){if(ganado)return;if(fijas.includes(i)){pop('Esta ya está en su sitio');return;}cambia(i,1);hist.push(i);toques++;ui();guardar();comprobar();}
+function comprobar(){if(ganado||dist.some(d=>d<0))return;ganado=true;const usadas=3-pistas,e=Math.min(usadas?2:3,toques<=par*1.6+3?3:toques<=par*2.6+3?2:1),h=nivel;nivel++;LS.set('tubosNivel',nivel);LS.set('saveTubos','');ui();$('lv').textContent=h;
+ setTimeout(()=>premio('¡Jardín regado!','Nivel '+h+' en '+toques+' toques'+(usadas?', con '+usadas+(usadas===1?' pista.':' pistas.'):'.'),e,'Siguiente nivel',nuevo),700);}
+
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),c=Math.floor((e.clientX-r.left-ox)/cell),f=Math.floor((e.clientY-r.top-oy)/cell);if(c>=0&&f>=0&&c<C&&f<R)tocar(f*C+c);});
+$('undo').onclick=()=>{if(ganado||!hist.length)return;const i=hist.pop();cambia(i,3);giro[i]+=2*Math.PI;toques=Math.max(0,toques-1);ui();guardar();};
+$('reset').onclick=()=>{if(ganado)return;cur=ini.slice();fijas.forEach(i=>cur[i]=sol[i]);toques=0;hist=[];arranca();guardar();};
+$('hint').onclick=()=>{if(ganado||pistas<1)return;const mal=cur.map((m,i)=>i).filter(i=>cur[i]!==sol[i]&&!fijas.includes(i));if(!mal.length)return;
+ // coloca hasta tres piezas, empezando por las más cercanas al depósito
+ const d=i=>Math.abs(i%C-src%C)+Math.abs(Math.floor(i/C)-Math.floor(src/C));mal.sort((a,b)=>d(a)-d(b)).slice(0,3).forEach(i=>{cambia(i,vueltas(cur[i],sol[i]));fijas.push(i);});
+ pistas--;hist=hist.filter(i=>!fijas.includes(i));ui();guardar();comprobar();};
+function flor(x,y,r,col,ab){ctx.save();ctx.translate(x,y);ctx.fillStyle='#3B8F58';ctx.beginPath();ctx.arc(0,0,r*.62,0,7);ctx.fill();
+ const p=r*(.3+.55*ab);ctx.rotate((1-ab)*1.2);for(let k=0;k<6;k++){ctx.rotate(Math.PI/3);ctx.fillStyle=col;ctx.globalAlpha=.35+.65*ab;ctx.beginPath();ctx.ellipse(0,-p*.72,p*.36,p*.52,0,0,7);ctx.fill();}
+ ctx.globalAlpha=1;ctx.fillStyle=col==='#FFD23F'?'#FF9A1F':'#FFD23F';ctx.beginPath();ctx.arc(0,0,r*(.16+.14*ab),0,7);ctx.fill();ctx.restore();}
+function dibuja(t){requestAnimationFrame(dibuja);if(!C||!L.W)return;ctx.clearRect(0,0,L.W,L.H);
+ for(let i=0;i<C*R;i++){const x=ox+(i%C)*cell,y=oy+Math.floor(i/C)*cell,q=(dist[i]>=0&&t>=mojTs[i])?1:0;moj[i]+=(q-moj[i])*.18;giro[i]*=.72;
+  ctx.fillStyle=(i%C+Math.floor(i/C))%2?'#A7784E':'#B08256';ctx.beginPath();ctx.roundRect(x+1.5,y+1.5,cell-3,cell-3,cell*.16);ctx.fill();
+  if(moj[i]>.02){ctx.globalAlpha=moj[i]*.85;ctx.fillStyle='#7FC489';ctx.fill();ctx.globalAlpha=1;}
+  if(fijas.includes(i)){ctx.strokeStyle='#FFD23F';ctx.lineWidth=2.5;ctx.stroke();}}
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(let i=0;i<C*R;i++){const x=ox+(i%C+.5)*cell,y=oy+(Math.floor(i/C)+.5)*cell,m=cur[i],h=cell/2-1.5;ctx.save();ctx.translate(x,y);ctx.rotate(giro[i]);
+  const tr=()=>{ctx.beginPath();for(let d=0;d<4;d++)if(m>>d&1){ctx.moveTo(0,0);ctx.lineTo(D[d][0]*h,D[d][1]*h);}ctx.stroke();};
+  ctx.lineCap='butt';ctx.lineJoin='round';
+  const caja=(w,c)=>{ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=w;tr();ctx.beginPath();ctx.arc(0,0,w/2,0,7);ctx.fill();};
+  caja(cell*.36,'#4A5678');caja(cell*.27,'#D5DDEE');if(moj[i]>.02){ctx.globalAlpha=moj[i];caja(cell*.27,'#2F9BFF');ctx.globalAlpha=1;}
+  // juntas en los extremos
+  ctx.fillStyle='#4A5678';for(let d=0;d<4;d++)if(m>>d&1){ctx.save();ctx.rotate(d*Math.PI/2);ctx.beginPath();ctx.roundRect(-cell*.21,-h-.5,cell*.42,cell*.1,2);ctx.fill();ctx.restore();}
+  ctx.restore();
+  if(moj[i]>.5&&i!==src&&bits(m)>1){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(x+Math.sin(t/500+i)*cell*.05,y+Math.cos(t/420+i*2)*cell*.05,cell*.035,0,7);ctx.fill();}
+  if(i===src){ctx.fillStyle='#1F5FC2';ctx.beginPath();ctx.arc(x,y+2,cell*.36,0,7);ctx.fill();ctx.fillStyle='#3FA2FF';ctx.beginPath();ctx.arc(x,y,cell*.34,0,7);ctx.fill();ctx.fillStyle='#fff';const g=cell*.17;ctx.beginPath();ctx.moveTo(x,y-g*1.25);ctx.bezierCurveTo(x+g*1.5,y+g*.3,x+g*.8,y+g*1.1,x,y+g*1.1);ctx.bezierCurveTo(x-g*.8,y+g*1.1,x-g*1.5,y+g*.3,x,y-g*1.25);ctx.fill();}
+  else if(bits(m)===1)flor(x,y,cell*.36,PET[(i*7)%6],moj[i]);}}
+const s=LS.json('saveTubos');
+if(s&&s.v===1&&s.nivel===nivel&&s.sol){({C,R,sol,src,cur,ini,fijas,toques,par,pistas,hist}=s);arranca();}else nuevo();
+if(!LS.get('tubosVisto')){LS.set('tubosVisto','1');setTimeout(()=>pop('Toca para girar y que el agua llegue a todas las flores'),500);}
+requestAnimationFrame(dibuja);
+window.dbg={generar,vueltas,get s(){return{C,R,sol,cur,src,dist,nivel,toques,par,cell,ox,oy,ganado,fijas}},set nivel(v){nivel=v;nuevo();}};
+}
+</script></body></html>
