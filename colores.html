@@ -70,7 +70,7 @@ function gen(l){const{n,c,empties}=cfg(l);let bestTry=null,bestP=1e9;
 function mkHidden(ts,on){return ts.map(t=>t.map((_,i)=>on&&i<t.length-1));}
 function newLevel(){const g=gen(level);tubes=g.ts;cap=g.c;hid=mkHidden(tubes,cfg(level).hidden);
  start=JSON.stringify({tubes,hid,cap});par=parFor();hist=[];sel=-1;extraUsed=false;moves=0;undos=0;par=parFor();save();layout();hud();}
-function parFor(){const n=tubes.filter(t=>t.length).length;return Math.round(n*cap*0.62+2);}
+function parFor(){const n=JSON.parse(start).tubes.filter(t=>t.length).length;return Math.round(n*cap*0.62+2);}
 // ---------- Lienzo ----------
 const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1,pos=[],bw=40,bh=150;
 function layout(){const r=$('wrap').getBoundingClientRect();DPR=Math.min(3,window.devicePixelRatio||1);W=r.width;H=r.height;
