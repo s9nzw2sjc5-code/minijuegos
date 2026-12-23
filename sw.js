@@ -1,7 +1,7 @@
 // Permite jugar sin internet. Con red se usa siempre lo último publicado; sin red (o si tarda), lo guardado.
-const CACHE='minijuegos-v2';
+const CACHE='minijuegos-v3';
 const JUEGOS=['granja','bloques','2048','tetris','colores','lineas','caminos','hilos','tuberias','atasco'];
-const LISTA=['./','comun.css','comun.js','granja-mini.png','manifest.webmanifest','icon-180.png','icon-192.png',...JUEGOS.map(j=>j+'.html')];
+const LISTA=['./','comun.css','comun.js','granja-datos.js','granja-arte.js','granja.js','granja-mini.png','manifest.webmanifest','icon-180.png','icon-192.png',...JUEGOS.map(j=>j+'.html')];
 const AMBITO=new URL('./',location.href).pathname;
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(LISTA.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // Solo se borran las copias viejas de esta app: en la misma dirección viven otras apps.

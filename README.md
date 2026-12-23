@@ -3,7 +3,7 @@
 Minijuegos tranquilos para el móvil: Granja, Bloques, Colores, Líneas, Caminos, Hilos, Tuberías, Atasco, 2048 y Tetris.
 Se publica con GitHub Pages. Los récords se guardan solo en el navegador de cada móvil.
 
-Cada juego es un `.html`; `comun.css` y `comun.js` los comparten Hilos, Tuberías, Atasco y Granja.
+Cada juego es un `.html`; `comun.css` y `comun.js` los comparten Hilos, Tuberías, Atasco y Granja. La Granja usa además `granja-datos.js` (cultivos, peces, recetas, vecinos), `granja-arte.js` (dibujos) y `granja.js` (el juego).
 Para añadir un juego: tarjeta, iframe y récord en `index.html`, y su nombre en `JUEGOS` de `sw.js` (funcionar sin internet) subiendo `CACHE`.
 Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 
