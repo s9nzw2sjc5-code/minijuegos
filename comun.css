@@ -1,0 +1,26 @@
+/* Aspecto común de los juegos Hilos, Tuberías, Atasco y Solitario */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:transparent;overflow:hidden;overscroll-behavior:none}
+body{color:#fff;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:800;display:flex;flex-direction:column;padding:6px 10px 10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#top{display:flex;justify-content:space-between;align-items:flex-end;margin:0 4px 8px;gap:8px}
+h1{margin:0;font-size:26px;text-shadow:0 3px 0 #183482}
+#info{color:#D3E2FF;font-size:13px;text-align:right;line-height:1.35}
+#info b{color:#fff}
+#wrap{flex:1;position:relative;min-height:0;border-radius:22px;overflow:hidden;box-shadow:0 6px 0 #142C70}
+#cv,#fiesta{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#fiesta{pointer-events:none;z-index:4}
+#bar{display:flex;gap:10px;margin-top:14px;justify-content:center;min-height:50px;align-items:center}
+#bar button,.big{font:inherit;font-weight:800;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation}
+#bar button{font-size:15px;padding:11px 14px;background:#4F7BE8;color:#fff;box-shadow:0 5px 0 #1F429E}
+#bar button:disabled{opacity:.4}
+#bar button:active{transform:translateY(3px)}
+#bar .oro,.big{background:#FFD23F!important;color:#14215A!important;box-shadow:0 5px 0 #C99A00!important}
+.big{font-size:17px;padding:12px 22px;border-radius:16px}
+.ov{position:absolute;inset:0;background:rgba(18,28,82,.84);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px;z-index:3}
+.ov.show{display:flex}
+.ov p{margin:0;color:#D3E2FF;font-size:15px;font-weight:700;max-width:280px;line-height:1.4}
+.ov b{font-size:24px}
+#stars{font-size:40px;letter-spacing:4px;color:#FFD23F;line-height:1}
+#stars .off{color:rgba(255,255,255,.22)}
+.pop{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,33,90,.94);padding:7px 14px;border-radius:12px;font-size:14px;pointer-events:none;animation:fade 2.6s forwards;z-index:5;text-align:center;width:max-content;max-width:92%}
+@keyframes fade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}

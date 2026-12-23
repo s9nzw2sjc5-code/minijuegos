@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hilos</title>
+<link rel="stylesheet" href="comun.css">
+<style>#wrap{background:radial-gradient(120% 80% at 50% 0%,#274594,#14225E 60%,#0E1846)}</style>
+</head><body>
+<div id="top"><h1>Hilos</h1><div id="info">Nivel <b id="lv">1</b><br>Tablero <b id="pc">0</b> %</div></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="win" class="ov"></div></div>
+<div id="bar"><button id="reset">Reiniciar</button><button id="hint" class="oro">Pista (3)</button></div>
+<script src="comun.js"></script>
+<script>
+{
+const PAL=['#FF5A4E','#3FA2FF','#FFD23F','#2ECC71','#C77DFF','#FF9A1F','#25D9C9','#FF7AB6','#F3EFE6','#B9F04A','#B9794A'];
+const PISTAS=3;
+let nivel=+(LS.get('hilosNivel')||1),n,ends,sol,paths,pistas,act=null,ganado=false,dedo=null,cell=40,ox=0,oy=0;
+const cv=$('cv'),L=lienzo(cv,()=>{medir();});const ctx=L.ctx;
+const vec=(a,b)=>Math.abs((a%n)-(b%n))+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
+const nb=(i,n)=>{const c=i%n,r=Math.floor(i/n),o=[];if(c)o.push(i-1);if(c<n-1)o.push(i+1);if(r)o.push(i-n);if(r<n-1)o.push(i+n);return o;};
+// Cada nivel sale de un único recorrido que llena el tablero, cortado en trozos: siempre tiene solución.
+function recorrido(n){let p=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)p.push(r*n+(r%2?n-1-c:c));
+ for(let k=0;k<n*n*14;k++){if(Math.random()<.5)p.reverse();const e=p[p.length-1],o=nb(e,n).filter(x=>x!==p[p.length-2]),x=o[azar(o.length)],i=p.indexOf(x);p=p.slice(0,i+1).concat(p.slice(i+1).reverse());}return p;}
+function conf(l){const n=l<=3?5:l<=9?6:l<=19?7:l<=34?8:9;return{n,k:n===5?5:n===6?6:n===7?7:n===8?8:9};}
+function generar(l){const{n,k}=conf(l);let mejor=null,mv=1e9;
+ for(let t=0;t<160;t++){const p=recorrido(n);let resto=n*n-3*k;const lens=Array(k).fill(3);while(resto--)lens[azar(k)]++;
+  let i=0,v=0;const segs=lens.map(x=>{const s=p.slice(i,i+x);i+=x;return s;});
+  for(const s of segs){const dx=nb(s[0],n).includes(s[s.length-1]);if(dx)v+=6;for(let a=0;a<s.length;a++)for(let b=a+3;b<s.length;b++)if(nb(s[a],n).includes(s[b]))v++;}
+  if(v<mv){mv=v;mejor=segs;}if(!v)break;}
+ return{n,sol:mezclar(mejor)};}
+function nuevo(){const g=generar(nivel);n=g.n;sol=g.sol;ends=sol.map(s=>[s[0],s[s.length-1]]);paths=ends.map(()=>[]);pistas=PISTAS;ganado=false;medir();ui();guardar();}
+function medir(){if(!n)return;cell=Math.min((L.W-20)/n,(L.H-20)/n,78);ox=(L.W-cell*n)/2;oy=(L.H-cell*n)/2;}
+const puntoDe=i=>ends.findIndex(e=>e.includes(i));
+const dueno=i=>paths.findIndex(p=>p.includes(i));
+const hecho=c=>{const p=paths[c];return p.length>1&&ends[c].includes(p[0])&&ends[c].includes(p[p.length-1]);};
+function ui(){$('lv').textContent=nivel;$('pc').textContent=Math.round(paths.reduce((s,p)=>s+(p.length>1?p.length:0),0)/(n*n)*100);$('hint').textContent=`Pista (${pistas})`;$('hint').disabled=pistas<1||ganado;}
+function guardar(){LS.set('hilosNivel',nivel);LS.set('saveHilos',JSON.stringify({v:1,nivel,n,sol,ends,paths,pistas}));}
+function casilla(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;dedo=[x,y];const c=Math.floor((x-ox)/cell),f=Math.floor((y-oy)/cell);return c<0||f<0||c>=n||f>=n?-1:f*n+c;}
+function avanza(i){const p=paths[act],u=p[p.length-1];if(i===u)return true;
+ const k=p.indexOf(i);if(k>=0){p.length=k+1;return true;}
+ if(!vec(u,i)||(p.length>1&&hecho(act)))return false;
+ const d=puntoDe(i);if(d>=0&&d!==act)return false;
+ const o=dueno(i);if(o>=0)paths[o]=paths[o].slice(0,paths[o].indexOf(i));
+ p.push(i);return true;}
+cv.addEventListener('pointerdown',e=>{if(ganado||act!==null)return;e.preventDefault();const i=casilla(e);if(i<0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ const d=puntoDe(i);if(d>=0){act=d;paths[d]=[i];}else{const o=dueno(i);if(o<0)return;act=o;paths[o].length=paths[o].indexOf(i)+1;}ui();});
+cv.addEventListener('pointermove',e=>{if(act===null)return;const i=casilla(e);if(i<0)return;
+ for(let g=0;g<30;g++){const p=paths[act],u=p[p.length-1];if(u===i)break;const k=p.indexOf(i);if(k>=0){p.length=k+1;break;}
+  const dc=(i%n)-(u%n),dr=Math.floor(i/n)-Math.floor(u/n),op=[];
+  if(dc)op.push(u+Math.sign(dc));if(dr)op.push(u+Math.sign(dr)*n);if(Math.abs(dr)>Math.abs(dc))op.reverse();
+  const ok=op.some(avanza);
+  if(!ok)break;}
+ ui();});
+function suelta(){if(act===null)return;act=null;dedo=null;paths.forEach((p,c)=>{if(p.length===1)paths[c]=[];});ui();guardar();comprobar();}
+cv.addEventListener('pointerup',suelta);cv.addEventListener('pointercancel',suelta);
+function comprobar(){if(ganado)return;if(!paths.every((_,c)=>hecho(c)))return;
+ if(paths.reduce((s,p)=>s+p.length,0)<n*n){pop('Todo unido, pero quedan casillas vacías');return;}
+ ganado=true;const e=pistas===PISTAS?3:pistas===PISTAS-1?2:1,h=nivel;nivel++;LS.set('hilosNivel',nivel);LS.set('saveHilos','');$('hint').disabled=true;
+ premio('¡Tablero lleno!','Nivel '+h+(e===3?' sin pistas.':' con '+(PISTAS-pistas)+(PISTAS-pistas===1?' pista.':' pistas.')),e,'Siguiente nivel',nuevo);}
+$('reset').onclick=()=>{if(ganado)return;paths=ends.map(()=>[]);act=null;ui();guardar();};
+$('hint').onclick=()=>{if(ganado||pistas<1)return;const igual=c=>{const a=paths[c].join(),s=sol[c];return a===s.join()||a===s.slice().reverse().join();};
+ const c=sol.findIndex((_,c)=>!igual(c));if(c<0)return;pistas--;for(const i of sol[c]){const o=dueno(i);if(o>=0&&o!==c)paths[o]=paths[o].slice(0,paths[o].indexOf(i));}
+ paths[c]=sol[c].slice();paths.forEach((p,k)=>{if(p.length===1)paths[k]=[];});ui();guardar();comprobar();};
+const cx=i=>ox+(i%n+.5)*cell,cy=i=>oy+(Math.floor(i/n)+.5)*cell;
+function dibuja(t){requestAnimationFrame(dibuja);if(!n||!L.W)return;ctx.clearRect(0,0,L.W,L.H);
+ for(let i=0;i<n*n;i++){const o=dueno(i),x=cx(i)-cell/2+2,y=cy(i)-cell/2+2;ctx.fillStyle='rgba(255,255,255,.075)';ctx.beginPath();ctx.roundRect(x,y,cell-4,cell-4,cell*.18);ctx.fill();
+  if(o>=0&&paths[o].length>1){ctx.globalAlpha=.2;ctx.fillStyle=PAL[o];ctx.fill();ctx.globalAlpha=1;}}
+ ctx.lineCap='round';ctx.lineJoin='round';
+ paths.forEach((p,c)=>{if(p.length<2)return;const tr=()=>{ctx.beginPath();p.forEach((i,k)=>k?ctx.lineTo(cx(i),cy(i)):ctx.moveTo(cx(i),cy(i)));ctx.stroke();};
+  ctx.save();ctx.translate(0,3);ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=cell*.34;tr();ctx.restore();
+  ctx.strokeStyle=PAL[c];ctx.lineWidth=cell*.34;tr();
+  ctx.save();ctx.translate(0,-cell*.07);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=cell*.07;tr();ctx.restore();});
+ ends.forEach((e,c)=>{const h=hecho(c);for(const i of e){const r=cell*(h?.33:.3+(act===c?.03*Math.sin(t/120):0));
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.arc(cx(i),cy(i)+3,r,0,7);ctx.fill();ctx.fillStyle=PAL[c];ctx.beginPath();ctx.arc(cx(i),cy(i),r,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.arc(cx(i)-r*.3,cy(i)-r*.35,r*.24,0,7);ctx.fill();
+  if(h){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx(i),cy(i),r,0,7);ctx.stroke();}}});
+ if(act!==null&&dedo){ctx.globalAlpha=.22;ctx.fillStyle=PAL[act];ctx.beginPath();ctx.arc(dedo[0],dedo[1],cell*.7,0,7);ctx.fill();ctx.globalAlpha=1;}}
+const s=LS.json('saveHilos');
+if(s&&s.v===1&&s.nivel===nivel&&s.sol){({n,sol,ends,paths,pistas}=s);medir();ui();}else nuevo();
+if(!LS.get('hilosVisto')){LS.set('hilosVisto','1');setTimeout(()=>pop('Une cada pareja y llena todo el tablero'),500);}
+requestAnimationFrame(dibuja);
+window.dbg={generar,get s(){return{n,sol,ends,paths,nivel,cell,ox,oy,ganado}},set nivel(v){nivel=v;nuevo();}};
+}
+</script></body></html>

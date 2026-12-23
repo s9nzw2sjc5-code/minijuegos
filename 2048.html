@@ -22,8 +22,8 @@ button.alt{background:#2F4BB5;color:#fff;box-shadow:0 5px 0 #1A2B7A}
 #over.show{display:flex}
 
 /* v2 */
-:root{--ink:#fff;--muted:#D3E2FF;--cell:#1F429E;--gw:min(92vw,420px,calc(100vh - 120px))}
-@supports (height:100dvh){:root{--gw:min(92vw,420px,calc(100dvh - 120px))}}
+:root{--ink:#fff;--muted:#D3E2FF;--cell:#1F429E;--gw:min(92vw,420px,calc(100vh - 180px))}
+@supports (height:100dvh){:root{--gw:min(92vw,420px,calc(100dvh - 180px))}}
 html,body{height:100%;background:transparent}
 body{background:transparent;padding:6px 12px 10px;min-height:0;overflow:hidden;overscroll-behavior:none}
 header{max-width:var(--gw);margin-bottom:10px}
@@ -45,10 +45,13 @@ button.alt{background:#4F7BE8;box-shadow:0 5px 0 #1F429E}
 @keyframes merge{0%{scale:1}50%{scale:1.18}100%{scale:1}}
 @keyframes pop{0%{scale:.3}100%{scale:1}}
 #over{z-index:2}
+#nueva{margin-top:14px;padding:12px 18px;font-size:16px}
+#msg{min-height:20px;margin-top:14px}
 </style></head><body>
 <header><h1>2048</h1><div class="stats"><div class="stat"><small>Puntos</small><b id="sc">0</b></div><div class="stat"><small>Récord</small><b id="bs">0</b></div></div></header>
 <div id="grid"><div id="over"><b style="font-size:22px">Sin movimientos</b><button id="again">Nueva partida</button></div></div>
 <div id="msg">Desliza para mover</div>
+<button id="nueva" class="alt">Nueva partida</button>
 <script>
 const COL={2:'#2F8CFF',4:'#30D5C8',8:'#34C759',16:'#FFC53D',32:'#FF9500',64:'#E8453C',128:'#AF52DE',256:'#FF5FA2',512:'#8E6A3F',1024:'#A8E04A',2048:'#FFD23F'};
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
@@ -77,13 +80,13 @@ function step(d){let moved=false,gain=0;const next=[],dying=[],at=new Map(tiles.
   for(let j=0;j<line.length;j++){const t=line[j],to=idx[pos];
    if(j+1<line.length&&line[j+1].v===t.v){const u=line[j+1];if(t.i!==to||u.i!==to)moved=true;t.i=to;u.i=to;dying.push(t,u);const m={id:nid++,v:t.v*2,i:to,merged:true};next.push(m);gain+=m.v;j++;}
    else{if(t.i!==to)moved=true;t.i=to;next.push(t);}pos++;}}
- if(!moved)return false;score+=gain;tiles=next;add();render(dying);return true;}
+ if(!moved)return false;score+=gain;if(next.some(t=>t.merged&&t.v===2048)&&!LS.get('gano2048')){LS.set('gano2048','1');document.getElementById('msg').textContent='¡Has llegado a 2048! 🎉 Puedes seguir';}tiles=next;add();render(dying);return true;}
 function canMove(){syncG();for(let i=0;i<16;i++){if(!g[i])return true;const r=i>>2,c=i&3;if(c<3&&g[i]===g[i+1])return true;if(r<3&&g[i]===g[i+4])return true;}return false;}
 function draw(){render();stats();}
 function stats(){document.getElementById('sc').textContent=score;best=Math.max(best,score);LS.set('bs2048',best);document.getElementById('bs').textContent=best;
  const ok=canMove();document.getElementById('over').classList.toggle('show',!ok);LS.set('save2048',ok?JSON.stringify({g,score}):'');}
 function go(d){if(busy||!canMove())return;if(step(d)){busy=true;setTimeout(()=>{busy=false;},120);stats();}}
-function newGame(){tiles=[];for(const el of els.values())el.remove();els.clear();score=0;add();add();for(const t of tiles)t.noDelay=true;document.getElementById('msg').textContent='';draw();}
+function newGame(){LS.set('gano2048','');tiles=[];for(const el of els.values())el.remove();els.clear();score=0;add();add();for(const t of tiles)t.noDelay=true;document.getElementById('msg').textContent='';draw();}
 new ResizeObserver(()=>render()).observe(grid);
 const KEY={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'};
 addEventListener('keydown',e=>{if(KEY[e.key]){e.preventDefault();go(KEY[e.key]);}});
@@ -91,5 +94,6 @@ let sx=null,sy;document.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.cli
 document.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
  go(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));sx=null;});
 document.getElementById('again').onclick=newGame;
+let ar=null;const bn=document.getElementById('nueva');bn.onclick=()=>{const fin=()=>{clearTimeout(ar);ar=null;bn.textContent='Nueva partida';};if(ar||!score||!canMove()){fin();newGame();return;}bn.textContent='Toca otra vez para empezar';ar=setTimeout(fin,3000);};
 (function(){try{const s=JSON.parse(LS.get('save2048')||'null');if(s&&Array.isArray(s.g)&&s.g.length===16){tiles=s.g.map((v,i)=>v?{id:nid++,v,i,fresh:true,noDelay:true}:null).filter(Boolean);syncG();score=s.score||0;draw();return;}}catch(_){}newGame();})();
 </script></body></html>

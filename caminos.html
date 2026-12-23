@@ -105,7 +105,7 @@ function dayPrize(){picking=true;const keys=Object.keys(PRIZES).filter(k=>PRIZES
 
 // ---------- simulación ----------
 function step(dt){clock+=dt;
- const d0=Math.floor(clock/DAY)+1;if(d0>day){day=d0;left+=8;dayPrize();}
+ const d0=Math.floor(clock/DAY)+1;if(d0>day){day=d0;left+=8;dayPrize();save();}
  nextH-=dt;if(nextH<=0){addHouse();nextH=Math.max(13,22-clock/40);}
  nextD-=dt;if(nextD<=0){if(dests.length<COLS.length&&addDest())pop('Nuevo edificio');nextD=DAY*1.2;}
  for(const d of dests){const n=cars.filter(c=>c.h.col===d.col).length;d.t-=dt;if(d.t<=0){d.pins++;d.t=Math.max(3.4,9-clock/70)*(2/Math.max(2,n))*1.7;}
@@ -168,11 +168,11 @@ function draw(){ctx.clearRect(0,0,W,H);const o=oy(),C=k=>{const [c,r]=unkey(k);r
 
 // ---------- guardar ----------
 function save(){if(!roads)return;if(over){LS.set('saveCaminos','');return;}
- LS.set('saveCaminos',JSON.stringify({v:2,NR,roads:[...roads],water:[...water],trees:[...trees],houses,dests,cars:cars.map(c=>({...c,h:houses.indexOf(c.h),d:c.d?dests.indexOf(c.d):-1})),score,clock,left,bridges,nextH,nextD,day}));}
+ LS.set('saveCaminos',JSON.stringify({v:2,NR,roads:[...roads],water:[...water],trees:[...trees],houses,dests,cars:cars.map(c=>({...c,h:houses.indexOf(c.h),d:c.d?dests.indexOf(c.d):-1})),score,clock,left,bridges,nextH,nextD,day,premio:picking}));}
 function restore(){try{const s=JSON.parse(LS.get('saveCaminos')||'null');if(!s||s.v!==2)return false;
  NR=s.NR;roads=new Set(s.roads);water=new Set(s.water);trees=new Set(s.trees);houses=s.houses;dests=s.dests;cars=s.cars.map(c=>({...c,h:houses[c.h],d:c.d>=0?dests[c.d]:null}));
  score=s.score;clock=s.clock;left=s.left;bridges=s.bridges;nextH=s.nextH;nextD=s.nextD;day=s.day;
- over=false;paused=true;$('ovt').textContent='Partida guardada';$('ovp').textContent='Los coches te esperan.';$('start').textContent='Seguir';ui();return true;}catch(_){return false;}}
+ over=false;paused=true;$('ovt').textContent='Partida guardada';$('ovp').textContent='Los coches te esperan.';$('start').textContent='Seguir';ui();if(s.premio)dayPrize();return true;}catch(_){return false;}}
 
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;if(!over&&!paused&&!picking){step(dt);saveT+=dt;if(saveT>2){saveT=0;save();}}if(roads&&W)draw();requestAnimationFrame(loop);}
 function start(){newGame();over=false;paused=false;$('over').classList.remove('show');}
