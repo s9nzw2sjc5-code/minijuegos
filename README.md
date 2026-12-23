@@ -1,9 +1,9 @@
 # Minijuegos
 
-Minijuegos tranquilos para el móvil: Granja, Bloques, Colores, Líneas, Caminos, Hilos, Tuberías, Atasco, Solitario, 2048 y Tetris.
+Minijuegos tranquilos para el móvil: Granja, Bloques, Colores, Líneas, Caminos, Hilos, Tuberías, Atasco, 2048 y Tetris.
 Se publica con GitHub Pages. Los récords se guardan solo en el navegador de cada móvil.
 
-Cada juego es un `.html`; `comun.css` y `comun.js` los comparten Hilos, Tuberías, Atasco, Solitario y Granja.
+Cada juego es un `.html`; `comun.css` y `comun.js` los comparten Hilos, Tuberías, Atasco y Granja.
 Para añadir un juego: tarjeta, iframe y récord en `index.html`, y su nombre en `JUEGOS` de `sw.js` (funcionar sin internet) subiendo `CACHE`.
 Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 
