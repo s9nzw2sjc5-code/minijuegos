@@ -18,6 +18,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .scr.on{display:flex}
 .emo{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;line-height:1}
 
+.emo img,.emo svg{width:1em;height:1em;object-fit:contain;display:block;-webkit-user-drag:none;pointer-events:none}
+.ask .emo{display:inline-block;vertical-align:middle;font-size:1.7em}
+.pbtn .emo,.say .emo{flex:none}
+.big,.item,.model .emo{background:#fff;border:4px solid #1E2B45;border-radius:22px;padding:.06em}
+.thing .emo{display:block;background:#fff;border-radius:16px;padding:.05em;box-shadow:0 3px 8px rgba(30,43,69,.3)}
+.dosc{display:block;position:relative;width:72px;height:62px}
+.dosc img{position:absolute;width:42px;height:50px;padding:3px;border:3px solid #1E2B45;border-radius:8px;background:#fff;left:0;top:0}
+.dosc img+img{left:26px;top:10px}
+
 /* Inicio */
 #home{overflow-y:auto}
 #home h1{margin:6px 0 2px;font-size:clamp(34px,7vw,52px)}
@@ -26,7 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 @media (min-width:700px){#tiles{grid-template-columns:1fr 1fr}}
 .tile{display:flex;align-items:center;gap:18px;min-height:96px;padding:14px 18px;border-radius:22px;border:4px solid #1E2B45;background:#fff;box-shadow:0 6px 0 #1E2B45;text-align:left}
 .tile:active{transform:translateY(4px);box-shadow:0 2px 0 #1E2B45}
-.tile .emo{font-size:58px;width:72px;text-align:center;flex:none}
+.tile .emo{font-size:72px;width:72px;text-align:center;flex:none}
 .tile b{display:block;font-size:clamp(28px,5.4vw,38px)}
 .tile small{display:block;font-size:clamp(18px,3.4vw,23px);font-weight:600;color:#4A5873;margin-top:2px}
 #ajBtn{margin:18px auto 4px;padding:12px 20px;border:2px dashed #9AA4B8;border-radius:14px;background:transparent;color:#6B7690;font-size:17px;position:relative;overflow:hidden}
@@ -62,10 +71,13 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 
 /* ¿Qué es? */
-.big{font-size:min(36vw,30vh);filter:drop-shadow(0 6px 0 rgba(30,43,69,.12))}
+.big{font-size:min(36vw,30vh);}
 .row{display:flex;gap:14px;width:100%;max-width:900px;justify-content:center;flex-wrap:wrap}
 .name{flex:1 1 200px;min-height:92px;font-size:clamp(30px,6vw,44px);padding:8px 10px}
 
+.row.cuatroH .name{font-size:clamp(18px,2.2vw,34px);padding:8px 4px}
+.row.cuatro .name{font-size:clamp(20px,3.1vw,38px);padding:8px 4px}
+@media (max-width:560px){.name{min-height:76px}.row{gap:12px}}
 /* Parejas */
 .grid{display:grid;gap:14px;width:100%;max-width:820px;flex:1;min-height:0}
 .card{position:relative;border-radius:22px;border:4px solid #1E2B45;box-shadow:0 6px 0 #1E2B45;background:#3D6FD8;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
@@ -77,24 +89,37 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 
 /* Pasos */
 .slots{display:flex;gap:12px;width:100%;max-width:900px;justify-content:center;flex:none}
-.pasosGrid{display:grid;gap:12px;width:100%;max-width:900px;flex:1;min-height:0;max-height:330px}
+.pasosGrid{display:grid;gap:12px;width:100%;max-width:900px;flex:1;min-height:0;max-height:360px}
 .slot{flex:1;max-width:220px;height:clamp(84px,24vh,240px);border-radius:20px;border:4px dashed #9AA4B8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#FFFBF2;padding:6px;text-align:center}
 .slot .n{font-size:clamp(30px,6vw,44px);color:#9AA4B8}
 .slot.full{border:4px solid #2E9E4F;background:#D8F5DF}
-.slot .emo{font-size:min(10vw,7vh)}
+.slot .emo{font-size:min(11vw,13vh)}
 .slot small{font-size:clamp(14px,2.6vw,20px);line-height:1.1}
 .step{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center}
-.step .emo{font-size:min(13vw,9vh)}
+.step .emo{font-size:min(15vw,17vh)}
 .step small{font-size:clamp(16px,3vw,24px);line-height:1.12}
 .step.gone{visibility:hidden}
 
 /* Clasificar */
 .item{font-size:min(30vw,24vh)}
 .bins{display:flex;gap:14px;width:100%;max-width:900px}
-.bin{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px}
-.bin .emo{font-size:min(14vw,9vh)}
+.bin{flex:1;min-width:0;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px}
+.bin .emo{font-size:min(20vw,15vh)}
 .bin b{font-size:clamp(24px,5vw,36px)}
+.b4 .bin b{font-size:clamp(22px,3vw,34px)}
 .bin .in{font-size:22px;min-height:24px;letter-spacing:-4px}
+
+@media (max-width:560px){
+  .msg{font-size:21px;line-height:1.15}
+  .slot{height:clamp(84px,17vh,130px)}
+  .slot small{font-size:12px}
+  .step .emo{font-size:20vw}
+  .step.cuatro{flex-direction:row;gap:6px;padding:6px}
+  .step.cuatro .emo{font-size:15vw;flex:none}
+  .step.cuatro small{font-size:16px;text-align:left}
+  .bins4 .bin{min-height:104px;padding:4px}
+  .bins4 .bin .emo{font-size:min(17vw,9vh)}
+}
 
 /* Busca */
 .model{display:flex;align-items:center;gap:14px;font-size:clamp(26px,5.4vw,38px)}
@@ -117,7 +142,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 
 /* ¿Dónde está? */
 .scene{position:relative;width:100%;max-width:1000px;flex:1;min-height:0;border-radius:22px;border:4px solid #1E2B45;overflow:hidden}
-.thing{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:4px;border-radius:50%;line-height:1}
+.thing{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:4px;border-radius:22px;line-height:1}
 .thing.no{opacity:.25;pointer-events:none}
 .thing.bien{background:#D8F5DF;box-shadow:0 0 0 6px #2E9E4F}
 .thing.pista{animation:pista2 1s ease-in-out infinite;background:#FFF3C4;box-shadow:0 0 0 8px #FFC93C}
@@ -178,15 +203,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <h1 id="hola">¡Hola!</h1>
   <p class="sub">¿A qué jugamos?</p>
   <div id="tiles">
-    <button class="tile hoy" data-g="hoy"><span class="emo">⭐</span><span><b>Juegos de hoy</b><small>Un poco de cada juego, uno detrás de otro</small></span></button>
-    <button class="tile" data-g="quees"><span class="emo">🐄</span><span><b>¿Qué es?</b><small>Mira la imagen y di qué es</small></span></button>
-    <button class="tile" data-g="parejas"><span class="emo">🃏</span><span><b>Parejas</b><small>Busca las dos iguales</small></span></button>
-    <button class="tile" data-g="pasos"><span class="emo">🍳</span><span><b>Paso a paso</b><small>¿Qué se hace primero?</small></span></button>
-    <button class="tile" data-g="sitio"><span class="emo">🧺</span><span><b>Cada cosa a su sitio</b><small>Guarda cada cosa en su caja</small></span></button>
-    <button class="tile" data-g="busca"><span class="emo">🔎</span><span><b>Busca</b><small>Encuentra la que es igual</small></span></button>
-    <button class="tile" data-g="puzzle"><span class="emo">🧩</span><span><b>Puzzle</b><small>Pon cada pieza en su sitio</small></span></button>
-    <button class="tile" data-g="tubos"><span class="emo">🧪</span><span><b>Colores</b><small>Junta cada color en su tubo</small></span></button>
-    <button class="tile" data-g="donde"><span class="emo">🐓</span><span><b>¿Dónde está?</b><small>Encuentra el dibujo que te pido</small></span></button>
+    <button class="tile hoy" data-g="hoy"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#FFC93C" stroke="#1E2B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span><b>Juegos de hoy</b><small>Un poco de cada juego, uno detrás de otro</small></span></button>
+    <button class="tile" data-g="quees"><span class="emo"><img src="img/vaca.webp" alt="" draggable="false"></span><span><b>¿Qué es?</b><small>Mira la imagen y di qué es</small></span></button>
+    <button class="tile" data-g="parejas"><span class="emo"><i class="dosc"><img src="img/gato.webp" alt="" draggable="false"><img src="img/gato.webp" alt="" draggable="false"></i></span><span><b>Parejas</b><small>Busca las dos iguales</small></span></button>
+    <button class="tile" data-g="pasos"><span class="emo"><img src="img/p-freir.webp" alt="" draggable="false"></span><span><b>Paso a paso</b><small>¿Qué se hace primero?</small></span></button>
+    <button class="tile" data-g="sitio"><span class="emo"><img src="img/camisa.webp" alt="" draggable="false"></span><span><b>Cada cosa a su sitio</b><small>Guarda cada cosa en su caja</small></span></button>
+    <button class="tile" data-g="busca"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#D9ECFF" stroke="#1E2B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 30l13 13" stroke="#1E2B45" stroke-width="6" stroke-linecap="round"/></svg></span><span><b>Busca</b><small>Encuentra la que es igual</small></span></button>
+    <button class="tile" data-g="puzzle"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h11q-3-9 5-9t5 9h11v11q9-3 9 5t-9 5v9H6V33q8 2 8-4t-8-4z" fill="#7CC68D" stroke="#1E2B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span><b>Puzzle</b><small>Pon cada pieza en su sitio</small></span></button>
+    <button class="tile" data-g="tubos"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 4h14v8l5 6v22q0 5-5 5H17q-5 0-5-5V18l5-6z" fill="#fff" stroke="#1E2B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 22h20v9H14z" fill="#FDD835"/><path d="M14 31h20v9q0 3-3 3H17q-3 0-3-3z" fill="#E53935"/></svg></span><span><b>Colores</b><small>Junta cada color en su tubo</small></span></button>
+    <button class="tile" data-g="donde"><span class="emo"><img src="img/gallo.webp" alt="" draggable="false"></span><span><b>¿Dónde está?</b><small>Encuentra lo que te pido</small></span></button>
   </div>
   <button id="ajBtn"><i></i><span>Ajustes (mantén pulsado)</span></button>
 </section>
@@ -195,16 +220,16 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <div class="bar">
     <button class="back" id="back">← Volver</button>
     <div class="ttl" id="ttl"></div>
-    <button class="say" id="say" aria-label="Escuchar"><span class="emo">🔊</span></button>
+    <button class="say" id="say" aria-label="Escuchar"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z" fill="#1E2B45"/><path d="M33 17q6 7 0 14M38 11q12 13 0 26" fill="none" stroke="#1E2B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button>
   </div>
   <div class="dots" id="dots"></div>
   <div class="ask" id="ask"></div>
   <div class="stage" id="stage"></div>
-  <div class="foot"><div class="msg" id="msg"></div><button class="pbtn" id="pbtn"><span class="emo">💡</span>Pista</button></div>
+  <div class="foot"><div class="msg" id="msg"></div><button class="pbtn" id="pbtn"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4a14 14 0 0 0-8 25q2 2 2 6h12q0-4 2-6A14 14 0 0 0 24 4z" fill="#FFF7C7" stroke="#1E2B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 40h10M21 45h6" stroke="#1E2B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></span>Pista</button></div>
 </section>
 
 <section id="fin" class="scr">
-  <div class="emo">🌟</div>
+  <div class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#FFC93C" stroke="#1E2B45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
   <h2>¡Muy bien hecho!</h2>
   <p id="finTxt">Lo has hecho estupendamente</p>
   <p id="finAuto" style="font-size:22px"></p>
@@ -275,14 +300,16 @@ const sFin=()=>tono([[523,.18],[659,.18],[784,.18],[1047,.45]]);
 
 /* ---------- Imágenes ---------- */
 const I=(e,n,a)=>({e,n,a});
-const ANIMALES=[I('🐕','Perro','un perro'),I('🐈','Gato','un gato'),I('🐄','Vaca','una vaca'),I('🐎','Caballo','un caballo'),I('🐓','Gallo','un gallo'),I('🐖','Cerdo','un cerdo'),I('🐑','Oveja','una oveja'),I('🐇','Conejo','un conejo'),I('🐟','Pez','un pez'),I('🦆','Pato','un pato'),I('🐐','Cabra','una cabra'),I('🐦','Pájaro','un pájaro')];
-const COCINA=[I('🍳','Sartén','una sartén'),I('🥄','Cuchara','una cuchara'),I('🔪','Cuchillo','un cuchillo'),I('☕','Taza','una taza'),I('🫖','Tetera','una tetera'),I('🍽️','Plato','un plato'),I('🥛','Vaso','un vaso'),I('🧂','Salero','un salero'),I('🥣','Cuenco','un cuenco')];
-const FRUTA=[I('🍎','Manzana','una manzana'),I('🍌','Plátano','un plátano'),I('🍇','Uvas','unas uvas'),I('🍊','Naranja','una naranja'),I('🍋','Limón','un limón'),I('🍓','Fresa','una fresa'),I('🍉','Sandía','una sandía'),I('🍐','Pera','una pera'),I('🍑','Melocotón','un melocotón'),I('🍒','Cerezas','unas cerezas')];
-const VERDURA=[I('🍅','Tomate','un tomate'),I('🥕','Zanahoria','una zanahoria'),I('🌽','Maíz','una mazorca de maíz'),I('🥔','Patata','una patata'),I('🧅','Cebolla','una cebolla'),I('🥦','Brócoli','un brócoli'),I('🥒','Pepino','un pepino'),I('🫑','Pimiento','un pimiento')];
-const COMIDA=[I('🥖','Pan','una barra de pan'),I('🧀','Queso','un queso'),I('🥚','Huevo','un huevo')];
-const ROPA=[I('👕','Camiseta','una camiseta'),I('👖','Pantalón','un pantalón'),I('🧦','Calcetines','unos calcetines'),I('👞','Zapato','un zapato'),I('🧥','Abrigo','un abrigo'),I('🧢','Gorra','una gorra'),I('🧤','Guantes','unos guantes'),I('🧣','Bufanda','una bufanda'),I('👔','Camisa','una camisa')];
-const HERRAM=[I('🔨','Martillo','un martillo'),I('🪛','Destornillador','un destornillador'),I('🔑','Llave','una llave'),I('✂️','Tijeras','unas tijeras'),I('🧹','Escoba','una escoba'),I('🪚','Serrucho','un serrucho')];
-const COSAS=[I('🚗','Coche','un coche'),I('🚲','Bicicleta','una bicicleta'),I('🏠','Casa','una casa'),I('⏰','Reloj','un reloj'),I('📻','Radio','una radio'),I('☂️','Paraguas','un paraguas'),I('🌳','Árbol','un árbol'),I('🌻','Girasol','un girasol'),I('🌹','Rosa','una rosa'),I('🚌','Autobús','un autobús'),I('📞','Teléfono','un teléfono'),I('👓','Gafas','unas gafas')];
+const ruta=k=>'img/'+k+'.webp';
+const pic=k=>`<img src="${ruta(k)}" alt="" draggable="false">`;
+const ANIMALES=[I('perro','Perro','un perro'),I('gato','Gato','un gato'),I('vaca','Vaca','una vaca'),I('caballo','Caballo','un caballo'),I('gallo','Gallo','un gallo'),I('cerdo','Cerdo','un cerdo'),I('oveja','Oveja','una oveja'),I('conejo','Conejo','un conejo'),I('pez','Pez','un pez'),I('pato','Pato','un pato'),I('cabra','Cabra','una cabra'),I('pajaro','Pájaro','un pájaro')];
+const COCINA=[I('sarten','Sartén','una sartén'),I('cuchara','Cuchara','una cuchara'),I('cuchillo','Cuchillo','un cuchillo'),I('taza','Taza','una taza'),I('tetera','Tetera','una tetera'),I('plato','Plato','un plato'),I('vaso','Vaso','un vaso'),I('salero','Salero','un salero'),I('cazuela','Cazuela','una cazuela')];
+const FRUTA=[I('manzana','Manzana','una manzana'),I('platano','Plátano','un plátano'),I('uvas','Uvas','unas uvas'),I('naranja','Naranja','una naranja'),I('limon','Limón','un limón'),I('fresa','Fresa','una fresa'),I('sandia','Sandía','una sandía'),I('pera','Pera','una pera'),I('melocoton','Melocotón','un melocotón'),I('cerezas','Cerezas','unas cerezas')];
+const VERDURA=[I('tomate','Tomate','un tomate'),I('zanahoria','Zanahoria','una zanahoria'),I('maiz','Maíz','una mazorca de maíz'),I('patata','Patata','una patata'),I('cebolla','Cebolla','una cebolla'),I('brocoli','Brócoli','un brócoli'),I('pepino','Pepino','un pepino'),I('pimiento','Pimiento','un pimiento')];
+const COMIDA=[I('pan','Pan','una barra de pan'),I('queso','Queso','un queso'),I('huevo','Huevo','un huevo')];
+const ROPA=[I('camiseta','Camiseta','una camiseta'),I('pantalon','Pantalón','un pantalón'),I('calcetines','Calcetines','unos calcetines'),I('zapato','Zapato','un zapato'),I('abrigo','Abrigo','un abrigo'),I('gorra','Gorra','una gorra'),I('guantes','Guantes','unos guantes'),I('bufanda','Bufanda','una bufanda'),I('camisa','Camisa','una camisa')];
+const HERRAM=[I('martillo','Martillo','un martillo'),I('destornillador','Destornillador','un destornillador'),I('llave','Llave','una llave'),I('tijeras','Tijeras','unas tijeras'),I('escoba','Escoba','una escoba'),I('serrucho','Serrucho','un serrucho')];
+const COSAS=[I('coche','Coche','un coche'),I('bicicleta','Bicicleta','una bicicleta'),I('casa','Casa','una casa'),I('reloj','Reloj','un reloj'),I('radio','Radio','una radio'),I('paraguas','Paraguas','un paraguas'),I('arbol','Árbol','un árbol'),I('girasol','Girasol','un girasol'),I('rosa','Rosa','una rosa'),I('autobus','Autobús','un autobús'),I('telefono','Teléfono','un teléfono'),I('gafas','Gafas','unas gafas')];
 const GRUPOS=[ANIMALES,COCINA,FRUTA,VERDURA,ROPA,HERRAM,COSAS];
 
 /* ---------- Motor común ---------- */
@@ -371,9 +398,9 @@ JUEGOS.quees={titulo:'¿Qué es?',ronda(){
   // Niveles 1-2: las otras respuestas son de otro grupo (más diferentes). 3-4: del mismo grupo.
   let pool=L<=2?GRUPOS.filter(x=>x!==g).flat():g.filter(x=>x!==obj);
   const ops=shuffle([obj,...pick(pool.filter(x=>x.n!==obj.n),n-1)]);
-  const big=el('div','emo big pop',obj.e);stage.appendChild(big);
-  const horiz=innerWidth>innerHeight;if(!horiz&&n>=3)big.style.fontSize='min(30vw,20vh)';
-  const row=el('div','row');row.style.display='grid';row.style.gridTemplateColumns=`repeat(${horiz?n:(n===4?2:1)},1fr)`;stage.appendChild(row);
+  const big=el('div','emo big pop',pic(obj.e));stage.appendChild(big);
+  const horiz=innerWidth>innerHeight;if(!horiz&&n>=3)big.style.fontSize='min(30vw,18vh)';
+  const row=el('div','row');row.style.display='grid';row.style.gridTemplateColumns=`repeat(${horiz?n:(n===4?2:1)},minmax(0,1fr))`;if(n===4||(horiz&&n===3))row.classList.add(horiz&&n===4?'cuatroH':'cuatro');stage.appendChild(row);
   let buena;
   ops.forEach(o=>{const b=el('button','opt name',o.n);row.appendChild(b);if(o===obj)buena=b;
     b.onclick=()=>{if(ocupado)return;if(o===obj){b.classList.add('bien');rondaHecha('¡Sí! Es '+obj.a+'.');}
@@ -395,9 +422,10 @@ JUEGOS.parejas={titulo:'Parejas',ronda(){
   stage.appendChild(grid);
   let abierta=null,hechas=0,bloq=true;
   const fs=`min(${Math.round(60/cols)}vw,${Math.round(45/filas)}vh)`;
-  const els=cartas.map(c=>{const d=el('button','card up',`<span class="emo" style="font-size:${fs}">${c.e}</span><span class="q" style="font-size:${fs}">?</span>`);d._c=c;grid.appendChild(d);return d;});
+  const els=cartas.map(c=>{const d=el('button','card up',`<span class="emo" style="font-size:${fs}">${pic(c.e)}</span><span class="q" style="font-size:${fs}">?</span>`);d._c=c;grid.appendChild(d);return d;});
   preguntar('Mira bien dónde está cada uno');
-  luego(()=>{els.forEach(d=>d.classList.remove('up'));bloq=false;preguntar('Busca las dos iguales');armarPista();},2500+700*pares);
+  const g1=gen; // el tiempo de mirar empieza cuando ya se ven las fotos
+  Promise.all(sel.map(c=>foto(c.e))).then(()=>{if(g1!==gen)return;luego(()=>{els.forEach(d=>d.classList.remove('up'));bloq=false;preguntar('Busca las dos iguales');armarPista();},2500+700*pares);});
   pistaFn=()=>{if(bloq)return null;if(abierta)return els.find(d=>d!==abierta&&d._c===abierta._c);return els.find(d=>!d.classList.contains('par'));};
   els.forEach(d=>d.onclick=()=>{
     if(bloq||ocupado||d.classList.contains('up'))return;
@@ -415,13 +443,14 @@ function min(a,b){return Math.min(a,b);}
 /* 3. Paso a paso */
 const P=(e,t)=>({e,t});
 const SECUENCIAS=[
-  {t:'Vestirse',e:'👔',p:[P('👖','Ponerse el pantalón'),P('🧦','Ponerse los calcetines'),P('👞','Ponerse los zapatos'),P('🧥','Ponerse el abrigo')],f:[1,2,3]},
-  {t:'Un huevo frito',e:'🍳',p:[P('🥚','Coger un huevo'),P('🍳','Freírlo en la sartén'),P('🍽️','Ponerlo en el plato'),P('😋','Comérselo')],f:[0,1,2]},
-  {t:'Plantar una flor',e:'🌻',p:[P('🌱','Plantar la semilla'),P('💧','Regarla'),P('☀️','Esperar con sol'),P('🌻','Sale la flor')],f:[0,1,3]},
-  {t:'Mandar una carta',e:'✉️',p:[P('✍️','Escribir la carta'),P('✉️','Meterla en el sobre'),P('📮','Echarla al buzón'),P('📬','Llega a su casa')],f:[0,1,2]},
-  {t:'Lavarse los dientes',e:'🪥',p:[P('🪥','Coger el cepillo'),P('🧴','Poner la pasta'),P('😁','Cepillarse'),P('🚰','Enjuagarse')],f:[0,1,2]},
-  {t:'Ir a comprar',e:'🛒',p:[P('🚶','Ir a la tienda'),P('🛒','Coger lo que hace falta'),P('💶','Pagar'),P('🏠','Volver a casa')],f:[0,2,3]},
-  {t:'Desayunar',e:'☕',p:[P('🍞','Cortar el pan'),P('🔥','Tostarlo'),P('🧈','Untar la mantequilla'),P('😋','Comérselo')],f:[0,1,3]},
+  {t:'Vestirse',e:'camisa',p:[P('pantalon','Ponerse el pantalón'),P('calcetines','Ponerse los calcetines'),P('zapato','Ponerse los zapatos'),P('abrigo','Ponerse el abrigo')],f:[1,2,3]},
+  {t:'Un huevo frito',e:'p-freir',p:[P('huevo','Coger un huevo'),P('p-freir','Freírlo en la sartén'),P('p-plato','Ponerlo en el plato'),P('p-comer','Comérselo con pan')],f:[0,1,2]},
+  {t:'Plantar una flor',e:'girasol',p:[P('p-semilla','Plantar la semilla'),P('p-regar','Regarla'),P('p-brote','Sale un brote'),P('girasol','Sale la flor')],f:[0,1,3]},
+  {t:'Mandar una carta',e:'p-sobre',p:[P('p-escribir','Escribir la carta'),P('p-sobre','Meterla en el sobre'),P('p-buzon','Echarla al buzón'),P('p-recibir','Llega a su casa')],f:[0,1,2]},
+  {t:'Lavarse los dientes',e:'p-cepillo',p:[P('p-cepillo','Coger el cepillo'),P('p-pasta','Poner la pasta'),P('p-dientes','Cepillarse'),P('p-enjuagar','Enjuagarse')],f:[0,1,2]},
+  {t:'Un bocadillo de queso',e:'pan',p:[P('pan','Coger el pan'),P('cuchillo','Abrirlo con el cuchillo'),P('queso','Ponerle el queso'),P('plato','Servirlo en el plato')],f:[0,1,2]},
+  {t:'Salir un día de lluvia',e:'paraguas',p:[P('abrigo','Ponerse el abrigo'),P('paraguas','Abrir el paraguas'),P('autobus','Subir al autobús'),P('casa','Llegar a casa')],f:[0,1,2]},
+  {t:'Empezar el día',e:'reloj',p:[P('reloj','Suena el despertador'),P('camisa','Vestirse'),P('llave','Cerrar la puerta con llave'),P('coche','Irse en el coche')],f:[0,1,3]},
 ];
 let ultimasSec=[];
 JUEGOS.pasos={titulo:'Paso a paso',ronda(){
@@ -434,41 +463,44 @@ JUEGOS.pasos={titulo:'Paso a paso',ronda(){
   const n=pasos.length,estrecho=innerWidth<560;
   row.style.gridTemplateColumns=`repeat(${estrecho&&n===4?2:n},1fr)`;
   let toca=0;const ord=['primero','después','después','al final'];
-  const btns=shuffle(pasos).map(p=>{const b=el('button','opt step',`<span class="emo">${p.e}</span><small>${p.t}</small>`);b._p=p;row.appendChild(b);return b;});
+  const btns=shuffle(pasos).map(p=>{const b=el('button','opt step'+(n===4?' cuatro':''),`<span class="emo">${pic(p.e)}</span><small>${p.t}</small>`);b._p=p;row.appendChild(b);return b;});
   pistaFn=()=>btns.find(b=>b._p===pasos[toca]);
   btns.forEach(b=>b.onclick=()=>{
     if(ocupado)return;
     if(b._p===pasos[toca]){
-      const s=ss[toca];s.classList.add('full','pop');s.innerHTML=`<span class="emo">${b._p.e}</span><small>${b._p.t}</small>`;
+      const s=ss[toca];s.classList.add('full','pop');s.innerHTML=`<span class="emo">${pic(b._p.e)}</span><small>${b._p.t}</small>`;
       b.classList.add('gone');toca++;quitarPista();
       if(toca===pasos.length){rondaHecha('¡Muy bien! '+pasos.map(p=>p.t).join(', ')+'.');}
       else{tono([[660,.15]]);const t=toca===pasos.length-1?'¿Y al final?':'Muy bien. ¿Y después?';msg(t,true);decir(t,false);armarPista();}
     }else{fallo(b,toca===0?'Ese va después. ¿Qué se hace primero?':'Ese va más tarde. Prueba otro.');}
   });
-  $('#ask').innerHTML=`<span class="emo">${sec.e}</span> ${sec.t}<br>¿Qué se hace primero?`;ultimaFrase=sec.t+'. ¿Qué se hace primero?';decir(ultimaFrase);
+  $('#ask').innerHTML=`<span class="emo">${pic(sec.e)}</span> ${sec.t}<br>¿Qué se hace primero?`;ultimaFrase=sec.t+'. ¿Qué se hace primero?';decir(ultimaFrase);
 }};
 
 /* 4. Cada cosa a su sitio */
+const C_ANI={t:'Animales',e:'perro',l:ANIMALES},C_FRU={t:'Fruta',e:'manzana',l:FRUTA},C_ROP={t:'Ropa',e:'camisa',l:ROPA},
+  C_HER={t:'Herramientas',e:'martillo',l:HERRAM.filter(x=>['martillo','destornillador','serrucho'].includes(x.e))},C_COC={t:'Cocina',e:'plato',l:COCINA},C_VER={t:'Verdura',e:'zanahoria',l:VERDURA};
+const TODO=[...ANIMALES,...COCINA,...FRUTA,...VERDURA,...COMIDA,...ROPA,...HERRAM,...COSAS],deId=t=>t.split(' ').map(k=>TODO.find(x=>x.e===k));
 const CAJAS=[
-  [{t:'Fruta',e:'🧺',l:FRUTA},{t:'Ropa',e:'👔',l:ROPA},{t:'Animales',e:'🐾',l:ANIMALES},{t:'Herramientas',e:'🧰',l:HERRAM}],
-  [{t:'Cocina',e:'🍽️',l:COCINA},{t:'Herramientas',e:'🧰',l:HERRAM},{t:'Fruta',e:'🧺',l:FRUTA},{t:'Ropa',e:'👔',l:ROPA}],
-  [{t:'Animales',e:'🐾',l:ANIMALES},{t:'Verdura',e:'🥬',l:VERDURA},{t:'Ropa',e:'👔',l:ROPA},{t:'Cocina',e:'🍽️',l:COCINA}],
-  [{t:'Rojo',c:'#E53935',l:[I('🍎','',''),I('🍓','',''),I('🍅','',''),I('🌹','',''),I('🍒','',''),I('❤️','','')]},
-   {t:'Amarillo',c:'#FDD835',l:[I('🍌','',''),I('🍋','',''),I('🌻','',''),I('🌽','',''),I('🧀','',''),I('⭐','','')]},
-   {t:'Verde',c:'#43A047',l:[I('🥦','',''),I('🥒','',''),I('🍐','',''),I('🌳','',''),I('🍏','',''),I('🥬','','')]},
-   {t:'Azul',c:'#1E63D6',l:[I('🫐','',''),I('🐳','',''),I('🧢','',''),I('💙','',''),I('🦋','',''),I('👖','','')]}],
+  [C_FRU,C_ROP,C_ANI,C_HER],
+  [C_COC,C_HER,C_FRU,C_ROP],
+  [C_ANI,C_VER,C_ROP,C_COC],
+  [{t:'Rojo',c:'#E53935',l:deId('manzana fresa tomate rosa cerezas')},
+   {t:'Amarillo',c:'#FDD835',l:deId('platano limon girasol maiz')},
+   {t:'Verde',c:'#43A047',l:deId('brocoli pepino pera arbol pimiento')},
+   {t:'Azul',c:'#1E63D6',l:deId('camiseta gorra pantalon paraguas')}],
 ];
 let cajaSet=null;
 JUEGOS.sitio={titulo:'Cada cosa a su sitio',ronda(){
   if(rSeg===0)cajaSet=CAJAS[rnd(CAJAS.length)];
   const cajas=cajaSet.slice(0,nv()+1);
   const caja=cajas[rnd(cajas.length)];const obj=caja.l[rnd(caja.l.length)];
-  const it=el('div','emo item pop',obj.e);stage.appendChild(it);
-  const bins=el('div','bins');stage.appendChild(bins);
-  if(cajas.length===4&&innerWidth<700){bins.style.display='grid';bins.style.gridTemplateColumns='1fr 1fr';it.style.fontSize='min(26vw,16vh)';bins.querySelectorAll;}
+  const it=el('div','emo item pop',pic(obj.e));stage.appendChild(it);
+  const bins=el('div','bins'+(cajas.length===4?' b4':''));stage.appendChild(bins);
+  if(cajas.length===4&&innerWidth<700){bins.style.display='grid';bins.classList.add('bins4');bins.style.gridTemplateColumns='1fr 1fr';it.style.fontSize='min(26vw,16vh)';}
   let buena;
   cajas.forEach(c=>{
-    const ic=c.c?`<span style="display:block;width:min(14vw,9vh);height:min(14vw,9vh);border-radius:50%;background:${c.c};border:4px solid #1E2B45"></span>`:`<span class="emo">${c.e}</span>`;
+    const ic=c.c?`<span style="display:block;width:min(14vw,9vh);height:min(14vw,9vh);border-radius:50%;background:${c.c};border:4px solid #1E2B45"></span>`:`<span class="emo">${pic(c.e)}</span>`;
     const b=el('button','opt bin',`${ic}<b>${c.t}</b>`);bins.appendChild(b);if(c===caja)buena=b;
     b.onclick=()=>{if(ocupado)return;
       if(c===caja){b.classList.add('bien');it.style.transition='transform .5s,opacity .5s';it.style.transform='scale(.3)';it.style.opacity='0';
@@ -485,11 +517,11 @@ JUEGOS.busca={titulo:'Busca',ronda(){
   const L=nv(),total=[4,6,6,9,9][L-1],iguales=[1,1,2,2,3][L-1];
   const pool=(L<=2?GRUPOS.filter(x=>x!==g).flat():L<5?GRUPOS.flat():[...g,...GRUPOS.flat()]).filter(x=>x.e!==obj.e);
   const fichas=shuffle([...Array(iguales).fill(obj),...pick(pool,total-iguales)]);
-  const mod=el('div','model',`<span>Busca:</span><span class="emo">${obj.e}</span>`);stage.appendChild(mod);
+  const mod=el('div','model',`<span>Busca:</span><span class="emo">${pic(obj.e)}</span>`);stage.appendChild(mod);
   const horiz=innerWidth>innerHeight;const cols=total===4?(horiz?4:2):total===6?3:(horiz?5:3);
   const grid=el('div','grid');grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;stage.appendChild(grid);
   let quedan=iguales;const btns=[];
-  fichas.forEach(f=>{const b=el('button','opt find',`<span class="emo">${f.e}</span>`);b._f=f;grid.appendChild(b);btns.push(b);
+  fichas.forEach(f=>{const b=el('button','opt find',`<span class="emo">${pic(f.e)}</span>`);b._f=f;grid.appendChild(b);btns.push(b);
     b.onclick=()=>{if(ocupado||b.classList.contains('bien'))return;
       if(f===obj){b.classList.add('bien','pop');quedan--;quitarPista();
         if(!quedan)rondaHecha('¡Muy bien! Es '+obj.a+'.');else{tono([[660,.15]]);msg('¡Sí! Hay otro igual.',true);decir('¡Sí! Hay otro igual.',false);armarPista();}}
@@ -500,21 +532,30 @@ JUEGOS.busca={titulo:'Busca',ronda(){
 
 
 /* 6. Puzzle */
-const PUZZLES=[['🏠','#BFE3FF','la casa'],['🐄','#CFEFC4','la vaca'],['🌻','#BFE3FF','el girasol'],['🍉','#FFE2B8','la sandía'],['🚗','#FFF0B3','el coche'],['🐓','#CFEFC4','el gallo'],['☕','#F6D9C4','la taza de café'],['🍎','#DFF2D8','la manzana'],['🐟','#BEE8F5','el pez'],['🌳','#D6EEFF','el árbol'],['🐕','#FFE9C9','el perro'],['🚲','#E5E1FF','la bicicleta']];
-function imagenPuzzle(e,fondo){
+const PUZZLES='casa vaca girasol sandia coche gallo taza manzana pez arbol perro bicicleta gato caballo radio autobus'.split(' ').map((k,i)=>[k,['#BFE3FF','#CFEFC4','#FFE2B8','#E5E1FF'][i%4],TODO.find(x=>x.e===k).a]);
+const FOTO={};
+function foto(k){return FOTO[k]||(FOTO[k]=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete FOTO[k];ok(null);};i.src=ruta(k);}));}
+function imagenPuzzle(i,fondo){
   const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');
-  x.fillStyle=fondo;x.fillRect(0,0,600,600);
-  x.font='430px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';
-  x.fillText(e,300,320);return c.toDataURL('image/png');
+  const d=x.createLinearGradient(0,0,0,600);d.addColorStop(0,'#fff');d.addColorStop(1,fondo);x.fillStyle=d;x.fillRect(0,0,600,600);x.globalCompositeOperation='multiply';
+  if(i){const m=Math.min(570/i.width,570/i.height);x.drawImage(i,300-i.width*m/2,300-i.height*m/2,i.width*m,i.height*m);}
+  return c;
+}
+// Dos trozos que se ven iguales (solo fondo) valen el uno por el otro: no es un error ponerlos cambiados
+function piezasIguales(lz,n){
+  const q=8,c=document.createElement('canvas');c.width=c.height=n*q;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(lz,0,0,n*q,n*q);
+  const t=[...Array(n*n).keys()].map(i=>x.getImageData(i%n*q,Math.floor(i/n)*q,q,q).data);
+  return(a,b)=>t[a].every((v,k)=>Math.abs(v-t[b][k])<14);
 }
 let ultPz=[];
-JUEGOS.puzzle={titulo:'Puzzle',ronda(){
+JUEGOS.puzzle={titulo:'Puzzle',async ronda(){
   let ops=PUZZLES.filter(p=>!ultPz.includes(p[0]));const pz=ops[rnd(ops.length)];ultPz=[...ultPz.slice(-4),pz[0]];
-  const L=nv(),n=Math.min([2,3,3,4][L-1],innerWidth<560?3:4),img=imagenPuzzle(pz[0],pz[1]);
+  const L=nv(),n=Math.min([2,3,3,4][L-1],innerWidth<560?3:4),g0=gen;preguntar('Toca una pieza y después su sitio');
+  const im=await foto(pz[0]);if(g0!==gen||K!=='puzzle')return;const lz=imagenPuzzle(im,pz[1]),img=lz.toDataURL('image/jpeg',.9),igual=piezasIguales(lz,n);
   const horiz=innerWidth>innerHeight;
   const wrap=el('div','pz');wrap.style.flexDirection=horiz?'row':'column';stage.appendChild(wrap);
-  const disp=stage.clientHeight-30,dw=stage.clientWidth;
-  const B=Math.floor(horiz?Math.min(disp,dw*.5):Math.min(dw-20,disp*.55));
+  const disp=stage.clientHeight-24,dw=stage.clientWidth;
+  const B=Math.floor(horiz?Math.min(disp,dw*.5):Math.min(dw-20,disp*.54));
   const board=el('div','board');board.style.width=board.style.height=B+'px';
   board.style.gridTemplateColumns=board.style.gridTemplateRows=`repeat(${n},1fr)`;
   const g=el('div','ghost');if(L===3)g.style.opacity='0';g.style.backgroundImage=`url(${img})`;board.appendChild(g);wrap.appendChild(board);
@@ -522,8 +563,8 @@ JUEGOS.puzzle={titulo:'Puzzle',ronda(){
   const bg=(e,i,size)=>{const r=Math.floor(i/n),c=i%n;e.style.backgroundImage=`url(${img})`;e.style.backgroundSize=`${size*n}px ${size*n}px`;e.style.backgroundPosition=`${-c*size}px ${-r*size}px`;};
   const holes=[];for(let i=0;i<n*n;i++){const h=el('div','hole');h._i=i;board.appendChild(h);holes.push(h);}
   // piezas
-  const restoW=horiz?dw-B-40:dw-10,restoH=horiz?disp:disp-B-20;
-  const pc=n,filasP=Math.ceil(n*n/pc);const P=Math.floor(Math.min(cell*1.05,(restoW-10*(pc-1))/pc,(restoH-10*(filasP-1))/filasP));
+  const restoW=horiz?dw-B-40:dw-10,restoH=horiz?disp:disp-B-26;
+  const pc=horiz?n:(n===2?4:n===3?5:8),filasP=Math.ceil(n*n/pc);const P=Math.floor(Math.min(cell*1.05,(restoW-10*(pc-1))/pc,(restoH-10*(filasP-1))/filasP));
   const pieces=el('div','pieces');pieces.style.gridTemplateColumns=`repeat(${pc},${P}px)`;wrap.appendChild(pieces);
   let sel=null,puestas=0;
   const pcs=shuffle([...Array(n*n).keys()]).map(i=>{const b=el('button','pc');b._i=i;b.style.width=b.style.height=P+'px';bg(b,i,P-8);pieces.appendChild(b);return b;});
@@ -532,6 +573,7 @@ JUEGOS.puzzle={titulo:'Puzzle',ronda(){
   holes.forEach(h=>h.onclick=()=>{
     if(ocupado||h.classList.contains('full'))return;
     if(!sel){msg('Primero toca una pieza');decir('Primero toca una pieza',false);return;}
+    if(sel._i!==h._i&&igual(sel._i,h._i)){const o=pcs.find(b=>b._i===h._i);if(o){o._i=sel._i;sel._i=h._i;}}
     if(sel._i===h._i){h.classList.add('full','pop');bg(h,h._i,cell);sel.classList.add('gone');sel.classList.remove('sel');sel=null;puestas++;quitarPista();
       if(puestas===n*n){g.style.opacity='1';rondaHecha('¡Muy bien! Es '+pz[2]+'.');}
       else{tono([[660,.15]]);msg('¡Muy bien! Otra pieza',true);decir('¡Muy bien!',false);armarPista();}}
@@ -539,7 +581,7 @@ JUEGOS.puzzle={titulo:'Puzzle',ronda(){
   });
   holes.forEach(h=>h.style.cursor='pointer');
   pistaFn=()=>{if(sel)return holes[sel._i];return pcs.find(b=>!b.classList.contains('gone'));};
-  preguntar('Toca una pieza y después su sitio');
+  armarPista();
 }};
 // la pista del puzzle en un hueco: borde amarillo
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.hole.pista{border:6px solid #FFC93C;background:#FFF3C4;animation:pista 1s ease-in-out infinite}'}));
@@ -555,7 +597,8 @@ const ESCENAS=[
 JUEGOS.donde={titulo:'¿Dónde está?',ronda(){
   const esc=ESCENAS[rnd(ESCENAS.length)];const L=nv(),total=[5,7,9,12][L-1];
   const cosas=pick(esc.l,Math.min(total,esc.l.length));const obj=cosas[rnd(cosas.length)];
-  const mod=el('div','model',`<span>${obj.n}</span><span class="emo">${obj.e}</span>`);
+  preguntar('Busca '+obj.a);
+  const mod=el('div','model',`<span>${obj.n}</span><span class="emo">${pic(obj.e)}</span>`);
   if(L>=3)mod.querySelector('.emo').remove(); // en niveles altos solo el nombre
   stage.appendChild(mod);
   const sc=el('div','scene');sc.style.background=esc.f;stage.appendChild(sc);
@@ -563,17 +606,16 @@ JUEGOS.donde={titulo:'¿Dónde está?',ronda(){
   // rejilla con un poco de desorden para que no se tapen
   let cols=Math.max(2,Math.round(Math.sqrt(cosas.length*W/H))),rows=Math.ceil(cosas.length/cols);
   while(cols*rows<cosas.length)rows++;
-  const cw=W/cols,ch=H/rows,size=Math.min(cw,ch)*.62;
+  const cw=W/cols,ch=H/rows,caja=Math.min(cw,ch,230)-10,size=(caja-8)/1.1;
   const celdas=shuffle([...Array(cols*rows).keys()]).slice(0,cosas.length);
   let buena;
-  cosas.forEach((c,k)=>{const ci=celdas[k],cx=(ci%cols+.5)*cw+(Math.random()-.5)*cw*.25,cy=(Math.floor(ci/cols)+.5)*ch+(Math.random()-.5)*ch*.25;
-    const b=el('button','thing',`<span class="emo" style="font-size:${size}px">${c.e}</span>`);b.style.left=cx+'px';b.style.top=cy+'px';sc.appendChild(b);
+  cosas.forEach((c,k)=>{const ci=celdas[k],cx=(ci%cols+.5)*cw+(Math.random()-.5)*(cw-caja-6),cy=(Math.floor(ci/cols)+.5)*ch+(Math.random()-.5)*(ch-caja-6);
+    const b=el('button','thing',`<span class="emo" style="font-size:${size}px">${pic(c.e)}</span>`);b.style.left=cx+'px';b.style.top=cy+'px';sc.appendChild(b);
     if(c===obj)buena=b;
     b.onclick=()=>{if(ocupado)return;
       if(c===obj){b.classList.add('bien');rondaHecha('¡Muy bien! Lo has encontrado.');}
       else{b.classList.add('no');err++;sNo();const t='Eso es '+c.a+'. Busca '+obj.a+'.';msg(t);decir(t,false);}};});
   pistaFn=()=>buena;
-  preguntar('Busca '+obj.a);
 }};
 
 
@@ -595,6 +637,7 @@ function tubosResolver(t0,cap){ // búsqueda en anchura: primer movimiento de la
     for(const [a,b] of tubosMovs(t,cap)){const n=t.map(x=>x.slice());n[b].push(n[a].pop());const k=key(n);if(vis.has(k))continue;vis.add(k);q.push([n,first||[a,b]]);}}
   return null;}
 JUEGOS.tubos={titulo:'Colores',rondas:3,ronda(){
+  preguntar('Junta cada color en un tubo');
   const L=nv();const [nc,vac,cap]=[[2,1,3],[2,1,4],[3,2,3],[3,2,4],[4,2,4]][L-1];
   let t;
   do{const bolas=shuffle([].concat(...[...Array(nc).keys()].map(c=>Array(cap).fill(c))));
@@ -626,9 +669,13 @@ JUEGOS.tubos={titulo:'Colores',rondas:3,ronda(){
   pistaFn=()=>{const m=tubosResolver(t,cap);if(!m||m[0]<0)return null;
     if(sel!==null&&sel!==m[0]){els[sel].classList.remove('sel');sel=null;}
     return sel===null?els[m[0]]:els[m[1]];};
-  preguntar('Junta cada color en un tubo');
 }};
 pintarHome();
+/* Cargar las fotos por adelantado y guardar la app para usarla sin internet */
+addEventListener('load',()=>{
+  [...new Set([...TODO.map(x=>x.e),...SECUENCIAS.flatMap(q=>q.p.map(p=>p.e))])].forEach(foto);
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+});
 /* ---------- Ajustes con pulsación larga ---------- */
 (()=>{const b=$('#ajBtn'),bar=b.querySelector('i');let t=null,ini=0,raf=0;
   const parar=()=>{clearTimeout(t);cancelAnimationFrame(raf);bar.style.width='0';};
