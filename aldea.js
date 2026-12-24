@@ -25,7 +25,7 @@ let camS=new Set();
 const pasa=(x,y)=>dentro(x,y)&&TER[K(x,y)]>0&&occ[K(x,y)]<=0;
 // ---------- Partida ----------
 function nueva(m,d=1){tierra(2);const r=semilla(20261),e={v:1,al:2,po:7,isla:2,m,d,mu:[],t:.12,res:{mad:40,pie:0,bay:30,pez:0,tri:0,pan:0,hue:0,har:0,tab:0,zum:0,rem:0,azu:0,car:0,pat:0,col:0},arb:[],roca:[],mata:[],ed:[{id:1,k:'centro',x:CENTRO[0],y:CENTRO[1],ob:1,w:0}],cam:[],gen:[],nid:2,ani:60,cap:0,c:{},vis:0,fin:0,nom:0};
- if(m==='lib')Object.assign(e.res,{mad:90,pie:45,bay:70});else if(d>2)Object.assign(e.res,d>3?{mad:44,bay:70}:{mad:42,bay:55});
+ if(m==='lib')Object.assign(e.res,{mad:90,pie:45,bay:70});else if(d>2)Object.assign(e.res,d>3?{mad:44,bay:80}:{mad:42,bay:55});
  const libre=(x,y,d)=>TER[K(x,y)]===2&&Math.hypot(x-O-15.5,y-O-16.5)>d;
  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(!libre(x,y,4.8))continue;const f=Math.sin(x*.55+1)*Math.cos(y*.47)+Math.sin((x+y)*.3)*.5,q=r();if(x-O>25?q<.42:f>.25?q<.52:q<.08)e.arb.push({x,y,k:r()<.36?1:0,g:1,v:Math.floor(r()*40)});else if(q>.965&&e.mata.length<16)e.mata.push({x,y,n:3});}
  // corros de moras, para que elegir el sitio del recolector importe
@@ -126,8 +126,8 @@ function reparte(){const bar=E.ed.filter(b=>b.k==='taberna'&&bien(b)&&plantilla(
  for(const p of E.gen.slice().sort((a,b)=>(b.ni?1:0)-(a.ni?1:0))){if(p.dul>E.t+.1||E.res.car<1||!p.ni&&E.res.car<6)continue;E.res.car--;p.dul=E.t+1;E.c.pr_dul=(E.c.pr_dul||0)+1;}}
 function comen(){reparte();const orden=E.gen.slice().sort((a,b)=>(a.s??100)-(b.s??100)),total=orden.length;let q=total,h=0;const coc=activo('cocina');while(q>0){const l=COMER.filter(k=>E.res[k]>0).sort((a,b)=>E.res[b]-E.res[a]);if(!l.length){h=q;break;}if((!coc||q%5)&&(!D('racion')||q%3))E.res[l[0]]--;if(D('doble')&&q%2&&E.res[l[0]]>0)E.res[l[0]]--;q--;}E.ham=h/total;orden.forEach((p,i)=>{p.s=p.s??100;if(i>=total-h){p.s-=dif().h;p.sin=1;}else{p.sin=0;if(!p.fr)p.s=Math.min(100,p.s+(activo('curas')?28:14)*(D('doble')?1.5:D('racion')?.3:1));}});if(h&&E.m==='cap'){pop(h===total?'No hay nada de comer':'No hay comida para todos: '+h+(h===1?' se queda':' se quedan')+' sin comer');}if(!despide('hambre')){const g=E.gen.filter(p=>p.s<=dif().h*1.5&&p.sin).length;if(dif().h&&g&&!E.avg){E.avg=1;vel=Math.min(vel,1);FX.s('no');pop(g===1?'¡Hay un vecino a punto de morir de hambre!':'¡Hay '+g+' vecinos a punto de morir de hambre!');}if(!g)E.avg=0;}}
 // Plazos del nivel Leyenda: si un capítulo se alarga, parte de la gente se va, y otra vez cada cuatro días
-const quedan=()=>dif().plazo&&!E.fin?Math.ceil((E.capT=E.capT??E.t)+dif().plazo[E.cap]+(E.tar||0)*4-E.t):null;
-function plazos(){const q=quedan();if(q===null||q>0)return;E.tar=(E.tar||0)+1;const n=Math.min(E.gen.length-3,Math.ceil(E.gen.length/6));if(n<1)return;for(const p of E.gen.slice(-n)){para(p);if(SEL===p)SEL=null;}E.gen=E.gen.slice(0,-n);casas();E.due=Math.min(36,(E.due||0)+10);FX.s('no');pop('Se ha pasado el plazo: '+(n===1?'se va un vecino':'se van '+n+' vecinos'));}
+const quedan=()=>dif().plazo&&!E.fin?Math.ceil((E.capT=E.capT??E.t)+dif().plazo[E.cap]+(E.tar||0)*7-E.t):null;
+function plazos(){const q=quedan();if(q===null||q>0)return;E.tar=(E.tar||0)+1;const n=Math.max(0,Math.min(E.gen.length-7,Math.ceil(E.gen.length/6)));E.due=Math.min(36,(E.due||0)+10);if(!n){FX.s('no');return pop('Se ha pasado el plazo y la gente está enfadada');}for(const p of E.gen.slice(-n)){para(p);if(SEL===p)SEL=null;}E.gen=E.gen.slice(0,-n);casas();FX.s('no');pop('Se ha pasado el plazo: '+(n===1?'se va un vecino':'se van '+n+' vecinos'));}
 // Sucesos del nivel Veterana: se avisan el día antes, salvo quien pide asilo
 function suceso(){if(!dif().ev){E.ev=null;return;}const hoy=Math.floor(E.t+.01),v=E.ev;
  if(v&&v.d<=hoy){E.ev=null;if(v.k==='tormenta'){E.torm=hoy;pop('Tormenta: hoy no se pesca y se anda despacio');}
