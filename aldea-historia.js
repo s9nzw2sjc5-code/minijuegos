@@ -11,7 +11,10 @@ const OBRA={
  recol2:{n:'Casa de recolectores',d:'Llega mucho más lejos y caben tres.',q:{mad:28},cap:2,t:2,p:3,tr:11},
  pesca:{n:'Puesto de pesca',d:'Una caseta para una persona, junto al agua. Pesca todo el año.',q:{mad:6},cap:1,t:1,p:1,tr:4},
  pesca2:{n:'Casa de pescadores',d:'Junto al agua, para tres personas.',q:{mad:22,pie:8},cap:3,t:2,p:3,tr:10},
- huerto:{l:[4,2],n:'Campo de cultivo',d:'Tú eliges qué se siembra: trigo, patatas, remolacha o coles, que aguantan el invierno.',q:{mad:8},cap:2,t:3,p:2,tr:7},
+ huerto3:{l:[2,2],n:'Huertecito',d:'Pequeño y barato: 4 parcelas para una persona. Cabe en cualquier hueco.',q:{mad:3},cap:2,t:3,p:1,tr:3},
+ huerto2:{l:[6,3],n:'Campo grande',d:'18 parcelas para cuatro personas. Es el que más da, pero pide mucho terreno despejado.',req:['huerto'],q:{mad:18,pie:4},cap:3,t:3,p:4,tr:13},
+ huerto4:{l:[4,2],n:'Huerta de regadío',d:'Con acequias: crece bastante más deprisa y cada parcela da 1 más. Necesita un pozo.',req:['pozo','huerto'],q:{mad:12,pie:12},cap:4,t:3,p:2,tr:10},
+ huerto:{l:[4,2],n:'Campo de cultivo',d:'8 parcelas para dos personas. Tú eliges qué se siembra: trigo, patatas, remolacha o coles, que aguantan el invierno.',q:{mad:8},cap:2,t:3,p:2,tr:7},
  almacen:{l:[3,1],n:'Almacén',d:'Caben 80 más de cada cosa, y ahorra paseos.',q:{mad:18},cap:2,t:2,p:0,tr:8},
  cantera:{n:'Cantera',d:'Un puesto para una persona. Pica las rocas que tenga al lado.',q:{mad:8},cap:3,t:1,p:1,tr:4},
  horno:{n:'Horno de pan',d:'Con 2 de harina salen 5 panes.',req:['molino'],q:{mad:16,pie:12},cap:4,t:2,p:2,tr:10},
@@ -52,7 +55,7 @@ const DIFI=[
  {n:'Leyenda',d:'Para quien ya se ha pasado Veterana. Cada capítulo tiene un plazo y, si se cumple, se va gente. Cabe menos, se estropea hasta el pan, los inviernos son brutales y las desgracias llegan seguidas, fiebre incluida.',h:28,f:55,l:0.95,cre:0.8,mora:2.4,pasa:0.1,com:3,meta:1.25,cos:1.45,reb:11,des:24,anio:0.3,ev:1,todo:1,cab:75,pan:.08,plazo:[6,20,18,32,20,26,28,24,28,30,26,32],seg:3,hum:-8}];
 const SUCESO={tormenta:'Mañana, tormenta: nadie podrá pescar',plaga:'Mañana, plaga: siega lo que puedas',ratones:'Mañana, ratones: irán a la comida que más abunde',fiebre:'Mañana, fiebre: caerán antes los que duermen al raso'};
 // Bloques de la lista de Construir
-const GRUPO=[['Casas',['choza','cabana','cabana2','almacen']],['Comida',['recol','recol3','recol2','pesca','pesca2','huerto','inver','gallinero','cocina']],['Pan: trigo → harina → pan',['molino','horno']],['Bares: moras → zumo → bar',['lagar','taberna']],['Dulces: remolacha → azúcar → caramelos',['azucarera','dulces']],['Materiales',['taller','tala','tala3','tala2','serreria','cantera','vivero','carbonera']],['Para la gente',['pozo','curas','escuela','mercado','gatera','espanta']],['Adornos',['flores','banco','farol','fuente','campana']]];
+const GRUPO=[['Casas',['choza','cabana','cabana2','almacen']],['Comida',['recol','recol3','recol2','pesca','pesca2','huerto3','huerto','huerto2','huerto4','inver','gallinero','cocina']],['Pan: trigo → harina → pan',['molino','horno']],['Bares: moras → zumo → bar',['lagar','taberna']],['Dulces: remolacha → azúcar → caramelos',['azucarera','dulces']],['Materiales',['taller','tala','tala3','tala2','serreria','cantera','vivero','carbonera']],['Para la gente',['pozo','curas','escuela','mercado','gatera','espanta']],['Adornos',['flores','banco','farol','fuente','campana']]];
 // Cada meta: [texto, clave que cuenta, cuántos]
 const CAPS=[
  {t:'Tierra seca',m:[['Construye el puesto de leñador','ed_tala',1],['Levanta 2 cabañas','ed_cabana',2]],i:[['brigida','Fin del viaje. La barca no da para más, y nosotros tampoco.'],['tome','El pantano se tragó el pueblo entero, y aquí hay árboles, agua y nadie que mande. Yo digo que nos quedamos.'],['anselma','Quedarnos, sí. Pero bajo techo. Doña Remedios no ha cruzado medio río para dormir al raso.'],['lia','Doña Remedios es su masa madre. Va en un tarro. Le habla.']]},
