@@ -3,7 +3,7 @@ const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k
 const $=id=>document.getElementById(id),azar=n=>Math.floor(Math.random()*n),ahora=()=>Date.now()/1000;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // n nombre, t segundos, v precio de venta, c semilla, x experiencia, l nivel
-const CUL={trigo:{n:'Trigo',dd:2,es:'0123',t:20,v:4,c:0,x:1,l:1},zanahoria:{n:'Zanahoria',dd:2,es:'023',t:45,v:9,c:3,x:2,l:1},tomate:{n:'Tomate',dd:3,es:'1',t:90,v:15,c:5,x:3,l:2},fresa:{n:'Fresa',dd:3,es:'01',t:150,v:22,c:7,x:4,l:3},maiz:{n:'Maíz',dd:4,es:'12',t:240,v:32,c:10,x:6,l:4},calabaza:{n:'Calabaza',dd:5,es:'2',t:360,v:48,c:15,x:8,l:5},girasol:{n:'Girasol',dd:4,es:'12',t:480,v:62,c:20,x:10,l:6},lavanda:{n:'Lavanda',dd:4,es:'01',t:600,v:78,c:25,x:12,l:7}};
+const CUL={trigo:{n:'Trigo',dd:1,es:'0123',t:20,v:4,c:0,x:1,l:1},zanahoria:{n:'Zanahoria',dd:2,es:'023',t:45,v:9,c:3,x:2,l:1},tomate:{n:'Tomate',dd:2,es:'1',t:90,v:15,c:5,x:3,l:2},fresa:{n:'Fresa',dd:2,es:'01',t:150,v:22,c:7,x:4,l:3},maiz:{n:'Maíz',dd:3,es:'12',t:180,v:32,c:10,x:6,l:4},calabaza:{n:'Calabaza',dd:3,es:'2',t:240,v:48,c:15,x:8,l:5},girasol:{n:'Girasol',dd:3,es:'12',t:300,v:62,c:20,x:10,l:6},lavanda:{n:'Lavanda',dd:3,es:'01',t:360,v:78,c:25,x:12,l:7}};
 const ANI={gallina:{n:'Gallina',dd:1,d:'huevo',t:60,p:80,l:1,max:5},vaca:{n:'Vaca',dd:1,d:'leche',t:180,p:280,l:3,max:2},oveja:{n:'Oveja',dd:3,d:'lana',t:300,p:420,l:5,max:2}};
 const PRO={huevo:{n:'Huevos',v:14,x:2,l:1},leche:{n:'Leche',v:34,x:4,l:3},lana:{n:'Lana',v:52,x:6,l:5}};
 const COC={pan:{n:'Pan',q:{trigo:3},t:20,v:20,x:4,l:1},zumo:{n:'Zumo',q:{zanahoria:3},t:30,v:40,x:5,l:1},tortilla:{n:'Tortilla',q:{huevo:2,tomate:1},t:40,v:64,x:7,l:2},mermelada:{n:'Mermelada',q:{fresa:3},t:60,v:92,x:9,l:3},bizcocho:{n:'Bizcocho',q:{trigo:3,huevo:1,leche:1},t:90,v:95,x:11,l:4},crema:{n:'Crema',q:{calabaza:1,leche:1},t:100,v:118,x:12,l:5},bufanda:{n:'Bufanda',q:{lana:2},t:150,v:148,x:14,l:6},ramo:{n:'Ramo',q:{girasol:1,lavanda:2},t:60,v:300,x:16,l:7}};
@@ -24,7 +24,7 @@ function nuevo(m='rel'){const v=m==='valle',t=v?0:ahora();return{v:1,modo:m,din:
 let E;
 function lee(m){let e;try{e=JSON.parse(LS.get(CLAVE[m])||'null')}catch(_){}const n=nuevo(m);if(!e||e.v!==1)return null;e={...n,...e,modo:m};e.hi={...n.hi,...e.hi};
  // Si el reloj del móvil se ha movido hacia atrás, nada se queda esperando de más
- const h=ahora();if(m==='rel'){for(const p of e.pl)if(p&&p.t>h)p.t=h;for(const a of e.ani)if(a.t>h)a.t=h;}if(e.coc&&e.coc.t>h)e.coc.t=h;return e;}
+ const h=ahora();if(m==='rel'){for(const p of e.pl)if(p&&p.t>h)p.t=h;for(const a of e.ani)if(a.t>h)a.t=h;}else for(const a of e.ani)if(!(a.t<=e.dia))a.t=e.dia-1;if(e.coc&&e.coc.t>h)e.coc.t=h;return e;}
 let modoJ=LS.get('granjitaModo');if(!CLAVE[modoJ])modoJ=null;E=lee(modoJ||'rel')||nuevo(modoJ||'rel');
 const valle=()=>E.modo==='valle',nEst=()=>valle()?Math.floor((E.dia-1)/DIAS)%4:ESTS.indexOf(E.est),deEst=o=>!valle()||!o.es||o.es.includes(nEst());
 const enMax=()=>100+(E.niv-1)*5;
@@ -168,7 +168,7 @@ function ve(x,y){if(Math.hypot(yo.x-x,yo.y-y)<30)return;yo.px=x-22;yo.py=y+2;yo.
 function labra(i,m){if(i<0||i>=nPl())return;const p=E.pl[i],[x,y]=casilla(i),D=p&&CUL[p.k];
  if(m==='coger'){if(!lista(p))return;const k=p.k;E.pl[i]=null;E.inv[k]=(E.inv[k]||0)+2;vuela(k,x,y-10,2);chispa(x,y-8,'#8FD46A');SON.toca('coger');ve(x,y);cuenta('coger');E.hoy.coger++;xp(D.x);}
  else if(m==='plantar'){if(p)return;if(!deEst(CUL[E.sel])){if(!labra.b||T-labra.b>3){labra.b=T;pop(CUL[E.sel].n+' no crece en '+EST[ESTS[nEst()]].toLowerCase()+'. Elige otra semilla.');}return;}const c=CUL[E.sel].c;if(E.din<c){if(!labra.a||T-labra.a>3){labra.a=T;pop('Te faltan monedas para esa semilla. El trigo es gratis.');}return;}if(!cansa(2))return;E.din-=c;E.pl[i]={k:E.sel,t:ahora(),z:T,d:0,...(valle()&&E.llu?{r:1}:{})};chispa(x,y,'#A8714A',5);SON.toca('plantar');ve(x,y);cuenta('plantar');ui();}
- else if(m==='regar'){if(!p||p.r||lista(p)||!cansa(1))return;p.r=1;if(!valle())p.t-=(D.t-(ahora()-p.t))*.3;p.z=T;if(E.mej.reg)for(const j of[i-1,i+1]){const o=E.pl[j];if(o&&Math.floor(j/NC)===Math.floor(i/NC)&&!o.r&&!lista(o)){o.r=1;o.z=T;const[a,b]=casilla(j);chispa(a,b-10,'#7CCBEB',6);}}chispa(x,y-10,'#7CCBEB',9);SON.toca('regar');ve(x,y);cuenta('regar');}
+ else if(m==='regar'){if(!p||p.r||lista(p)||!cansa(1))return;p.r=1;if(!valle())p.t-=(D.t-(ahora()-p.t))*.3;p.z=T;if(E.mej.reg)for(const j of[i-1,i+1]){const o=E.pl[j];if(o&&Math.floor(j/NC)===Math.floor(i/NC)&&!o.r&&!lista(o)){o.r=1;o.z=T;const[a,b]=casilla(j);chispa(a,b-10,'#7CCBEB',6);}}chispa(x,y-10,'#7CCBEB',9);SON.toca('regar');ve(x,y);cuenta('regar');if(valle()&&E.avC!==E.dia&&!E.pl.some(o=>o&&!o.r&&!lista(o))){E.avC=E.dia;setTimeout(()=>pop('Todo regado. Toca la cama para dormir y mañana habrá crecido'),700);}}
  guarda();}
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;PT.set(e.pointerId,[x,y]);if(PT.size===2){modo='pinza';const[a,b]=[...PT.values()];piz=Math.hypot(a[0]-b[0],a[1]-b[1]);return;}if(PT.size>2)return;
  ini=[x,y];mov=0;const[u,v]=mundo(x,y);if(colo){modo=Math.hypot(u-colo.x,v-colo.y+18)<70?'llevar':'cam';return;}const i=plDe(u,v);modo='cam';if(i>=0&&i<nPl()&&!tocable(u,v)){const p=E.pl[i];modo=!p?'plantar':lista(p)?'coger':'regar';labra(i,modo);if(modo==='regar'&&p.r&&p.z!==T){if(valle())pop(CUL[p.k].n+': regada. Le '+(CUL[p.k].dd-p.d===1?'queda':'quedan')+' '+dias(CUL[p.k].dd-p.d));else{const s=Math.ceil(CUL[p.k].t-(ahora()-p.t));pop(CUL[p.k].n+': '+(s>0?'lista en '+tiempo(s):'¡lista!'));}}}});
@@ -234,7 +234,7 @@ const HAZ={sem(k){E.sel=k;SON.toca('toque')},tab(k){sb=k;$('con').scrollTop=0;SO
  ven1(k){if(E.inv[k]>0){E.inv[k]--;gana(IT[k].v);}},venT(k){const n=E.inv[k];if(n>0){E.inv[k]=0;gana(IT[k].v*n);}},
  dec(k){if(!(E.alm[k]>0)&&E.din<DECO[k].v)return pop('Aún te faltan '+(DECO[k].v-E.din)+' monedas');coloca({k});},
  hue(){if(!gasta(PH[E.filas+1]))return;E.filas++;SON.toca('sube');cuenta('huerto');cierra();cx=0;cy=440;cam();pop('¡Seis bancales más!');},
- ani(k,b){if(!gasta(+b.dataset.p))return;E.ani.push({k,t:ahora()});sueltos();SON.toca('sube');xp(8);cierra();cx=PRA[0];cy=PRA[1];cam();pop('¡Te presento a tu nueva '+ANI[k].n.toLowerCase()+'!');},
+ ani(k,b){if(!gasta(+b.dataset.p))return;E.ani.push({k,t:valle()?E.dia:ahora()});sueltos();SON.toca('sube');xp(8);cierra();cx=PRA[0];cy=PRA[1];cam();pop('¡Te presento a tu nueva '+ANI[k].n.toLowerCase()+'!');},
  luz(k){E.luz=k;SON.toca('toque')},come(k){if(!(E.inv[k]>0)||E.en>=enMax())return pop('Ya tienes toda la energía');E.inv[k]--;E.en=Math.min(enMax(),E.en+energia(k));SON.toca('mimo');},
  mej(k,b){if(!gasta(+b.dataset.p))return;E.mej[k]=1;SON.toca('sube');pop(k==='reg'?'Ahora riegas tres bancales de una pasada':'Mañana amanecerá todo regado');},
  modo(){cierra();eligeModo();},cap(){cierra();capitulo();},cobra(){cobraMeta();},regalo(k){regala(k);},
@@ -254,7 +254,7 @@ const LLEG={};
 function viveVida(dt){for(const o of gente){if(!visible(o.i))continue;if(o.h>0){o.h-=dt;o.an=0;continue;}if(anda(o,dt,38)){o.q-=dt;if(o.q<0){o.q=3+Math.random()*8;for(let i=0;i<14;i++){const x=o.x+(Math.random()-.5)*260,y=o.y+(Math.random()-.5)*150;if(libre(x,y)){o.px=x;o.py=y;break;}}}}}
  if(!valle()&&ahora()>E.silT&&E.sil.length<3){brota(1);E.silT=ahora()+90;}
  const quieto=ab||colo||pes||escOn||document.querySelector('#ini.on,#modos.on,#velo.on');
- if(valle()&&!quieto){E.hr+=dt/40;if(E.hr>=24)dormir(true);}}
+ if(valle()&&!quieto){E.hr+=dt/25;if(E.hr>=24)dormir(true);}}
 function brota(n){const ks=Object.keys(SIL).filter(k=>SIL[k].es.includes(nEst()));for(let j=0;j<n;j++)for(let i=0;i<40;i++){const x=Math.round((Math.random()-.5)*560),y=Math.round(60+Math.random()*760);if(libre(x,y)&&!E.deco.some(o=>Math.hypot(o.x-x,o.y-y)<26)&&!FIJOS.some(o=>Math.abs(o[1]-x)<26&&y<o[2]+6&&y>o[2]-80)){E.sil.push({k:ks[azar(ks.length)],x,y});break;}}}
 function dibujaVida(P){for(const o of E.sil)P(o.y,()=>{sombra(g,o.x,o.y+1,10,4);pon(sIco(o.k),o.x,o.y-10,.5,.5+Math.sin(T*2+o.x)*.02);});
  for(const o of gente){if(!visible(o.i))continue;const m=o.an>0&&o.h<=0,p=m?Math.floor(o.an)%2:2,s=spr('g'+o.i+p,60,80,30,70,c=>vecino(c,o.i,p));P(o.y,()=>{pon(s,o.x,o.y-(m?Math.abs(Math.sin(o.an*Math.PI))*2:0),o.dir,1+(m?0:Math.sin(T*2+o.i)*.012));if(E.hab[o.i]!==turno()){const y=o.y-70+Math.sin(T*2.6+o.i)*2;rr(g,o.x-12,y-9,24,16,8,'#FFFDF6','#E9CFA4',2);for(const i of[-5,0,5])el(g,o.x+i,y-1,1.7,1.7,OUT,null);}});}}
