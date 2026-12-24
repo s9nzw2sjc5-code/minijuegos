@@ -5,6 +5,8 @@ const OBRA={
  cabana:{n:'Cabaña',d:'Casa para cuatro vecinos.',q:{mad:12},cap:0,t:2,p:0,tr:7},
  tala:{n:'Puesto de leñador',d:'Una caseta para una persona. Solo llega a los árboles de al lado.',q:{mad:8},cap:0,t:1,p:1,tr:4},
  recol:{n:'Puesto de recolector',d:'Una caseta para una persona. Solo llega a las matas de al lado, y en invierno no hay moras.',q:{mad:8},cap:0,t:1,p:1,tr:4},
+ tala3:{n:'Caseta de leñadores',d:'El paso intermedio: para dos personas, llega el doble de lejos que el puesto y no pide piedra.',q:{mad:10},cap:1,t:2,l:[2,1],p:2,tr:6},
+ recol3:{n:'Caseta de recolectores',d:'El paso intermedio: para dos personas y llega el doble de lejos que el puesto. En invierno no hay moras.',q:{mad:10},cap:1,t:2,l:[2,1],p:2,tr:6},
  tala2:{n:'Cabaña de leñadores',d:'Llega mucho más lejos y caben tres.',q:{mad:24,pie:8},cap:3,t:2,p:3,tr:11},
  recol2:{n:'Casa de recolectores',d:'Llega mucho más lejos y caben tres.',q:{mad:28},cap:2,t:2,p:3,tr:11},
  pesca:{n:'Puesto de pesca',d:'Una caseta para una persona, junto al agua. Pesca todo el año.',q:{mad:6},cap:1,t:1,p:1,tr:4},
@@ -50,7 +52,7 @@ const DIFI=[
  {n:'Leyenda',d:'Para quien ya se ha pasado Veterana. Cada capítulo tiene un plazo y, si se cumple, se va gente. Cabe menos, se estropea hasta el pan, los inviernos son brutales y las desgracias llegan seguidas, fiebre incluida.',h:28,f:55,l:0.95,cre:0.8,mora:2.4,pasa:0.1,com:3,meta:1.25,cos:1.45,reb:11,des:24,anio:0.3,ev:1,todo:1,cab:75,pan:.08,plazo:[6,20,18,32,20,26,28,24,28,30,26,32],seg:3,hum:-8}];
 const SUCESO={tormenta:'Mañana, tormenta: nadie podrá pescar',plaga:'Mañana, plaga: siega lo que puedas',ratones:'Mañana, ratones: irán a la comida que más abunde',fiebre:'Mañana, fiebre: caerán antes los que duermen al raso'};
 // Bloques de la lista de Construir
-const GRUPO=[['Casas',['choza','cabana','cabana2','almacen']],['Comida',['recol','recol2','pesca','pesca2','huerto','inver','gallinero','cocina']],['Pan: trigo → harina → pan',['molino','horno']],['Bares: moras → zumo → bar',['lagar','taberna']],['Dulces: remolacha → azúcar → caramelos',['azucarera','dulces']],['Materiales',['taller','tala','tala2','serreria','cantera','vivero','carbonera']],['Para la gente',['pozo','curas','escuela','mercado','gatera','espanta']],['Adornos',['flores','banco','farol','fuente','campana']]];
+const GRUPO=[['Casas',['choza','cabana','cabana2','almacen']],['Comida',['recol','recol3','recol2','pesca','pesca2','huerto','inver','gallinero','cocina']],['Pan: trigo → harina → pan',['molino','horno']],['Bares: moras → zumo → bar',['lagar','taberna']],['Dulces: remolacha → azúcar → caramelos',['azucarera','dulces']],['Materiales',['taller','tala','tala3','tala2','serreria','cantera','vivero','carbonera']],['Para la gente',['pozo','curas','escuela','mercado','gatera','espanta']],['Adornos',['flores','banco','farol','fuente','campana']]];
 // Cada meta: [texto, clave que cuenta, cuántos]
 const CAPS=[
  {t:'Tierra seca',m:[['Construye el puesto de leñador','ed_tala',1],['Levanta 2 cabañas','ed_cabana',2]],i:[['brigida','Fin del viaje. La barca no da para más, y nosotros tampoco.'],['tome','El pantano se tragó el pueblo entero, y aquí hay árboles, agua y nadie que mande. Yo digo que nos quedamos.'],['anselma','Quedarnos, sí. Pero bajo techo. Doña Remedios no ha cruzado medio río para dormir al raso.'],['lia','Doña Remedios es su masa madre. Va en un tarro. Le habla.']]},

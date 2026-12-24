@@ -73,7 +73,7 @@ const ICO={mad:g=>tronco(g,8,29,2),pie:g=>roca(g,16,22,11,0),com:g=>{elip(g,16,2
 // Versiones grandes: más altas, con otro tejado y más género a la puerta
 EDI.tala2=g=>{suelo2(g);caja(g,.1,.15,1.4,1.4,0,26,MAD);hueco(g,'i',1.4,.3,.65,0,16,'#5F4130');hueco(g,'i',1.4,.85,1.15,8,18,LUZ);hueco(g,'d',1.4,.45,.95,0,16,'#5F4130');tejado(g,.1,.15,1.4,1.4,26,28,'#5F7A4A',MAD);for(const[u,v,z]of[[1.72,.55,0],[1.72,.85,0],[1.72,.7,7]]){const[x,y]=pr(u,v);tronco(g,x-8,y+4-z,3);}const[a,b]=pr(.6,1.8);elip(g,a,b,9,5,'#8A5F3E');elip(g,a,b-4,9,5,'#D9AE78');linea(g,[a-2,b-6],[a+8,b-21],'#6B4A32',2.5);pol(g,[[a-6,b-9],[a+1,b-6],[a-1,b-1],[a-7,b-4]],'#C9D0D6');};
 EDI.recol2=g=>{suelo2(g);caja(g,.15,.2,1.5,1.5,0,25,'#B98E5E');hueco(g,'i',1.5,.4,.75,0,15,'#5F4130');hueco(g,'i',1.5,.95,1.25,8,18,LUZ);hueco(g,'d',1.5,.5,.85,8,18,LUZ);tejado(g,.15,.2,1.5,1.5,25,30,'#B8553F','#B98E5E','y');for(const[u,v,c]of[[.3,1.8,'#B8455A'],[.65,1.85,'#8A5CA0'],[1,1.85,'#B8455A'],[1.8,1.25,'#8A5CA0'],[1.8,.8,'#B8455A']]){const[x,y]=pr(u,v);elip(g,x,y,8,5,'#8F623E');for(let i=0;i<6;i++)elip(g,x-5+i*2,y-3-(i%2)*2,2.2,2.2,c);}};
-EDI.pesca2=EDI.pesca;TUNICA.pesca2=TUNICA.pesca;for(const k of['tala','recol','pesca','cantera','vivero']){const f=EDI[k];EDI[k]=g=>{g.save();g.translate(0,3);g.scale(.45,.45);f(g);g.restore();};}
+EDI.tala3=EDI.tala;EDI.recol3=EDI.recol;TUNICA.tala3=TUNICA.tala;TUNICA.recol3=TUNICA.recol;EDI.pesca2=EDI.pesca;TUNICA.pesca2=TUNICA.pesca;for(const k of['tala','recol','pesca','cantera','vivero']){const f=EDI[k];EDI[k]=g=>{g.save();g.translate(0,3);g.scale(.45,.45);f(g);g.restore();};}
 // Más edificios
 Object.assign(TUNICA,{gallinero:'#E3B75C',molino:'#E9E2D2',cocina:'#C9654A',carbonera:'#5E5650',curas:'#7FB0A2',escuela:'#6C7FB0',mercado:'#C98AB5'});
 Object.assign(EDI,{
@@ -122,3 +122,10 @@ Object.assign(ICO,{
 // Cristalera del invernadero
 function vidrio(g){const c='rgba(205,232,238,.34)',e='#FBF7EE',b=.1,f=2.9,m=1.5,h=17,H=38;cara(g,[[b,f,0],[f,f,0],[f,f,h],[b,f,h]],c);cara(g,[[f,b,0],[f,f,0],[f,f,h],[f,m,H],[f,b,h]],'rgba(185,215,226,.38)');cara(g,[[b,f,h],[f,f,h],[f,m,H],[b,m,H]],'rgba(225,243,246,.42)');cara(g,[[b,b,h],[f,b,h],[f,m,H],[b,m,H]],'rgba(195,224,232,.25)');
  for(let i=0;i<=4;i++){const u=b+(f-b)*i/4;linea(g,pr(u,f),pr(u,f,h),e,1.800);linea(g,pr(u,f,h),pr(u,m,H),e,1.800);}for(const v of[b,m,f])linea(g,pr(f,v),pr(f,v,v===m?H:h),e,1.800);linea(g,pr(f,b,h),pr(f,m,H),e,1.800);linea(g,pr(b,m,H),pr(f,m,H),e,2.600);linea(g,pr(b,f,h),pr(f,f,h),e,2.200);linea(g,pr(f,b,h),pr(f,f,h),e,2.200);}
+
+// Iconos propios para cada comida (antes todas usaban el de las moras)
+const icoN=(k,f)=>{if(!ICO[k])ICO[k]=f;};
+icoN('pan',g=>{elip(g,16,19,13,8.5,'#B9773A');elip(g,16,17.5,12,7.2,'#DDA05A');for(const x of[9.5,15,20.5])linea(g,[x,20.5],[x+3.5,13.5],'#F6D9A4',2.2);});
+icoN('bay',g=>{for(const[x,y]of[[10,21],[21,21],[15.5,24],[15.5,15]]){elip(g,x,y,5.4,5.4,'#B8455A');elip(g,x-1.6,y-1.8,1.6,1.4,'#E58A98');}elip(g,19,8.5,5,2.6,'#6F9B52');});
+icoN('pez',g=>{pol(g,[[22,17],[30,10],[30,24]],'#4F86A6');elip(g,14,17,11,6.6,'#6FA8C6');elip(g,13,19,8,3.4,'#BFDDE8');elip(g,7.5,15.5,1.4,1.4,'#33414A');});
+icoN('hue',g=>{elip(g,11.5,18,6.5,8.5,'#E9C9A2');elip(g,21,19.500,6.5,8.5,'#FBF0DE');elip(g,19,16,2,2.8,'#fff');});

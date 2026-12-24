@@ -34,7 +34,7 @@ function nueva(m,d=1){tierra(2);const r=semilla(20261),e={v:1,al:2,po:7,isla:2,m
  ['Brígida','Tomé','Anselma','Lía','Fermín'].forEach((n,i)=>e.gen.push({id:e.nid++,n,c:[1,3,4,2,0][i],x:O+15+i*.6,y:O+19.4,o:0,casa:0,ex:{...MANO[n]}}));return e;}
 // Mañas: cada oficio se aprende trabajando en él (0 a 3 estrellas, un 10 % más rápido cada una)
 const MANO={'Brígida':{pesca:32},'Tomé':{tala:32},'Anselma':{horno:32},'Lía':{recol:32},'Fermín':{cantera:32}};
-const base=k=>k.replace('2',''),mana=(p,k)=>Math.min(3,Math.floor(Math.sqrt(((p.ex||{})[k]||0)/8))),RAD={pozo:7,tala:2.1,tala2:7,recol:2.1,recol2:7.5,cantera:2.6,vivero:4};
+const base=k=>k.replace(/[23]$/,''),mana=(p,k)=>Math.min(3,Math.floor(Math.sqrt(((p.ex||{})[k]||0)/8))),RAD={pozo:7,tala:2.1,tala2:7,tala3:4.3,recol3:4.3,recol:2.1,recol2:7.5,cantera:2.6,vivero:4};
 const clave=m=>m==='lib'?'aldeaLib':'aldeaCap';
 let sinG=0;
 const serie=()=>JSON.stringify({...E,gen:E.gen.map(p=>({id:p.id,n:p.n,c:p.c,x:+p.x.toFixed(2),y:+p.y.toFixed(2),o:p.o,casa:p.casa,ex:p.ex,s:Math.round(p.s??100),fr:p.fr?1:0,h:Math.round(p.h??58),hu:p.hu?1:0,fie:p.fie,ni:p.ni,dul:p.dul}))});
@@ -341,17 +341,35 @@ function sugiere(){const r=new Map(),hay=k=>E.ed.some(b=>base(b.k)===base(k)),ma
  const n=E.gen.length;if(E.gen.some(p=>!p.casa)&&!E.ed.some(b=>CAMAS[b.k]&&!bien(b))){mas('cabana','Faltan camas');mas('choza','Faltan camas');}
  if(E.m==='cap'&&!E.fin)CAPS[E.cap].m.forEach((_,i)=>{if(hecha(i))return;const[,k,q]=meta(i);if(k.startsWith('ed_')){if(E.ed.filter(b=>(k==='ed_cabana2'?b.k:base(b.k))===k.slice(3)).length<q)mas(k.slice(3),'Pide el nivel');}else if(k==='gen'){if(camas()<=n)mas('cabana','Más vecinos');}else if(k==='ado')mas('flores','Pide el nivel');else for(const x of DEMETA[k]||[])if(!hay(x)){mas(x,'Pide el nivel');break;}});
  if(comida()<n*dif().com*2){mas('pesca','Poca comida');mas('recol','Poca comida');}
- if(E.res.mad<20)mas('tala','Poca madera');if(E.res.pie<15&&!hay('cantera'))mas('cantera','Sin piedra');
+ if(E.res.mad<20)mas('tala','Poca madera');if(E.ed.some(b=>b.k==='tala')&&!E.ed.some(b=>/tala[23]/.test(b.k)))mas('tala3','Más madera');if(E.ed.some(b=>b.k==='recol')&&!E.ed.some(b=>/recol[23]/.test(b.k))&&est()<3)mas('recol3','Más comida');if(E.res.pie<15&&!hay('cantera'))mas('cantera','Sin piedra');
  if(!hay('taller')&&E.ed.some(b=>(b.de||0)>.45))mas('taller','Hay que reparar');
  for(const k of E.ult||[])mas(k,'La última vez');return[...r].slice(0,9);}
 function casillaO(k,t){const f=falta(k),ab=abierto(k),ok=ab&&!f.length,c=coste(k),n=E.ed.filter(b=>b.k===k).length;
  return`<button class="obr${ok&&puede(c)?'':' no'}" data-a="${k}">${n?`<em>${n}</em>`:''}${img(icoE(k))}<b>${OBRA[k].n}</b>${!ab?`<small>Nivel ${OBRA[k].cap+1}</small>`:f.length?`<small class="mal">Falta ${OBRA[f[0]].n.toLowerCase()}</small>`:t?`<small>${t}</small>`:''}${precio(c)}</button>`;}
+// Talleres: cada producto es una cadena (de dónde sale, qué taller lo hace) y un botón con el siguiente paso
+const CADENA=[['Tablas','Para bares, escuela y edificios buenos',['mad','serreria','tab']],['Pan','La comida que más cunde',['tri','molino','har','horno','pan']],['Bares','Zumo para alegrar a los mayores',['bay','lagar','zum','taberna']],['Dulces','Caramelos para los peques (también gasta harina)',['rem','azucarera','azu','dulces','car']]];
+const ORIGEN={mad:'tala',tri:'huerto',rem:'huerto',bay:'recol'},GTALLER=[['Madera',['tala','tala3','tala2','vivero']],['Piedra y carbón',['cantera','carbonera']],['Obras y arreglos',['taller']]];
+// Qué falta para que la cadena funcione: [tono, texto, botón, qué hace, con qué]
+function siguiente(c){const l=c[2],o=ORIGEN[l[0]],ob=k=>E.ed.filter(b=>base(b.k)===k);
+ const hace=k=>{const f=falta(k).find(x=>!ob(base(x)).length);if(!abierto(k))return['no','Se abre en el nivel '+(OBRA[k].cap+1)];if(f)return hace(f);const q=coste(k),m=Object.keys(q).filter(x=>E.res[x]<q[x]);return m.length?['mal','Para '+OBRA[k].n.toLowerCase()+' te falta '+lista_(m.map(x=>(q[x]-E.res[x])+' de '+RN[x].toLowerCase()))]:['ok','Siguiente paso','Construir '+OBRA[k].n.toLowerCase(),'_c',k];};
+ for(const k of[o,...l.filter(x=>OBRA[x])]){const e=ob(k),t=e.filter(bien);if(!e.length)return hace(k);if(!t.length)return['no','En obras: '+OBRA[k].n.toLowerCase()];
+  if(k==='huerto'){const h=[...t,...E.ed.filter(b=>b.k==='inver'&&bien(b))];if(!h.some(b=>cul(b)===l[0]))return['mal','Ningún campo tiene '+RN[l[0]].toLowerCase(),'Elegir cultivo','_f',t[0].id];if(!h.some(b=>cul(b)===l[0]&&plantilla(b).length)&&E.res[l[0]]<3)return['mal','Nadie trabaja en el campo de '+RN[l[0]].toLowerCase(),'Poner a alguien','_e',h.find(b=>cul(b)===l[0]).id];continue;}
+  if(!t.some(b=>plantilla(b).length)&&!(k===o&&E.res[l[0]]>5))return['mal','No trabaja nadie en '+OBRA[k].n.toLowerCase(),'Poner a alguien','_e',t[0].id];
+  if(RECETA[k]){const q=RECETA[k][0],m=Object.keys(q).find(x=>E.res[x]<q[x]);if(m)return['mal','Falta '+RN[m].toLowerCase()+(m===l[0]&&est()===3&&m!=='mad'?': en invierno no hay':'')];}}
+ return['bien','En marcha'];}
+function cadena(c){const s=siguiente(c),l=c[2],paso_=k=>{if(!OBRA[k])return`<span class="gen">${img(ico(k),RN[k])}<b>${E.res[k]||0}</b><small>${RN[k]}</small></span>`;const e=E.ed.filter(b=>b.k===k),t=e.filter(bien),v=!e.length?'no':t.some(b=>plantilla(b).length&&!b.av)?'bien':'mal';return`<button class="tal ${v}" data-a="_t" data-b="${k}">${img(icoE(k))}<small>${OBRA[k].n}</small>${e.length>1?`<em>${e.length}</em>`:''}</button>`;};
+ const rec=l.filter(k=>RECETA[k]).map(k=>{const[q,o,n]=RECETA[k];return Object.keys(q).map(x=>q[x]+' de '+RN[x].toLowerCase()).join(' y ')+' → '+n+' de '+RN[o].toLowerCase();});
+ return`<div class="cadena"><p><b>${c[0]}</b> ${c[1]}</p><div class="flujo">${l.map(paso_).join('<i>›</i>')}</div><p class="rec">${rec.join(' · ')}</p><div class="sig ${s[0]}"><span>${s[1]}</span>${s[2]?`<button data-a="${s[3]}" data-b="${s[4]}">${s[2]}</button>`:''}</div></div>`;}
+function deCadena(a,x){if(a==='_c'){coloca(x);return true;}const b=a==='_t'?E.ed.filter(b=>b.k===x).sort((p,q)=>bien(q)-bien(p))[0]:E.ed.find(b=>b.id===+x);
+ if(a==='_t'&&!b)return false;if(!b)return true;cierra();if(a==='_e')return elige(b),true;VER=b;ficha(b);return true;}
 function construir(){pest='ahora';hoja('Construir',pintaObras);}
 function pintaObras(){const vis=k=>!(OBRA[k].uno&&E.ed.some(b=>b.k===k)),g=l=>`<div class="obras">${l}</div>`;let h='';
  if(pest==='ahora'){const s=sugiere();h=s.length?g(s.map(([k,t])=>casillaO(k,t)).join('')):'<p class="nota">Ahora mismo no te falta nada urgente. Mira las otras pestañas.</p>';}
+ else if(pest==='taller'){const m=GTALLER.map(([n,k])=>`<p class="nota tit">${n}</p>`+g(k.filter(vis).map(k=>casillaO(k)).join('')));h=m[0]+'<p class="nota tit">Qué se fabrica</p>'+CADENA.map(cadena).join('')+m[1]+m[2];}
  else{const en=EN[pest],l=GRUPO.filter(([n])=>en?en.includes(n):!Object.values(EN).flat().includes(n));h=l.map(([n,ks])=>{const v=ks.filter(vis);return v.length?(l.length>1?`<p class="nota tit">${n}</p>`:'')+g(v.map(k=>casillaO(k)).join('')):'';}).join('');}
  lista(`<div class="pests">${PEST.map(([k,n,i])=>`<button data-a="_p" data-b="${k}" class="${pest===k?'sel':''}">${OBRA[i]?img(icoE(i)):'<i>★</i>'}${n}</button>`).join('')}</div>`+h,(k,p)=>{
   if(k==='_p'){pest=p;pintaObras();$('hl').scrollTop=0;return;}
+  if(k[0]==='_'){if(deCadena(k,p))return;k=p;}
   const f=falta(k),c=coste(k);if(!abierto(k))return pop(OBRA[k].n+': se abre en el nivel '+(OBRA[k].cap+1));
   if(f.length)return pop('Antes construye: '+lista_(f.map(r=>OBRA[r].n.toLowerCase())));
   if(!puede(c))return pop('Te falta '+lista_(Object.keys(c).filter(r=>E.res[r]<c[r]).map(r=>(c[r]-E.res[r])+' de '+RN[r].toLowerCase())));
