@@ -53,6 +53,7 @@ img{display:block;pointer-events:none}
 .sua.sel{background:#7CC95A;color:#234f16}
 .tabs{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
 .pop{position:absolute;left:50%;top:calc(120px + env(safe-area-inset-top));transform:translateX(-50%);background:#FFF9EC;border:2px solid #E9CFA4;padding:9px 16px;border-radius:18px;pointer-events:none;animation:fade 2.8s forwards;text-align:center;width:max-content;max-width:88%;box-shadow:0 3px 0 rgba(120,80,40,.22)}
+#wrap .pop.alto{top:calc(12px + env(safe-area-inset-top));z-index:9}
 @keyframes fade{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
 #colo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:center;padding:9px;width:max-content;max-width:calc(100% - 16px)}
 body.colo #colo{display:flex}body.colo #bar,body.colo #meta,body.hoj #bar{display:none}
@@ -63,6 +64,23 @@ body.colo #colo{display:flex}body.colo #bar,body.colo #meta,body.hoj #bar{displa
 #ini input{font:inherit;font-size:17px;width:100%;border:2px solid #E9CFA4;border-radius:14px;padding:11px;text-align:center;background:#fff;color:inherit;margin:10px 0 14px}
 #ini .big{width:100%}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#reloj{display:none;position:absolute;left:10px;top:calc(62px + env(safe-area-inset-top));align-items:center;gap:7px;height:44px;padding:0 4px 0 13px;font-size:14px;white-space:nowrap}
+.valle #reloj{display:flex}.valle #meta{top:calc(114px + env(safe-area-inset-top))}.valle .pop{top:calc(172px + env(safe-area-inset-top))}
+#eb_{width:52px;height:12px;border-radius:9px;background:#F0DDBB;overflow:hidden}#ee{display:block;height:100%;border-radius:9px;transition:width .3s}
+#bDor{width:44px;height:36px;display:grid;place-items:center;background:#E4EEFA;border-radius:17px}
+.enesc #bar,.enesc #meta,.enesc #reloj,.enesc #top,.colo #reloj{display:none!important}
+#esc,#velo,#modos,#pes{position:absolute;inset:0;display:none;background:rgba(70,50,60,.34);padding:14px;overflow:auto}
+#esc.on{display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(18px + env(safe-area-inset-bottom));cursor:pointer}#velo.on,#modos.on,#pes.on{display:grid;place-items:center}
+.caja{background:#FFF9EC;border:3px solid #E9CFA4;border-radius:28px;padding:18px;width:min(430px,100%);position:relative}
+.caja h2{margin:0 0 4px;font-size:21px;line-height:1.15}
+#esc .caja{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 14px;min-height:190px;align-content:space-between}#esc p{margin:0;font-size:17px;font-weight:600;line-height:1.42}#esc .big{grid-column:2;justify-self:end}
+#esc.narra .caja{grid-template-columns:minmax(0,1fr)}#esc.narra #eq{display:none}#esc.narra .big{grid-column:1}#esc.narra p,#esc.carta p{font-style:italic}#esc.narra h2{font-size:15px;color:#A07355}
+#velo{background:rgba(38,40,86,.82)}#velo .caja,#modos .caja{text-align:center}#vp{display:grid;gap:8px;margin:12px 0 16px;font-weight:600}#velo .big{width:100%}
+#modos p{margin:0 0 12px;font-weight:600}#mc{display:grid;gap:10px}.modo{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:#fff;border:2px solid #EBD8B7;border-radius:20px;padding:12px;box-shadow:0 3px 0 #EBD8B7;font-weight:600}.modo b{display:block;font-size:18px;font-weight:800}.modo small{display:block;color:#8A5F43;font-size:13px;margin-top:4px;font-weight:700}
+#pes{touch-action:none;cursor:pointer}#pes .caja{width:min(290px,100%);text-align:center}#pt{margin:0 44px 12px;min-height:42px;font-weight:700}#px{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#F3E4C8;font-size:22px}
+#pg{display:flex;justify-content:center;gap:10px;height:min(300px,45vh);margin-bottom:12px}#ps{position:relative;width:58px;border-radius:20px;background:linear-gradient(#A8DDF5,#5FAEDB);border:3px solid #6E4535;overflow:hidden}#pz{position:absolute;left:3px;right:3px;bottom:0;border-radius:14px;background:rgba(255,255,255,.45);border:3px solid #fff}#pz.si{background:rgba(124,201,90,.75)}#pi{position:absolute;left:9px;bottom:0;height:34px}
+#pv{position:relative;width:18px;border-radius:10px;background:#F0DDBB;border:3px solid #6E4535;overflow:hidden}#pa{position:absolute;left:0;right:0;bottom:0;background:#FFB938}
+.cors{display:inline-flex;gap:2px}.una{display:flex;flex-direction:column;align-items:stretch}.una .co{padding-left:10px}.vf{display:flex;align-items:center;gap:10px}.vf .cors{margin-left:auto}.sua:disabled{opacity:.45}
 @media(max-width:360px){#top{gap:5px}#bx{width:34px}#din{padding-right:9px;font-size:15px}#bar{gap:4px;padding:0 5px}#bar button{font-size:13px;letter-spacing:-.3px}}
 @media(prefers-reduced-motion:reduce){#hoja,#bx i{transition:none}}
 </style></head><body>
@@ -72,6 +90,11 @@ body.colo #colo{display:flex}body.colo #bar,body.colo #meta,body.hoj #bar{displa
 <div id="bar"></div>
 <div id="colo" class="pil"><button class="sua" id="cNo">Cancelar</button><button class="sua" id="cGira">Girar</button><button class="sua" id="cFuera">Guardar</button><button class="big" id="cSi">Aquí</button></div>
 <section id="hoja" aria-live="polite"><header><div><h2 id="ti"></h2><p id="sub"></p></div><button id="x" aria-label="Cerrar">×</button></header><div id="con"></div></section>
+<div id="reloj" class="pil"><span id="rt"></span><span id="eI"></span><span id="eb_"><i id="ee"></i></span><button id="bDor" aria-label="Dormir"></button></div>
+<div id="pes"><div class="caja"><button id="px" aria-label="Dejar de pescar">×</button><p id="pt"></p><div id="pg"><div id="ps"><div id="pz"></div><div id="pi"></div></div><div id="pv"><i id="pa"></i></div></div><b id="pb"></b></div></div>
+<div id="esc"><div class="caja"><div id="eq"></div><div><h2 id="en"></h2><p id="et"></p></div><button id="eb" class="big">Seguir</button></div></div>
+<div id="velo"><div class="caja"><h2 id="vt"></h2><div id="vp"></div><button id="vb" class="big">Buenos días</button></div></div>
+<div id="modos"><div class="caja"><h2>¿Cómo quieres jugar?</h2><p>Son dos granjas distintas y puedes cambiar cuando quieras.</p><div id="mc"></div></div></div>
 <div id="ini"><form id="fi"><h1>Tu granjita</h1><p>Aquí no hay prisa: nada se marchita y nadie se enfada. ¿Quién te acompaña?</p><div class="dos"><button type="button" class="car sel" data-p="perro"></button><button type="button" class="car" data-p="gato"></button></div><input id="nom" maxlength="14" placeholder="¿Cómo se llama?" aria-label="Nombre de tu mascota" autocomplete="off"><button class="big">Entrar en la granja</button></form></div>
 </div>
-<script src="granjita-arte.js"></script><script src="granjita.js"></script></body></html>
+<script src="granjita-arte.js"></script><script src="granjita-historia.js"></script><script src="granjita.js"></script></body></html>

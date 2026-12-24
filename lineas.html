@@ -36,17 +36,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;backg
 <div id="over" class="ov show"><b id="ovt" style="font-size:22px">Líneas</b><p id="ovp">Arrastra de una estación a otra para trazar una línea. Cada viajero va a una estación con su forma y puede hacer transbordo. Para meter una parada en una línea ya hecha, tira de la línea hasta ella. Para acortarla, arrastra su extremo hacia atrás. Para sacar una parada del medio, elige el color abajo y tira de ella.</p><button id="start" class="big">Empezar</button></div>
 <div id="pick" class="ov"><b style="font-size:20px" id="pkt">Nueva semana</b><p>Elige un premio</p><div id="choices"></div></div></div>
 <div id="bar"></div>
+<script src="fx.js"></script>
 <script>
 {
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap'),$=id=>document.getElementById(id);
+FX.unDedo(cv);
 const LC=['#FF5A4E','#FFD23F','#34C759','#FF5FA2','#30D5C8','#FF9500','#C9A2FF'];
 const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const R=12,CAP=6,MAXQ=7,SPEED=62,WEEK=70;
 let W=0,H=0,st,lines,trains,score,best=+(LS.get('bsLineas')||0),over=true,paused=false,picking=false,clock,nextSt,nextPax,maxLines,bridges,river,week,sid,drawing=null,selLine=-1,elegida=-1,last=0,fx=[],saveT=0;
 let speed=+(LS.get('speedLineas')||1);if(![1,1.5,2].includes(speed))speed=1;
 
-function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
+function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2.5,devicePixelRatio||1);if(!r.width)return;suelo=null;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
  if(W&&st){const sx=r.width/W,sy=r.height/H;for(const s of st){s.x*=sx;s.y*=sy;}if(river)river=river.map(([x,y])=>[x*sx,y*sy]);}W=r.width;H=r.height;}
 addEventListener('resize',resize);
 
@@ -87,17 +89,18 @@ function netChanged(){distCache=null;}
 
 // ---------- interfaz ----------
 function freeLine(){for(let c=0;c<maxLines;c++)if(!lines.some(l=>l.c===c))return c;return -1;}
-function ui(){const bar=$('bar');bar.innerHTML='';
+// La barra solo se rehace si cambia algo: antes se rehacía al entregar cada viajero y se perdían toques
+let barra='';function ui(){const bar=$('bar'),k=[speed,maxLines,selLine,lines.map(l=>l.c)].join('|');if(k!==barra){barra=k;bar.innerHTML='';
  const sp=document.createElement('button');sp.id='spd';sp.textContent='x'+String(speed).replace('.',',');sp.setAttribute('aria-label','Velocidad');
  sp.onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;LS.set('speedLineas',speed);ui();};bar.appendChild(sp);
  for(let c=0;c<maxLines;c++){const b=document.createElement('button');const used=lines.some(l=>l.c===c);
   b.className='ln'+(used?'':' free')+(c===selLine?' sel':'');b.style.background=LC[c];b.setAttribute('aria-label','Línea '+(c+1));
   b.onclick=()=>{if(!used)return;selLine=selLine===c&&elegida===c?-1:c;elegida=selLine;ui();};bar.appendChild(b);}
  const d=document.createElement('button');d.id='del';d.textContent='Quitar';d.disabled=selLine<0;
- d.onclick=()=>{const l=lines.find(l=>l.c===selLine);if(l)removeLine(l);selLine=-1;ui();save();};bar.appendChild(d);
+ d.onclick=()=>{const l=lines.find(l=>l.c===selLine);if(l)removeLine(l);selLine=-1;ui();save();};bar.appendChild(d);}
  $('sc').textContent=score;$('bs').textContent=Math.max(best,score);$('br').textContent=st?Math.max(0,freeBridges()):0;
  $('wk').textContent='Semana '+week+' · '+DAYS[Math.min(6,Math.floor(((clock||0)%WEEK)/WEEK*7))];}
-function removeLine(l){for(const t of trains.filter(t=>t.l===l)){const s=byId(t.from);if(s)s.q.push(...t.load);}trains=trains.filter(t=>t.l!==l);lines=lines.filter(x=>x!==l);netChanged();}
+function removeLine(l){for(const t of trains.filter(t=>t.l===l)){const s=byId(t.from);if(s)s.q.push(...t.load.filter(p=>p!==s.s));}trains=trains.filter(t=>t.l!==l);lines=lines.filter(x=>x!==l);netChanged();}
 function pop(text){const d=document.createElement('div');d.className='pop';d.textContent=text;wrap.appendChild(d);setTimeout(()=>d.remove(),2400);}
 function pt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
 function hit(x,y,rad){let b=null,bd=rad;for(const s of st){const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;b=s;}}return b;}
@@ -111,7 +114,7 @@ function recoloca(l,a,b,ids){for(const t of trains.filter(t=>t.l===l)){const va=
   if(va){t.from=ids[m.i];t.to=ids[m.i+1];t.f=m.f;}else{t.from=ids[m.i+1];t.to=ids[m.i];t.f=Math.min(.98,1-m.f);}}}
 function meter(d,s){const l=d.l,i=l.st.indexOf(d.a);if(i<0||l.st[i+1]!==d.b||l.st.includes(s.id))return false;const nuevo=[d.a,s.id,d.b];
  if(puentes(nuevo)-puentes([d.a,d.b])>freeBridges()){if(!d.warned){pop('Sin puentes: espera al premio de la semana');d.warned=true;}return false;}
- recoloca(l,d.a,d.b,nuevo);l.st.splice(i+1,0,s.id);d.b=s.id;netChanged();fx.push({k:'ring',x:s.x,y:s.y,t:.3});return true;}
+ recoloca(l,d.a,d.b,nuevo);l.st.splice(i+1,0,s.id);d.b=s.id;netChanged();FX.s('pon');FX.vibra(10);fx.push({k:'ring',x:s.x,y:s.y,t:.3});return true;}
 function quitar(l,id){const i=l.st.indexOf(id);if(i<1||i>=l.st.length-1)return false;const a=l.st[i-1],b=l.st[i+1];if(puentes([a,b])-puentes([a,id,b])>freeBridges()){pop('Sin puentes para unir ese tramo');return false;}
  for(const t of trains.filter(t=>t.l===l))if(t.from===id||t.to===id){const A=byId(t.from),B=byId(t.to),[x,y]=A===B?[A.x,A.y]:polyAt(segPts(A,B),t.f);const P=segPts(byId(a),byId(b));let m={d:1e9};for(let f=0;f<=.98;f+=.03){const q=polyAt(P,f),d=Math.hypot(q[0]-x,q[1]-y);if(d<m.d)m={d,f};}if(t.dir>0){t.from=a;t.to=b;t.f=m.f;}else{t.from=b;t.to=a;t.f=Math.min(.98,1-m.f);}}
  l.st.splice(i,1);netChanged();return true;}
@@ -141,7 +144,7 @@ cv.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=pt(e);drawi
   netChanged();return;}
  if(l.st.includes(s.id))return;
  if(crossesRiver(byId(end),s)&&freeBridges()<=0){if(!drawing.warned){pop('Sin puentes: espera al premio de la semana');drawing.warned=true;}return;}
- if(drawing.head)l.st.unshift(s.id);else l.st.push(s.id);netChanged();
+ if(drawing.head)l.st.unshift(s.id);else l.st.push(s.id);netChanged();FX.s('pon');FX.vibra(10);
  if(l.st.length===2&&!trains.some(t=>t.l===l))trains.push({l,from:l.st[0],to:l.st[1],f:0,dir:1,load:[],wait:0,cars:1});});
 function endDraw(){if(!drawing)return;if(!drawing.t)elegida=-1;const l=drawing.l;drawing=null;
  if(l.st.length<2){removeLine(l);selLine=-1;}ui();save();}
@@ -153,7 +156,7 @@ const PRIZES={
  car:{t:'Vagón',s:'Más sitio en el tren más lleno',ok:()=>trains.length>0,go:()=>{const t=trains.slice().sort((a,b)=>b.load.length-a.load.length||a.cars-b.cars)[0];t.cars++;},icon:'<svg viewBox="0 0 46 46"><rect x="3" y="16" width="18" height="14" rx="4" fill="#FF5A4E"/><rect x="25" y="16" width="18" height="14" rx="4" fill="#FF5A4E" stroke="#183482" stroke-width="2" stroke-dasharray="3 2"/></svg>'},
  train:{t:'Tren extra',s:'Otro tren en la línea más larga',ok:()=>lines.some(l=>l.st.length>1),go:()=>{const l=lines.filter(l=>l.st.length>1).sort((a,b)=>b.st.length-a.st.length)[0];trains.push({l,from:l.st[l.st.length-1],to:l.st[l.st.length-2],f:0,dir:-1,load:[],wait:0,cars:1});},icon:'<svg viewBox="0 0 46 46"><rect x="4" y="10" width="26" height="14" rx="4" fill="#FFD23F"/><rect x="16" y="24" width="26" height="14" rx="4" fill="#FFD23F" stroke="#183482" stroke-width="2"/></svg>'},
  bridge:{t:'Puentes',s:'Dos puentes más',ok:()=>true,go:()=>{bridges+=2;},icon:'<svg viewBox="0 0 46 46"><rect x="0" y="18" width="46" height="12" fill="#5DB4FF"/><path d="M6 24 Q23 6 40 24" stroke="#fff" stroke-width="5" fill="none"/><rect x="4" y="22" width="38" height="5" rx="2" fill="#fff"/></svg>'}};
-function weekPrize(){picking=true;const keys=Object.keys(PRIZES).filter(k=>PRIZES[k].ok()).sort(()=>Math.random()-.5).slice(0,2);
+function weekPrize(){picking=true;if(drawing)endDraw();FX.s('linea',2);const keys=Object.keys(PRIZES).filter(k=>PRIZES[k].ok()).sort(()=>Math.random()-.5).slice(0,2);
  $('pkt').textContent='Empieza la semana '+week;const box=$('choices');box.innerHTML='';
  for(const k of keys){const p=PRIZES[k],b=document.createElement('button');b.className='ch';b.innerHTML=p.icon+'<span></span><small></small>';b.querySelector('span').textContent=p.t;b.querySelector('small').textContent=p.s;
   b.onclick=()=>{p.go();picking=false;$('pick').classList.remove('show');ui();save();};box.appendChild(b);}
@@ -180,11 +183,11 @@ function arrive(t,s){const l=t.l;let i=l.st.indexOf(s.id);if(i<0)i=0;
  // bajan: llegan a su forma, o hacen transbordo si este tren se aleja de su destino
  let got=0;t.load=t.load.filter(p=>{if(p===s.s){got++;return false;}
   const here=dOf(p,s.id),there=dOf(p,next);if(here===Infinity||there>=here){s.q.push(p);return false;}return true;});
- if(got){score+=got;if(score>best){best=score;LS.set('bsLineas',best);}fx.push({k:'pts',x:s.x,y:s.y,n:got,t:0});ui();}
+ if(got){score+=got;FX.s('sube',Math.min(4,got));if(score>best){best=score;LS.set('bsLineas',best);}fx.push({k:'pts',x:s.x,y:s.y,n:got,t:0});ui();}
  // suben: si el siguiente tramo les acerca a su destino
  const cap=CAP*t.cars;s.q=s.q.filter(p=>{if(t.load.length<cap&&next!==s.id&&dOf(p,next)<dOf(p,s.id)){t.load.push(p);return false;}return true;});
  t.wait=.35+.05*got;t.from=s.id;t.to=next;}
-function end(){over=true;LS.set('saveLineas','');$('ovt').textContent='Se llenó una estación';
+function end(){over=true;if(drawing)endDraw();FX.s('fin');LS.set('saveLineas','');$('ovt').textContent='Se llenó una estación';
  $('ovp').textContent=score+' viajeros llegaron a su destino en '+week+(week===1?' semana':' semanas')+'.';$('start').textContent='Jugar de nuevo';$('over').classList.add('show');}
 
 // ---------- dibujo ----------
@@ -200,10 +203,14 @@ function offPts(a,b,l,om){const k=[a.id,b.id].sort((x,y)=>x-y).join('-'),arr=om.
 function polyAt(P,f){let len=0;const seg=[];for(let i=0;i<3;i++){const d=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(d);len+=d;}
  let d=f*len;for(let i=0;i<3;i++){if(d<=seg[i]||i===2){const u=seg[i]?Math.min(1,d/seg[i]):0;return[P[i][0]+(P[i+1][0]-P[i][0])*u,P[i][1]+(P[i+1][1]-P[i][1])*u,Math.atan2(P[i+1][1]-P[i][1],P[i+1][0]-P[i][0])];}d-=seg[i];}}
 const path=P=>{ctx.beginPath();P.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));};
-function draw(){ctx.clearRect(0,0,W,H);
+// El fondo y el río no cambian: se pintan una vez
+let suelo=null;function pintaSuelo(){suelo=document.createElement('canvas');suelo.rio=river;suelo.width=cv.width;suelo.height=cv.height;const ctx=suelo.getContext('2d');ctx.scale(cv.width/W,cv.height/H);const traza=()=>{ctx.beginPath();river.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();};
  ctx.fillStyle='rgba(255,255,255,.05)';for(let x=18;x<W;x+=28)for(let y=18;y<H;y+=28){ctx.beginPath();ctx.arc(x,y,1.2,0,7);ctx.fill();}
  ctx.lineCap='round';ctx.lineJoin='round';
- ctx.strokeStyle='#3F8FE0';ctx.lineWidth=30;path(river);ctx.stroke();ctx.strokeStyle='#5DB4FF';ctx.lineWidth=22;path(river);ctx.stroke();
+ ctx.strokeStyle='#3F8FE0';ctx.lineWidth=30;traza();ctx.strokeStyle='#5DB4FF';ctx.lineWidth=22;traza();
+}
+function draw(){ctx.clearRect(0,0,W,H);
+ if(!suelo||suelo.rio!==river)pintaSuelo();ctx.drawImage(suelo,0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';
  const om=offsets();
  for(const l of lines){
   for(let i=0;i<l.st.length-1;i++){const a=byId(l.st[i]),b=byId(l.st[i+1]),P=offPts(a,b,l,om);

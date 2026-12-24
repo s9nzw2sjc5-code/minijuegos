@@ -252,7 +252,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .lvrow b{font-size:19px}
 .set label{display:block;font-size:19px;margin:10px 0 6px}
 @media (max-width:560px){.ask{font-size:24px;margin:2px 0 6px}.stage{gap:10px}.rej{gap:11px}.cartel{padding:10px 12px;font-size:25px}.lvrow span{flex:1 0 100%}.lvrow b{min-width:72px;flex:1}.lvrow button{width:52px}.pbtn{height:64px;padding:0 14px}}
-@media (max-height:480px){.bar .back,.bar .say{height:48px}.dots{margin:2px 0}.ask{font-size:22px;margin:0 0 4px}.msg{min-height:34px;font-size:20px}.pbtn{height:50px}}
+@media (max-height:480px){.bar .back,.bar .say{height:48px}.dots{margin:2px 0}.ask{font-size:22px;margin:0 0 4px}.msg{min-height:34px;font-size:20px}.pbtn{height:50px}.rej{gap:11px}.stage{gap:10px}.ttl{visibility:hidden}.dots{margin:-38px 0 10px}}
+.stage.lado{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px 22px;align-items:center}
+.stage.lado>.rej{align-self:stretch;height:100%}.stage.lado>.model{flex-direction:column}.stage.lado>.model .emo{font-size:26vh}
+.stage.palabra{grid-template-rows:auto minmax(0,1fr)}.stage.palabra>.big{grid-row:1/3}.stage.palabra>.letras,.stage.palabra>.rej{grid-column:2}
+.stage.cuentas{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.stage.cuentas>.rej{grid-row:1/3;grid-column:1}.stage.cuentas>.model{grid-column:2;grid-row:1;flex-direction:row;justify-content:center}.stage.cuentas>.model .emo{font-size:15vh}.stage.cuentas>.rej~.rej{grid-column:2;grid-row:2}.stage.cuentas:not(:has(.model))>.rej~.rej{grid-row:1/3}
 </style></head><body>
 
 <section id="home" class="scr on">

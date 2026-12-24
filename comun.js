@@ -10,10 +10,12 @@ function lienzo(cv,alCambiar){const ctx=cv.getContext('2d'),L={ctx,W:0,H:0};
  const med=()=>{const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);if(!r.width||!r.height)return;
   cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);L.W=r.width;L.H=r.height;alCambiar();};
  L.med=med;new ResizeObserver(med).observe(cv);return L;}
-function confeti(){const cv=document.createElement('canvas');cv.id='fiesta';$('wrap').appendChild(cv);const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
+// Mismo ritmo en pantallas de 60 y de 120 Hz: kf es cuánto ha durado este fotograma
+let kf=1,_ult=0;const ritmo=t=>{kf=Math.min(3,(t-_ult)/16.7||1);_ult=t;},suave=a=>1-Math.pow(1-a,kf);
+function confeti(){FX.s('gana');FX.vibra([20,40,30]);const cv=document.createElement('canvas');cv.id='fiesta';$('wrap').appendChild(cv);const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
  cv.width=r.width*d;cv.height=r.height*d;const c=cv.getContext('2d');c.scale(d,d);const C=['#FF5A4E','#FFD23F','#34C759','#5AA2FF','#FF7AB6','#30D5C8'];
  const P=Array.from({length:110},(_,i)=>({x:Math.random()*r.width,y:-20-Math.random()*r.height*.6,vx:Math.random()*1.6-.8,vy:1.5+Math.random()*2,a:Math.random()*6,va:Math.random()*.3-.15,c:C[i%6]}));
- const t0=performance.now();(function f(t){c.clearRect(0,0,r.width,r.height);let viva=false;for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.a+=p.va;if(p.y<r.height+10)viva=true;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.c;c.fillRect(-4,-2.5,8,5);c.restore();}
+ const t0=performance.now();let u=t0;(function f(t){const k=Math.min(3,(t-u)/16.7)||0;u=t;c.clearRect(0,0,r.width,r.height);let viva=false;for(const p of P){p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=.05*k;p.a+=p.va*k;if(p.y<r.height+10)viva=true;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.c;c.fillRect(-4,-2.5,8,5);c.restore();}
   if(viva&&t-t0<6000)requestAnimationFrame(f);else cv.remove();})(t0);}
 let premioT=null;
 function premio(titulo,texto,estrellas,boton,seguir){confeti();clearTimeout(premioT);premioT=setTimeout(()=>{

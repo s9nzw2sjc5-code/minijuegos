@@ -52,9 +52,9 @@ JUEGOS.palabra={titulo:'Forma la palabra',ronda(){
   const nh=Math.min(w.length,E([1,1,1,2,2,3,99,99,99,99])),extra=E([2,2,3,2,3,2,0,1,2,4]);
   const huecos=(nh===w.length?[...w.keys()]:pick([...w.keys()].slice(1),Math.min(nh,w.length-1))).sort((a,b)=>a-b);
   preguntar(nh===1?'¿Qué letra falta?':nh===w.length?'Escribe la palabra':'¿Qué letras faltan?');
-  const big=el('div','emo big pop',pic(o.e));big.style.fontSize=movil()?'min(28vw,16vh)':'min(26vw,22vh)';stage.appendChild(big);
+  const big=el('div','emo big pop',pic(o.e));big.style.fontSize=movil()?'min(28vw,16vh)':'min(26vw,22vh)';stage.appendChild(big);const tumbado=baja();if(tumbado){stage.classList.add('lado','palabra');big.style.fontSize='34vh';}
   const fila=el('div','letras');stage.appendChild(fila);
-  const lado=Math.floor(Math.min(84,(stage.clientWidth-6*(w.length-1))/w.length));
+  const lado=Math.floor(Math.min(tumbado?58:84,((tumbado?stage.clientWidth*.6:stage.clientWidth)-6*(w.length-1))/w.length));
   const cs=w.map((c,i)=>{const e=el('div','letra'+(huecos.includes(i)?' vacia':''),huecos.includes(i)?'':c);e.style.cssText=`width:${lado}px;height:${Math.floor(lado*1.12)}px;font-size:${Math.floor(lado*.62)}px`;fila.appendChild(e);return e;});
   const caja=el('div','rej');stage.appendChild(caja);
   const bs=shuffle([...huecos.map(i=>w[i]),...pick([...'AEIOULMNPRSTCDB'].filter(c=>!w.some(x=>x.normalize('NFD')[0]===c)),extra)]).map(c=>{const b=el('button','opt txt',c);b._l=c;caja.appendChild(b);return b;});
@@ -80,10 +80,10 @@ JUEGOS.contar={titulo:'Contar',ronda(){
   const fichas=shuffle([...Array(n).fill(x),...Array(sobra).fill(0).map((_,i)=>resto[i%resto.length])]);
   // al tocar cada uno se va numerando, como contar con el dedo
   let c=0;const es=fichas.map(f=>{const e=el('div','ficha cuenta',emo(f));caja.appendChild(e);e._f=f;e.onclick=()=>{if(ocupado||f!==x||e._n)return;e._n=++c;e.appendChild(el('i','',c));decir(String(c),false);tono([[520,.08]]);};return e;});
-  const altoOps=movil()?90:120;caja.style.flex='none';caja.style.height=(stage.clientHeight-altoOps-(movil()?20:32)-(sobra?stage.querySelector('.model').offsetHeight+16:0)-12)+'px';
+  const altoOps=movil()?90:120,tumbado=baja();caja.style.flex='none';if(tumbado){stage.classList.add('lado','cuentas');caja.style.height='100%';}else caja.style.height=(stage.clientHeight-altoOps-(movil()?20:32)-(sobra?stage.querySelector('.model').offsetHeight+16:0)-12)+'px';
   rejilla(caja,fichas.length,1,190);
   const ayuda=()=>{c=0;es.forEach(e=>{if(e._f!==x)return;const v=e.querySelector('i');if(v)v.remove();e._n=++c;e.appendChild(el('i','',c));});};
-  respuestas(cercanos(n,nOps(),[1,2],1).sort((a,b)=>a-b).map(v=>({h:v,ok:v===n})),{prop:1.7,tope:altoOps-8,max:60,bien:'¡Muy bien! Hay '+n+'.',mal:'Vamos a contarlos juntos.',al:o=>{if(!o.ok)ayuda();}});
+  respuestas(cercanos(n,nOps(),[1,2],1).sort((a,b)=>a-b).map(v=>({h:v,ok:v===n})),{prop:1.7,tope:altoOps-8,max:tumbado?44:60,bien:'¡Muy bien! Hay '+n+'.',mal:'Vamos a contarlos juntos.',al:o=>{if(!o.ok)ayuda();}});
 }};
 
 /* Monedas y billetes (en céntimos) */

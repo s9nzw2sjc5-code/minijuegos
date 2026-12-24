@@ -34,16 +34,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;backg
 <div id="over" class="ov show"><b id="ovt" style="font-size:22px">Caminos</b><p id="ovp">Traza carreteras con el dedo para unir cada vivienda con el edificio de su color. Los puntos sobre un edificio son viajes pendientes: si se acumulan demasiados, colapsa. Para cruzar el agua hacen falta puentes.</p><button id="start" class="big">Empezar</button></div>
 <div id="pick" class="ov"><b style="font-size:20px" id="pkt">Nuevo día</b><p>Elige un premio</p><div id="choices"></div></div></div>
 <div id="bar"><button id="spd" aria-label="Velocidad">x1</button><button id="road" class="on">Carretera</button><div id="left">Tramos<b id="lf">0</b></div><button id="erase">Borrar</button></div>
+<script src="fx.js"></script>
 <script>
 {
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap'),$=id=>document.getElementById(id);
+let ctx;const cv=document.getElementById('cv'),wrap=document.getElementById('wrap'),$=id=>document.getElementById(id);ctx=cv.getContext('2d');
+FX.unDedo(cv);
 const COLS=['#C05B45','#3D6C99','#CF9A35','#7B5788','#3C8574'],COLSD=['#8E3E2D','#284C70','#9A6F1E','#573B62','#275E51'];
 const NC=8,MAXP=6,DAY=75;
 let W=0,H=0,cell=40,NR=12,roads,water,trees,houses,dests,cars,score,best=+(LS.get('bsCaminos')||0),over=true,paused=false,picking=false,clock,left,bridges,nextH,nextD,day,mode='road',drag=null,last=0,fx=[],saveT=0;
 let speed=+(LS.get('speedCaminos')||1);if(![1,1.5,2].includes(speed))speed=1;
 const key=(c,r)=>c+','+r,unkey=k=>k.split(',').map(Number);
-function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;cell=W/NC;if(!roads)NR=Math.max(8,Math.floor(H/cell));}
+function resize(){ // si la pantalla se queda más baja que el mapa, se encoge para que se vea entero
+ const m=wrap.getBoundingClientRect(),q=roads&&NR>0?Math.min(1,m.height*NC/(NR*m.width||1)):1;cv.style.width=q<1?q*100+'%':'';cv.style.left=q<1?(1-q)*50+'%':'';
+ const r=cv.getBoundingClientRect(),d=Math.min(2.5,devicePixelRatio||1);if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;cell=W/NC;if(!roads)NR=Math.max(8,Math.floor(H/cell));}
 addEventListener('resize',resize);
 const oy=()=>(H-NR*cell)/2,inside=(c,r)=>c>=0&&r>=0&&c<NC&&r<NR;
 const building=(c,r)=>houses.some(h=>h.c===c&&h.r===r)||dests.some(d=>d.c===c&&d.r===r);
@@ -63,7 +67,7 @@ function addDest(){const col=dests.length;const s=spotFar();if(!s)return false;t
 function addHouse(col){if(col==null){const cnt=c=>houses.filter(h=>h.col===c).length;col=dests.map(d=>d.col).sort((a,b)=>cnt(a)-cnt(b)||Math.random()-.5)[0];}
  const d=dests.find(d=>d.col===col),s=spotNear(d.c,d.r,4)||spotFar();if(!s)return;trees.delete(key(...s));
  const h={c:s[0],r:s[1],col,born:clock};houses.push(h);cars.push({h,state:'home',path:null,i:0,f:0,wait:1});}
-function newGame(){resize();NR=Math.max(8,Math.floor(H/cell));roads=new Set();houses=[];dests=[];cars=[];score=0;clock=0;left=26;bridges=1;nextH=20;nextD=DAY*.9;day=1;fx=[];makeLand();addDest();ui();}
+function newGame(){roads=null;resize();NR=Math.max(8,Math.floor(H/cell));roads=new Set();cambio++;houses=[];dests=[];cars=[];score=0;clock=0;left=26;bridges=1;nextH=20;nextD=DAY*.9;day=1;fx=[];makeLand();addDest();ui();}
 
 // ---------- interfaz ----------
 function ui(){$('sc').textContent=score;$('bs').textContent=Math.max(best,score);$('lf').textContent=left;$('br').textContent=bridges;$('wk').textContent='Día '+day;
@@ -74,11 +78,11 @@ $('spd').onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;LS.set('speedCaminos',
 function pop(t){const d=document.createElement('div');d.className='pop';d.textContent=t;wrap.appendChild(d);setTimeout(()=>d.remove(),2400);}
 function cellAt(e){const r=cv.getBoundingClientRect();const c=Math.floor((e.clientX-r.left)/cell),rr=Math.floor((e.clientY-r.top-oy())/cell);return inside(c,rr)?[c,rr]:null;}
 function paint(c,r){const k=key(c,r);
- if(mode==='erase'){if(roads.delete(k)){if(water.has(k))bridges++;else left++;ui();}return;}
+ if(mode==='erase'){if(roads.delete(k)){cambio++;FX.s('gira');if(water.has(k))bridges++;else left++;ui();}return;}
  if(blocked(c,r)||roads.has(k))return;
- if(water.has(k)){if(bridges<=0){if(!drag.wb){pop('Sin puentes: espera al premio del día');drag.wb=true;}return;}roads.add(k);bridges--;ui();return;}
+ if(water.has(k)){if(bridges<=0){if(!drag.wb){pop('Sin puentes: espera al premio del día');drag.wb=true;}return;}roads.add(k);cambio++;bridges--;FX.s('sube',1);ui();return;}
  if(left<=0){if(!drag.warned){pop('Sin tramos: espera a que lleguen más');drag.warned=true;}return;}
- roads.add(k);left--;ui();}
+ roads.add(k);cambio++;left--;FX.s('toca');ui();}
 function line(a,b){let [c,r]=a;const out=[];while(c!==b[0]||r!==b[1]){if(c!==b[0])c+=Math.sign(b[0]-c);else r+=Math.sign(b[1]-r);out.push([c,r]);}return out;}
 cv.addEventListener('pointerdown',e=>{if(over||paused||picking)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=cellAt(e);drag={last:p};if(p)paint(...p);});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=cellAt(e);if(!p)return;if(!drag.last){drag.last=p;paint(...p);return;}
@@ -95,7 +99,7 @@ const PRIZES={
  roads:{t:'+20 tramos',s:'Más carretera',ok:()=>true,go:()=>{left+=20;},icon:'<svg viewBox="0 0 46 46"><rect x="4" y="17" width="38" height="12" rx="4" fill="#59636F"/><path d="M9 23 H37" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/></svg>'},
  bridge:{t:'2 puentes',s:'Para cruzar el agua',ok:()=>water.size>0,go:()=>{bridges+=2;},icon:'<svg viewBox="0 0 46 46"><rect x="0" y="18" width="46" height="14" fill="#A9C6D2"/><path d="M6 25 Q23 8 40 25" stroke="#59636F" stroke-width="4" fill="none"/><rect x="4" y="22" width="38" height="6" rx="2" fill="#59636F"/></svg>'},
  car:{t:'Coche extra',s:'Para el color con más avisos',ok:()=>dests.length>0,go:()=>{const d=dests.slice().sort((a,b)=>b.pins-a.pins)[0],hs=houses.filter(h=>h.col===d.col);const h=hs[Math.floor(Math.random()*hs.length)];if(h){h.extra=(h.extra||0)+1;cars.push({h,state:'home',path:null,i:0,f:0,wait:.5});}},icon:'<svg viewBox="0 0 46 46"><rect x="8" y="16" width="30" height="16" rx="5" fill="#C05B45" stroke="#fff" stroke-width="2"/><circle cx="15" cy="33" r="4" fill="#2B323B"/><circle cx="31" cy="33" r="4" fill="#2B323B"/></svg>'}};
-function dayPrize(){picking=true;const keys=Object.keys(PRIZES).filter(k=>PRIZES[k].ok()).sort(()=>Math.random()-.5).slice(0,2);
+function dayPrize(){picking=true;drag=null;FX.s('linea',2);const keys=Object.keys(PRIZES).filter(k=>PRIZES[k].ok()).sort(()=>Math.random()-.5).slice(0,2);
  $('pkt').textContent='Empieza el día '+day;const box=$('choices');box.innerHTML='';
  for(const k of keys){const p=PRIZES[k],b=document.createElement('button');b.className='ch';b.innerHTML=p.icon+'<span></span><small></small>';b.querySelector('span').textContent=p.t;b.querySelector('small').textContent=p.s;
   b.onclick=()=>{p.go();picking=false;$('pick').classList.remove('show');ui();save();};box.appendChild(b);}
@@ -117,10 +121,10 @@ function step(dt){clock+=dt;
   // el camino puede haberse borrado: el coche vuelve a casa
   if(b&&car.i>0&&!roads.has(key(...a))&&!building(...a)){if(car.state==='go'&&car.d)car.d.res--;car.state='home';car.wait=1;continue;}
   car.f+=2.5*dt;while(car.f>=1){car.f-=1;car.i++;if(car.i>=car.path.length-1){
-   if(car.state==='go'){const d=car.d;d.res=Math.max(0,d.res-1);d.pins=Math.max(0,d.pins-1);score++;if(score>best){best=score;LS.set('bsCaminos',best);}fx.push({x:d.c,y:d.r,t:0});ui();car.state='park';car.wait=.5;car.f=0;break;}
+   if(car.state==='go'){const d=car.d;d.res=Math.max(0,d.res-1);d.pins=Math.max(0,d.pins-1);score++;FX.s('sube',2);if(score>best){best=score;LS.set('bsCaminos',best);}fx.push({x:d.c,y:d.r,t:0});ui();car.state='park';car.wait=.5;car.f=0;break;}
    else{car.state='home';car.wait=.4;car.f=0;break;}}}}
  for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<1.2);}
-function end(){over=true;LS.set('saveCaminos','');$('ovt').textContent='Un edificio ha colapsado';$('ovp').textContent=score+' viajes en '+day+(day===1?' día':' días')+'.';$('start').textContent='Jugar de nuevo';$('over').classList.add('show');}
+function end(){over=true;drag=null;FX.s('fin');LS.set('saveCaminos','');$('ovt').textContent='Un edificio ha colapsado';$('ovp').textContent=score+' viajes en '+day+(day===1?' día':' días')+'.';$('start').textContent='Jugar de nuevo';$('over').classList.add('show');}
 
 // ---------- dibujo ----------
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
@@ -139,16 +143,20 @@ function donde(car){const P=car.path,s=car.i+car.f,j=Math.min(P.length-1,Math.ro
  if(!j){x=p[0]+(b[0]-p[0])*(u-.5)*2;y=p[1]+(b[1]-p[1])*(u-.5)*2;tx=b[0]-p[0];ty=b[1]-p[1];}else if(j===P.length-1){x=a[0]+(p[0]-a[0])*u*2;y=a[1]+(p[1]-a[1])*u*2;tx=p[0]-a[0];ty=p[1]-a[1];}
  return[x,y,Math.atan2(ty,tx)];}
 const sombra=(x,y,w,h,q,d)=>{ctx.fillStyle='rgba(43,50,59,.16)';rr(x+d,y+d,w,h,q);ctx.fill();};
-function draw(){ctx.clearRect(0,0,W,H);const o=oy();
+// Agua, árboles y carreteras se pintan solo cuando cambian
+let suelo=null,cambio=0;function pintaSuelo(v,o){const c0=ctx;suelo=document.createElement('canvas');suelo.v=v;suelo.width=cv.width;suelo.height=cv.height;ctx=suelo.getContext('2d');ctx.scale(cv.width/W,cv.height/H);
  mancha(water,'#C9DAE0',2.5);mancha(water,'#AFC9D3',-2);
- // cuadrícula solo mientras se traza
- if(drag){ctx.fillStyle='rgba(43,50,59,.16)';for(let c=0;c<NC;c++)for(let r=0;r<NR;r++){ctx.beginPath();ctx.arc(c*cell+cell/2,o+r*cell+cell/2,1.4,0,7);ctx.fill();}}
  for(const k of trees){const[c,r]=unkey(k),x=c*cell,y=o+r*cell;for(const[a,b,q]of[[.34,.4,.2],[.66,.36,.16],[.56,.68,.19]]){ctx.fillStyle='rgba(43,50,59,.12)';ctx.beginPath();ctx.arc(x+a*cell+2.5,y+b*cell+2.5,q*cell,0,7);ctx.fill();ctx.fillStyle=q>.17?'#9DB396':'#ABBFA3';ctx.beginPath();ctx.arc(x+a*cell,y+b*cell,q*cell,0,7);ctx.fill();}}
  ctx.lineCap='round';ctx.lineJoin='round';const rw=cell*.46;
  for(const[w,col]of[[rw+4,'#C4C0B4'],[rw,'#FFFFFF']]){ctx.strokeStyle=col;ctx.lineWidth=w;for(const k of roads){via(k,o);ctx.stroke();}}
  // puentes: pretiles a los lados
  for(const k of roads)if(water.has(k)){const D=via(k,o);ctx.strokeStyle='#7C8894';ctx.lineWidth=rw+6;ctx.lineCap='butt';ctx.stroke();via(k,o);ctx.strokeStyle='#F7F5EF';ctx.lineWidth=rw;ctx.stroke();ctx.lineCap='round';}
  ctx.strokeStyle='#D3CFC4';ctx.lineWidth=1.3;ctx.lineCap='butt';ctx.setLineDash([cell*.12,cell*.13]);for(const k of roads){const D=via(k,o);if(D.length===2)ctx.stroke();}ctx.setLineDash([]);
+ ctx=c0;}
+function draw(){ctx.clearRect(0,0,W,H);const o=oy();
+ {const v=[cv.width,cv.height,H,NR,roads.size,trees.size,houses.length,dests.length,cambio].join();if(!suelo||suelo.v!==v)pintaSuelo(v,o);ctx.drawImage(suelo,0,0,W,H);}
+ // cuadrícula solo mientras se traza
+ if(drag){ctx.fillStyle='rgba(43,50,59,.16)';for(let c=0;c<NC;c++)for(let r=0;r<NR;r++){ctx.beginPath();ctx.arc(c*cell+cell/2,o+r*cell+cell/2,1.4,0,7);ctx.fill();}}
  // viviendas: planta sencilla con cubierta a dos aguas
  for(const h of houses){const x=h.c*cell,y=o+h.r*cell,e=Math.min(1,(clock-(h.born||0))*3+.2);ctx.save();ctx.translate(x+cell/2,y+cell/2);ctx.scale(e,e);const w=cell*.52,q=cell*.42;sombra(-w/2,-q/2,w,q,2.5,3);ctx.fillStyle=COLS[h.col];rr(-w/2,-q/2,w,q,2.5);ctx.fill();ctx.fillStyle=COLSD[h.col];ctx.beginPath();ctx.roundRect(-w/2,0,w,q/2,[0,0,2.5,2.5]);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(-w/2,-.6,w,1.2);if(h.extra){ctx.fillStyle='#fff';for(let i=0;i<Math.min(3,h.extra);i++){ctx.beginPath();ctx.arc(-w/2+5+i*5,-q/4,1.6,0,7);ctx.fill();}}ctx.restore();}
  // edificios: bloque con patio y viajes pendientes
@@ -165,7 +173,7 @@ function draw(){ctx.clearRect(0,0,W,H);const o=oy();
 function save(){if(!roads)return;if(over){LS.set('saveCaminos','');return;}
  LS.set('saveCaminos',JSON.stringify({v:2,NR,roads:[...roads],water:[...water],trees:[...trees],houses,dests,cars:cars.map(c=>({...c,h:houses.indexOf(c.h),d:c.d?dests.indexOf(c.d):-1})),score,clock,left,bridges,nextH,nextD,day,premio:picking}));}
 function restore(){try{const s=JSON.parse(LS.get('saveCaminos')||'null');if(!s||s.v!==2)return false;
- NR=s.NR;roads=new Set(s.roads);water=new Set(s.water);trees=new Set(s.trees);houses=s.houses;dests=s.dests;cars=s.cars.map(c=>({...c,h:houses[c.h],d:c.d>=0?dests[c.d]:null}));
+ NR=s.NR;roads=new Set(s.roads);cambio++;water=new Set(s.water);trees=new Set(s.trees);houses=s.houses;dests=s.dests;resize();cars=s.cars.map(c=>({...c,h:houses[c.h],d:c.d>=0?dests[c.d]:null}));
  score=s.score;clock=s.clock;left=s.left;bridges=s.bridges;nextH=s.nextH;nextD=s.nextD;day=s.day;
  over=false;paused=true;$('ovt').textContent='Partida guardada';$('ovp').textContent='La ciudad está en pausa.';$('start').textContent='Seguir';ui();if(s.premio)dayPrize();return true;}catch(_){return false;}}
 
@@ -177,7 +185,7 @@ addEventListener('message',e=>{if(e.data==='pause')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 addEventListener('pagehide',()=>save());
 requestAnimationFrame(()=>{resize();newGame();restore();ui();requestAnimationFrame(loop);});
-new ResizeObserver(()=>resize()).observe(cv);
+new ResizeObserver(()=>resize()).observe(wrap);
 window.dbg={get s(){return{roads,water,trees,houses,dests,cars,score,over,left,bridges,cell,NR,oy:oy(),day,picking}},step,bfs};
 }
 </script></body></html>

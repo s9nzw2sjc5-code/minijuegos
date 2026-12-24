@@ -78,12 +78,13 @@ const luego=(f,ms)=>{const g=gen;setTimeout(()=>{if(g===gen)f();},ms);};
 const stage=$('#stage');
 const movil=()=>Math.min(innerWidth,innerHeight)<560;
 const horizontal=()=>innerWidth>innerHeight;
+const baja=()=>horizontal()&&innerHeight<480; // móvil tumbado: la foto a un lado y las respuestas al otro
 function ver(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 function msg(t,bien){const m=$('#msg');m.textContent=t||'';m.classList.toggle('good',!!bien);}
 // Reparte n casillas en el hueco que haya. prop = ancho/alto deseado de cada casilla; tope = tamaño máximo de alto
 function rejilla(caja,n,prop=1,tope=240){
-  const W=caja.clientWidth,H=caja.clientHeight,gap=movil()?11:18;let mejor=null;
+  const W=caja.clientWidth,H=caja.clientHeight,gap=parseFloat(getComputedStyle(caja).rowGap)||(movil()?11:18);let mejor=null;
   for(let c=1;c<=n;c++){const f=Math.ceil(n/c),w=(W-gap*(c-1))/c,h=(H-gap*(f-1))/f-6;
     const alto=Math.min(h,w/prop,tope),huecos=c*f-n,nota=alto*(1-.06*huecos);if(!mejor||nota>mejor.nota+.5)mejor={c,f,w,h,alto,nota};}
   const alto=Math.floor(prop===1?mejor.alto:Math.min(mejor.h,tope)),ancho=Math.floor(prop===1?mejor.alto:Math.min(mejor.w,alto*prop*1.5));
@@ -140,7 +141,7 @@ function cerrarSeg(){
   if(err<=p.r*1.2)cambios.push({t,sube:L<NIVELES,tope:L===NIVELES,n:Math.min(NIVELES,L+1)}),ponerNivel(p.k,L+1);
   else if(err>=p.r*3&&L>1){ponerNivel(p.k,L-1);cambios.push({t,baja:true,n:L-1});}
 }
-function pintarRonda(){quitarPista();pistaFn=null;ocupado=false;msg('');stage.innerHTML='';G.ronda();armarPista();}
+function pintarRonda(){quitarPista();pistaFn=null;ocupado=false;msg('');stage.innerHTML='';stage.className='stage';G.ronda();armarPista();}
 function siguiente(){
   quitarPista();pistaFn=null;
   if(rSeg>=plan[seg].r){cerrarSeg();seg++;rSeg=0;err=0;}

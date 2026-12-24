@@ -43,6 +43,8 @@ h1{margin:4px 0 2px;font-size:34px;text-shadow:0 3px 0 #183482}
 .mb i{display:block;border-radius:3px;background:#2E55BE}
 .mb i.f{box-shadow:inset 0 -2px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.3)}
 .mb.n i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:13px;border-radius:6px}
+#son{margin-left:auto;width:48px;height:36px;border:0;border-radius:14px;background:#4F7BE8;box-shadow:0 4px 0 #1F429E;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}#son svg{width:22px;height:22px}#son.off{opacity:.65}body[data-j^=granj] #son{display:none}
+.gf.on{animation:entra .22s ease-out}@keyframes entra{from{opacity:0;transform:translateY(10px)}}
 #bar{display:none;align-items:center;height:44px;margin:-12px 0 2px}
 #back{font:inherit;font-weight:800;font-size:15px;color:#183482;background:#FFD23F;border:0;border-radius:14px;padding:8px 14px;box-shadow:0 4px 0 #C99A00;cursor:pointer}
 .gf{display:none;width:100%;border:0;background:transparent}
@@ -66,7 +68,7 @@ body.playing #menu,body.playing h1,body.playing .sub{display:none}
 <button class="card" data-g="2048"><span class="th" id="t-2048"></span><span class="pie"><span class="nm">2048</span><span class="rec" id="r-2048"></span></span></button>
 <button class="card" data-g="tetris"><span class="th" id="t-tetris"></span><span class="pie"><span class="nm">Tetris</span><span class="rec" id="r-tetris"></span></span></button>
 </div>
-<div id="bar"><button id="back">← Menú</button></div>
+<div id="bar"><button id="back">← Menú</button><button id="son" aria-label="Sonido"></button></div>
 <iframe id="f-granjita" class="gf" title="Granjita" data-src="granjita.html"></iframe>
 <iframe id="f-granja" class="gf" title="Granja" data-src="granja.html"></iframe>
 <iframe id="f-bloques" class="gf" title="Bloques" data-src="bloques.html"></iframe>
@@ -98,10 +100,16 @@ function board(rows,cell,cls){const d=document.createElement('div');d.className=
  const tt=document.getElementById('t-tetris');
  tt.appendChild(board(['....pp....','.....pp...','..........','..........','y.......bb','yy.oo..tbb','gyyoo.ttbr','ggprrbbbrr','gpppro.bbr'],9));
 })();
-function open(k){frames.forEach(f=>{const on=f.id==='f-'+k;if(on&&!f.src)f.src=f.dataset.src;f.classList.toggle('on',on);});document.body.classList.add('playing');scrollTo(0,0);}
+function open(k){frames.forEach(f=>{const on=f.id==='f-'+k;if(on&&!f.src)f.src=f.dataset.src;f.classList.toggle('on',on);});document.body.classList.add('playing');document.body.dataset.j=k;scrollTo(0,0);if(!(history.state&&history.state.j))history.pushState({j:k},'');}
 function close(){frames.forEach(f=>{f.classList.remove('on');try{f.contentWindow.postMessage('pause','*')}catch(_){}});document.body.classList.remove('playing');records();}
 document.querySelectorAll('.card').forEach(b=>b.onclick=()=>open(b.dataset.g));
-document.getElementById('back').onclick=close;
+// El gesto de volver del móvil lleva al menú en vez de cerrar la app
+document.getElementById('back').onclick=()=>{if(history.state&&history.state.j)history.back();else close();};
+addEventListener('popstate',()=>{if(document.body.classList.contains('playing'))close();});
+if(history.state&&history.state.j)history.replaceState(null,'');
+const son=document.getElementById('son'),conSon=()=>{try{return localStorage.getItem('sonidoJuegos')!=='0'}catch(_){return true}};
+function pintaSon(){const s=conSon();son.className=s?'':'off';son.setAttribute('aria-pressed',s);son.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>'+(s?'<path d="M16.500 9q2.500 3 0 6M19 6.500q4.500 5.500 0 11"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>';}
+son.onclick=()=>{try{localStorage.setItem('sonidoJuegos',conSon()?'0':'1')}catch(_){}pintaSon();};pintaSon();
 records();
 // Guarda la app en el móvil para jugar sin internet
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

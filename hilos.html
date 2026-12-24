@@ -7,13 +7,13 @@
 <div id="top"><h1>Hilos</h1><div id="info">Nivel <b id="lv">1</b><br>Tablero <b id="pc">0</b> %</div></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="win" class="ov"></div></div>
 <div id="bar"><button id="reset">Reiniciar</button><button id="hint" class="oro">Pista (3)</button></div>
-<script src="comun.js"></script>
+<script src="fx.js"></script><script src="comun.js"></script>
 <script>
 {
 const PAL=['#FF5A4E','#3FA2FF','#FFD23F','#2ECC71','#C77DFF','#FF9A1F','#25D9C9','#FF7AB6','#F3EFE6','#B9F04A','#B9794A'];
 const PISTAS=3;
 let nivel=+(LS.get('hilosNivel')||1),n,ends,sol,paths,pistas,act=null,ganado=false,dedo=null,cell=40,ox=0,oy=0;
-const cv=$('cv'),L=lienzo(cv,()=>{medir();});const ctx=L.ctx;
+FX.unDedo($('cv'));const cv=$('cv'),L=lienzo(cv,()=>{medir();});const ctx=L.ctx;
 const vec=(a,b)=>Math.abs((a%n)-(b%n))+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
 const nb=(i,n)=>{const c=i%n,r=Math.floor(i/n),o=[];if(c)o.push(i-1);if(c<n-1)o.push(i+1);if(r)o.push(i-n);if(r<n-1)o.push(i+n);return o;};
 // Cada nivel sale de un único recorrido que llena el tablero, cortado en trozos: siempre tiene solución.
@@ -39,7 +39,7 @@ function avanza(i){const p=paths[act],u=p[p.length-1];if(i===u)return true;
  if(!vec(u,i)||(p.length>1&&hecho(act)))return false;
  const d=puntoDe(i);if(d>=0&&d!==act)return false;
  const o=dueno(i);if(o>=0)paths[o]=paths[o].slice(0,paths[o].indexOf(i));
- p.push(i);return true;}
+ p.push(i);if(d===act){FX.s('sube',paths.filter((_,c)=>hecho(c)).length);FX.vibra(14);const r=cv.getBoundingClientRect();FX.chispas(r.left+cx(i),r.top+cy(i),PAL[act],10,.8);}else FX.s('toca');return true;}
 cv.addEventListener('pointerdown',e=>{if(ganado||act!==null)return;e.preventDefault();const i=casilla(e);if(i<0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
  const d=puntoDe(i);if(d>=0){act=d;paths[d]=[i];}else{const o=dueno(i);if(o<0)return;act=o;paths[o].length=paths[o].indexOf(i)+1;}ui();});
 cv.addEventListener('pointermove',e=>{if(act===null)return;const i=casilla(e);if(i<0)return;

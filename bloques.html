@@ -90,6 +90,16 @@ button.ghostbtn{margin-top:6px;color:#D3E2FF}
 /* tablero en azul más oscuro (solo el tablero) */
 #board{background:#142C70;box-shadow:inset 0 4px 10px rgba(0,0,0,.35),0 6px 0 #0E2058}
 #board .cell:not([style*="background"]){background:#22408F}
+/* v3: brillo, líneas iluminadas y premios */
+#board{position:relative}.cell{transition:none}
+.cell[style*="background"],.pc i{background-image:linear-gradient(160deg,rgba(255,255,255,.32),rgba(255,255,255,0) 45%)!important}
+.pc i{box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.35)}.pc i.e{background-image:none!important}
+.cell.ghost{outline:0;opacity:.62}.cell.va{opacity:1;filter:brightness(1.22);box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 0 12px rgba(255,255,255,.35)}
+.cell.clearing{animation:clr .38s ease-in both;pointer-events:none;z-index:2}
+.temblor{animation:temblor .3s}@keyframes temblor{20%{transform:translate(-5px,2px)}45%{transform:translate(5px,-2px)}70%{transform:translate(-3px,1px)}}
+.slot.entra{animation:entra .3s ease-out both}@keyframes entra{from{opacity:0;transform:translateY(26px) scale(.8)}}.slot.nocabe .pc{opacity:.38}
+.pop{text-align:center;top:30%;font-size:40px;color:#fff;text-shadow:0 3px 0 #183482,0 0 22px rgba(24,52,130,.8)}.pop small{display:block;font-size:26px;color:#FFD23F}
+#drag .pc i{opacity:1}#drag{filter:drop-shadow(0 8px 8px rgba(10,20,70,.4))}
 </style>
 </head>
 <body>
@@ -111,24 +121,31 @@ button.ghostbtn{margin-top:6px;color:#D3E2FF}
 <button id="newg" class="ghostbtn">Nueva partida</button>
 <div id="drag"></div>
 <div id="over"><div><h2>Sin hueco</h2><p id="final"></p><button id="revive">Seguir</button><button id="again">Nueva partida</button></div></div>
+<script src="fx.js"></script>
 <script>
 const N = 8;
 const COLS = ["#E8453C","#FFC53D","#34C759","#2F8CFF","#AF52DE","#FF9500","#30D5C8","#FF5FA2","#F2F2F7","#8E6A3F","#A8E04A"];
-const SHAPES = [["#"],["##"],["#","#"],["###"],["#","#","#"],["####"],["#","#","#","#"],["##","##"],["##","#."],["##",".#"],["#.","##"],[".#","##"],["#.","#.","##"],[".#",".#","##"],["###","#.."],["###","..#"],["###",".#."],[".#.","###"],["#.","##","#."],[".#","##",".#"],["##.",".##"],[".##","##."],["#.","##",".#"],[".#","##","#."],["###","###"],["##","##","##"],["#.",".#"],[".#","#."]];
+const SHAPES = [["#"],["##"],["#","#"],["###"],["#","#","#"],["####"],["#","#","#","#"],["##","##"],["##","#."],["##",".#"],["#.","##"],[".#","##"],["#.","#.","##"],[".#",".#","##"],["###","#.."],["###","..#"],["###",".#."],[".#.","###"],["#.","##","#."],[".#","##",".#"],["##.",".##"],[".##","##."],["#.","##",".#"],[".#","##","#."],["###","###"],["##","##","##"],["#.",".#"],[".#","#."],["###","###","###"],["#####"],["#","#","#","#","#"],["#..","#..","###"],["###","#..","#.."]];
 const VARS = SHAPES.map((rows, i) => ({ fam: i % COLS.length, rows, h: rows.length, w: rows[0].length,
   cells: rows.flatMap((r, y) => r.split("").map((ch, x) => ch === "#" ? [y, x] : null).filter(Boolean)) }));
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
-let board, pieces, sel, score, lines, best = +(LS.get("bloques-best") || 0), over, msg, hover, anim = null, busy = false, animT = null, revives = 2, streak = 0, drag = null;
+let board, pieces, sel, score, lines, best = +(LS.get("bloques-best") || 0), over, msg, hover, revives = 2, streak = 0, drag = null;
 
 const rnd = () => Math.floor(Math.random() * VARS.length);
-const deal = () => [rnd(), rnd(), rnd()];
+// Se reparten tres piezas que se puedan colocar las tres, en algún orden
+function deal() {
+  const b0 = board; let plan = null;
+  for (let t = 0; t < 16 && !plan; t++) { const d = [rnd(), rnd(), rnd()];
+    for (const o of [[0, 1, 2], [2, 1, 0]]) { board = b0; if (o.every(k => { const s = bestSpot(d[k]); if (s) board = lay(board, d[k], s[0], s[1]).b; return s; })) { plan = d; break; } } }
+  board = b0; return plan || dealHelpful();
+}
 const fits = (b, v, r, c) => VARS[v].cells.every(([y, x]) => r + y >= 0 && r + y < N && c + x >= 0 && c + x < N && !b[(r + y) * N + c + x]);
 const spots = (b, v) => { const out = []; for (let r = 0; r + VARS[v].h <= N; r++) for (let c = 0; c + VARS[v].w <= N; c++) if (fits(b, v, r, c)) out.push([r, c]); return out; };
 function lay(b, v, r, c) {
   const nb = b.slice(); for (const [y, x] of VARS[v].cells) nb[(r + y) * N + c + x] = VARS[v].fam + 1;
   const full = nb.slice();
   const rows = [], cols = [];
-  for (let i = 0; i < N; i++) { if ([...Array(N).keys()].every(j => nb[i * N + j])) rows.push(i); if ([...Array(N).keys()].every(j => nb[j * N + i])) cols.push(i); }
+  for (let i = 0; i < N; i++) { let h = 1, w = 1; for (let j = 0; j < N; j++) { if (!nb[i * N + j]) h = 0; if (!nb[j * N + i]) w = 0; } if (h) rows.push(i); if (w) cols.push(i); }
   const g = {};
   for (const i of rows) for (let j = 0; j < N; j++) { g[i * N + j] = nb[i * N + j]; nb[i * N + j] = 0; }
   for (const i of cols) for (let j = 0; j < N; j++) { g[j * N + i] = nb[j * N + i]; nb[j * N + i] = 0; }
@@ -137,27 +154,35 @@ function lay(b, v, r, c) {
 function place(k, r, c) {
   const v = pieces[k], res = lay(board, v, r, c);
   board = res.b; pieces[k] = null; hover = null;
-  streak = res.n ? streak + 1 : 0;
-  const mult = res.n ? streak : 1, pts = VARS[v].cells.length + res.n * res.n * 10 * mult;
+  // La racha aguanta dos piezas sin hacer línea; a la tercera se apaga
+  if (res.n) { streak++; sinLinea = 0; } else if (++sinLinea >= 3) streak = 0;
+  const limpio = res.n && board.every(x => !x), pts = VARS[v].cells.length + res.n * res.n * 10 * Math.max(1, streak) + (limpio ? 300 : 0);
   score += pts; lines += res.n;
-  msg = res.n > 1 ? "¡Combo x" + res.n + " líneas!" : streak > 1 ? "¡Racha x" + streak + "!" : res.n === 1 ? "¡Línea!" : "";
-  if (res.n) popup("+" + pts);
-  if (pieces.every(p => p === null)) pieces = deal();
+  msg = limpio ? "¡Tablero limpio! +300" : res.n && streak > 1 ? "¡Racha x" + streak + "!" : "";
+  FX.vibra(res.n ? 10 + res.n * 10 : 8);
+  if (res.n) { popup(["", "¡Bien!", "¡Genial!", "¡Increíble!", "¡Espectacular!"][Math.min(4, res.n)], "+" + pts, COLS[VARS[v].fam]); FX.s("linea", Math.min(6, res.n - 1 + streak)); estalla(res, r, c, v); } else FX.s("pon");
+  if (pieces.every(p => p === null)) { pieces = deal(); nuevas = true; }
   sel = pieces.findIndex(p => p !== null);
-  best = Math.max(best, score); LS.set("bloques-best", best);
-  const idx = Object.keys(res.gone).map(Number);
-  if (idx.length) { anim = { board: res.full, idx }; busy = true; clearTimeout(animT);
-    animT = setTimeout(() => { anim = null; busy = false; render(); }, 480 + idx.length * 30); }
+  if (score > best) { if (best > 0 && !batido) { batido = true; msg = "¡Nuevo récord!"; } best = score; LS.set("bloques-best", best); }
   checkOver();
   render();
 }
-function popup(text) {
-  const el = document.createElement("div"); el.className = "pop"; el.textContent = text;
-  document.body.appendChild(el); setTimeout(() => el.remove(), 950);
+let sinLinea = 0, nuevas = false, batido = false;
+// Las casillas completas saltan desde donde cayó la pieza, sin parar el juego
+function estalla(res, r0, c0, v) {
+  const bd = document.getElementById("board"), R = bd.getBoundingClientRect(), col = COLS[VARS[v].fam];
+  for (const i of Object.keys(res.gone).map(Number)) { const d = celdas[i], x = i % N, y = Math.floor(i / N), g = document.createElement("div");
+    g.className = "cell clearing"; g.style.cssText = "position:absolute;left:" + d.offsetLeft + "px;top:" + d.offsetTop + "px;width:" + d.offsetWidth + "px;height:" + d.offsetHeight + "px;background:" + col + ";animation-delay:" + (Math.abs(x - c0) + Math.abs(y - r0)) * 18 + "ms";
+    bd.appendChild(g); setTimeout(() => g.remove(), 700); FX.chispas(R.left + d.offsetLeft + d.offsetWidth / 2, R.top + d.offsetTop + d.offsetHeight / 2, col, res.n > 1 ? 4 : 3); }
+  if (res.n > 1) { bd.classList.remove("temblor"); void bd.offsetWidth; bd.classList.add("temblor"); }
+}
+function popup(text, pts, col) {
+  const el = document.createElement("div"); el.className = "pop"; el.innerHTML = "<span></span><small></small>"; el.firstChild.textContent = text; el.lastChild.textContent = pts;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1050);
 }
 function checkOver() {
   if (pieces.some(p => p !== null && spots(board, p).length)) return;
-  over = true;
+  over = true; FX.s("fin");
   document.getElementById("final").textContent = score + " puntos · " + lines + " líneas";
   const rv = document.getElementById("revive");
   rv.style.display = revives > 0 ? "" : "none";
@@ -195,33 +220,28 @@ function pieceDom(p) { const g = document.createElement("div"); g.className = "p
   for (const row of VARS[p].rows) for (const ch of row) { const i = document.createElement("i"); if (ch === "#") i.style.background = COLS[VARS[p].fam]; else i.className = "e"; g.appendChild(i); }
   return g; }
 
-function save() { if (over) { LS.set("bloques-save", ""); return; } LS.set("bloques-save", JSON.stringify({ board, pieces, score, lines, revives, streak })); }
+function save() { if (over) { LS.set("bloques-save", ""); return; } LS.set("bloques-save", JSON.stringify({ board, pieces, score, lines, revives, streak, sinLinea })); }
 function render() { renderBoard(); renderTray(); renderStats(); if (!drag) save(); }
+const celdas = [...Array(N * N)].map((_, i) => { const d = document.createElement("div"); d.className = "cell"; d.dataset.i = i;
+  d.onclick = () => { if (over || sel < 0 || pieces[sel] === null) return; const [r, c] = clampSpot(pieces[sel], Math.floor(i / N), i % N);
+    if (!fits(board, pieces[sel], r, c)) { msg = "Ahí no cabe"; FX.s("no"); render(); return; }
+    hover = [r, c]; msg = "Pulsa Encajar para colocarla"; FX.s("toca"); render(); };
+  document.getElementById("board").appendChild(d); return d; });
+// Solo se tocan las casillas que cambian; las líneas que se van a completar se iluminan
 function renderBoard() {
-  const bd = document.getElementById("board"); bd.innerHTML = "";
-  const pv = drag ? pieces[drag.k] : (sel >= 0 ? pieces[sel] : null);
-  const [gr, gc] = hover && pv != null ? clampSpot(pv, hover[0], hover[1]) : [-1, -1];
-  const ghost = new Set(pv != null && hover ? VARS[pv].cells.map(([y, x]) => (gr + y) * N + gc + x) : []);
-  const okFit = pv != null && hover ? fits(board, pv, gr, gc) : false;
-  const src = anim ? anim.board : board;
-  const clr = anim ? new Map(anim.idx.map((i, n) => [i, n])) : null;
-  for (let i = 0; i < N * N; i++) {
-    const d = document.createElement("div"); d.className = "cell"; d.dataset.i = i;
-    if (src[i]) d.style.background = COLS[src[i] - 1];
-    if (clr && clr.has(i)) { d.classList.add("clearing"); d.style.animationDelay = (clr.get(i) * 0.03) + "s"; }
-    else if (ghost.has(i) && okFit && !board[i]) { d.classList.add("ghost"); d.style.background = COLS[VARS[pv].fam]; }
-    else if (ghost.has(i) && !okFit && drag) d.classList.add("bad");
-    d.onclick = () => { if (busy || over || sel < 0 || pieces[sel] === null) return; const [r, c] = clampSpot(pieces[sel], Math.floor(i / N), i % N);
-      if (!fits(board, pieces[sel], r, c)) { msg = "Ahí no cabe"; render(); return; }
-      hover = [r, c]; msg = "Pulsa Encajar para colocarla"; render(); };
-    bd.appendChild(d);
-  }
+  const pv = drag ? pieces[drag.k] : (sel >= 0 ? pieces[sel] : null), hay = hover && pv != null;
+  const [gr, gc] = hay ? clampSpot(pv, hover[0], hover[1]) : [-1, -1], cabe = hay && fits(board, pv, gr, gc);
+  const ghost = new Set(hay ? VARS[pv].cells.map(([y, x]) => (gr + y) * N + gc + x) : []), va = cabe ? lay(board, pv, gr, gc).gone : {};
+  for (let i = 0; i < N * N; i++) { let cls = "cell", bg = board[i] ? COLS[board[i] - 1] : "";
+    if (cabe && ghost.has(i)) { cls += " ghost"; bg = COLS[VARS[pv].fam]; } else if (ghost.has(i) && drag) cls += " bad";
+    if (va[i]) { cls += " va"; bg = COLS[VARS[pv].fam]; }
+    const d = celdas[i], k = cls + bg; if (d._k !== k) { d._k = k; d.className = cls; d.style.background = bg; } }
 }
 function renderTray() {
   const tr = document.getElementById("tray"); tr.innerHTML = "";
-  pieces.forEach((p, k) => { const s = document.createElement("div"); s.className = "slot" + (k === sel ? " sel" : "") + (p === null ? " used" : "");
+  pieces.forEach((p, k) => { const s = document.createElement("div"); s.className = "slot" + (k === sel ? " sel" : "") + (p === null ? " used" : "") + (nuevas ? " entra" : "") + (p !== null && !spots(board, p).length ? " nocabe" : ""); s.style.animationDelay = k * 60 + "ms";
     if (p !== null) { s.appendChild(pieceDom(p)); s.onpointerdown = e => startDrag(e, k); }
-    tr.appendChild(s); });
+    tr.appendChild(s); }); nuevas = false;
 }
 let msgT = null;
 function renderStats() {
@@ -240,46 +260,45 @@ function boardGeo() {
 // Arrastre: la pieza aparece al mover el dedo, con casillas del mismo tamaño que el tablero,
 // un poco por encima del dedo; la sombra va justo debajo de la pieza que se ve.
 function startDrag(e, k) {
-  if (busy || over || pieces[k] === null) return;
+  if (over || drag || pieces[k] === null) return;
   e.preventDefault();
   const slot = e.currentTarget; try { slot.setPointerCapture(e.pointerId); } catch (_) {}
-  drag = { k, x0: e.clientX, y0: e.clientY, moving: false };
+  drag = { k, x0: e.clientX, y0: e.clientY, moving: false, id: e.pointerId };
 }
 const LIFT = 56;
 function moveDrag(x, y) {
   const el = document.getElementById("drag");
   if (!drag.moving) {
     if (Math.hypot(x - drag.x0, y - drag.y0) < 8) return;
-    drag.moving = true; sel = drag.k; msg = "";
-    const g = boardGeo(); el.style.setProperty("--cs", g.cell + "px"); el.style.setProperty("--gap", g.gap + "px");
-    el.innerHTML = ""; el.appendChild(pieceDom(pieces[drag.k])); el.style.display = "block";
+    drag.moving = true; sel = drag.k; msg = ""; FX.s("toca"); el.style.transition = "";
+    const g = drag.g = boardGeo(); el.style.setProperty("--cs", g.cell + "px"); el.style.setProperty("--gap", g.gap + "px");
+    el.innerHTML = ""; el.appendChild(pieceDom(pieces[drag.k])); el.style.display = "block"; drag.w = el.offsetWidth; drag.h = el.offsetHeight;
     document.querySelectorAll(".slot").forEach((sl, i) => { sl.classList.toggle("sel", i === drag.k); sl.style.opacity = i === drag.k ? ".35" : ""; }); renderStats();
   }
-  const left = x - el.offsetWidth / 2, top = y - LIFT - el.offsetHeight;
+  const left = x - drag.w / 2, top = y - LIFT - drag.h;
   el.style.transform = "translate(" + left + "px," + top + "px)";
-  const g = boardGeo(), step = g.cell + g.gap, v = VARS[pieces[drag.k]];
+  const g = drag.g, step = g.cell + g.gap, v = VARS[pieces[drag.k]];
   const c = Math.round((left - g.r.left - g.pad) / step), r = Math.round((top - g.r.top - g.pad) / step);
   const next = (r + v.h <= 0 || c + v.w <= 0 || r >= N || c >= N || r < -1 || c < -1 || r + v.h > N + 1 || c + v.w > N + 1) ? null : [r, c];
   if (JSON.stringify(next) !== JSON.stringify(hover)) { hover = next; renderBoard(); }
-  // Si cabe, la pieza se coloca justo encima de su sitio (sin solaparse)
-  if (hover) { const [sr, sc] = clampSpot(pieces[drag.k], hover[0], hover[1]);
-    if (fits(board, pieces[drag.k], sr, sc)) el.style.transform = "translate(" + (g.r.left + g.pad + sc * step) + "px," + (g.r.top + g.pad + sr * step) + "px)"; }
 }
-window.addEventListener("pointermove", e => { if (drag) moveDrag(e.clientX, e.clientY); });
+window.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) moveDrag(e.clientX, e.clientY); });
 document.addEventListener("touchmove", e => { if (drag) e.preventDefault(); }, { passive: false });
-function endDrag() {
-  if (!drag) return;
+function endDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
   const k = drag.k, h = hover, moved = drag.moving;
-  document.getElementById("drag").style.display = "none"; drag = null;
-  if (!moved) { if (!busy && !over && pieces[k] !== null) { sel = k; hover = null; msg = ""; render(); } return; }
-  if (h && pieces[k] !== null) { const [r, c] = clampSpot(pieces[k], h[0], h[1]);
+  const cancel = e && e.type === "pointercancel", el = document.getElementById("drag"); el.style.display = "none"; drag = null;
+  if (!moved) { if (!over && pieces[k] !== null) { sel = k; FX.s("toca"); hover = null; msg = ""; render(); } return; }
+  if (h && !cancel && pieces[k] !== null) { const [r, c] = clampSpot(pieces[k], h[0], h[1]);
     if (fits(board, pieces[k], r, c)) { place(k, r, c); return; } msg = "Ahí no cabe"; }
   hover = null; render();
+  // Vuelve volando a su hueco
+  const s = document.querySelectorAll(".slot")[k]; if (s) { const q = s.getBoundingClientRect(); FX.s("no"); el.style.display = "block"; el.style.transition = "transform .18s ease-out"; el.style.transform = "translate(" + (q.left + q.width / 2 - el.offsetWidth / 2) + "px," + (q.top + q.height / 2 - el.offsetHeight / 2) + "px) scale(.55)"; setTimeout(() => { if (!drag) el.style.display = "none"; }, 180); }
 }
 window.addEventListener("pointerup", endDrag);
 window.addEventListener("pointercancel", endDrag);
 
-function newGame() { board = Array(N * N).fill(0); pieces = deal(); sel = 0; score = 0; lines = 0; over = false; msg = ""; hover = null; anim = null; busy = false; clearTimeout(animT); revives = 2; streak = 0; drag = null;
+function newGame() { board = Array(N * N).fill(0); pieces = deal(); nuevas = true; sinLinea = 0; batido = false; sel = 0; score = 0; lines = 0; over = false; msg = ""; hover = null; revives = 2; streak = 0; drag = null;
   document.getElementById("drag").style.display = "none";
   document.getElementById("over").classList.remove("show"); render(); }
 let armT = null;
@@ -292,17 +311,17 @@ document.getElementById("newg").onclick = () => {
 };
 document.getElementById("again").onclick = newGame;
 document.getElementById("revive").onclick = revive;
-document.getElementById("auto").onclick = () => { if (busy || over || sel < 0 || pieces[sel] === null) return; const s = bestSpot(pieces[sel]);
+document.getElementById("auto").onclick = () => { if (over || sel < 0 || pieces[sel] === null) return; const s = bestSpot(pieces[sel]);
   if (s) place(sel, s[0], s[1]); else { msg = "No cabe"; render(); } };
 document.getElementById("fit").onclick = () => {
-  if (busy || over || sel < 0 || pieces[sel] === null) return;
+  if (over || sel < 0 || pieces[sel] === null) return;
   if (!hover) { msg = "Toca una casilla y luego pulsa Encajar"; render(); return; }
   const [r, c] = clampSpot(pieces[sel], hover[0], hover[1]);
   if (!fits(board, pieces[sel], r, c)) { msg = "Ahí no cabe"; render(); return; }
   place(sel, r, c);
 };
 (function restore() { try { const s = JSON.parse(LS.get("bloques-save") || "null");
-  if (s && Array.isArray(s.board) && s.board.length === N * N && Array.isArray(s.pieces)) { newGame(); board = s.board; pieces = s.pieces; score = s.score; lines = s.lines; revives = s.revives; streak = s.streak;
+  if (s && Array.isArray(s.board) && s.board.length === N * N && Array.isArray(s.pieces)) { newGame(); board = s.board; pieces = s.pieces; score = s.score; lines = s.lines; revives = s.revives; streak = s.streak; sinLinea = s.sinLinea || 0;
     if (pieces.every(p => p === null)) pieces = deal(); sel = pieces.findIndex(p => p !== null); render(); checkOver(); return; } } catch (_) {} newGame(); })();
 </script>
 </body>

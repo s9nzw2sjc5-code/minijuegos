@@ -3,8 +3,8 @@
 Minijuegos tranquilos para el móvil: Granjita, Granja, Bloques, Colores, Líneas, Caminos, Hilos, Tuberías, Atasco, 2048 y Tetris.
 Se publica con GitHub Pages. Los récords se guardan solo en el navegador de cada móvil.
 
-Cada juego es un `.html`; `comun.css` y `comun.js` los comparten Hilos, Tuberías, Atasco y Granja. La Granja usa además `granja-datos.js` (cultivos, peces, recetas, vecinos), `granja-arte.js` (dibujos), `granja-historia.js` (capítulos, cuaderno, cueva, feria y tareas) y `granja.js` (el juego).
-Granjita es la granja cozy en vista isométrica: `granjita-arte.js` (dibujos vectoriales) y `granjita.js` (el juego). Es independiente de la Granja de píxeles y guarda su partida aparte (`granjitaSave`).
+Cada juego es un `.html`; `fx.js` (sonidos, vibración y chispas; se callan con la clave `sonidoJuegos`) lo usan todos menos las granjas; `comun.css` y `comun.js` los comparten Hilos, Tuberías, Atasco y Granja. La Granja usa además `granja-datos.js` (cultivos, peces, recetas, vecinos), `granja-arte.js` (dibujos), `granja-historia.js` (capítulos, cuaderno, cueva, feria y tareas) y `granja.js` (el juego).
+Granjita es la granja cozy en vista isométrica: `granjita-arte.js` (dibujos vectoriales) y `granjita.js` (el juego). `granjita-historia.js` lleva los capítulos y los vecinos. Tiene dos modos con partidas separadas: relajado (`granjitaSave`) y valle, con días, energía y estaciones (`granjitaValle`). Es independiente de la Granja de píxeles.
 Para añadir un juego: tarjeta, iframe y récord en `index.html`, y su nombre en `JUEGOS` de `sw.js` (funcionar sin internet) subiendo `CACHE`.
 Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 

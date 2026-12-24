@@ -7,7 +7,7 @@
 <div id="top"><h1>Tuberías</h1><div id="info">Nivel <b id="lv">1</b> · <b id="mv">0</b> toques<br>Flores <b id="fl">0</b></div></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="win" class="ov"></div></div>
 <div id="bar"><button id="undo">Deshacer</button><button id="reset">Reiniciar</button><button id="hint" class="oro">Pista (3)</button></div>
-<script src="comun.js"></script>
+<script src="fx.js"></script><script src="comun.js"></script>
 <script>
 {
 // Cada casilla guarda sus salidas en 4 bits: 1 arriba, 2 derecha, 4 abajo, 8 izquierda
@@ -34,7 +34,7 @@ function ui(){$('lv').textContent=nivel;$('mv').textContent=toques;const f=cur.m
 function guardar(){LS.set('tubosNivel',nivel);LS.set('saveTubos',JSON.stringify({v:1,nivel,C,R,sol,src,cur,ini,fijas,toques,par,pistas,hist:hist.slice(-80)}));}
 function cambia(i,k){cur[i]=gira(cur[i],k);giro[i]-=k*Math.PI/2;const antes=dist.slice();agua();const t=performance.now();const base=Math.min(...dist.filter((d,j)=>d>=0&&antes[j]<0),1e9);
  dist.forEach((d,j)=>{if(d>=0&&antes[j]<0)mojTs[j]=t+160+(d-base)*45;});}
-function tocar(i){if(ganado)return;if(fijas.includes(i)){pop('Esta ya está en su sitio');return;}cambia(i,1);hist.push(i);toques++;ui();guardar();comprobar();}
+function tocar(i){if(ganado)return;if(fijas.includes(i)){pop('Esta ya está en su sitio');FX.s('no');return;}const fl=()=>cur.filter((m,j)=>j!==src&&bits(m)===1&&dist[j]>=0).length,f0=fl();cambia(i,1);{const f1=fl();f1>f0?FX.s('sube',f1):FX.s('gira');FX.vibra(8);}hist.push(i);toques++;ui();guardar();comprobar();}
 function comprobar(){if(ganado||dist.some(d=>d<0))return;ganado=true;const usadas=3-pistas,e=Math.min(usadas?2:3,toques<=par*1.6+3?3:toques<=par*2.6+3?2:1),h=nivel;nivel++;LS.set('tubosNivel',nivel);LS.set('saveTubos','');ui();$('lv').textContent=h;
  setTimeout(()=>premio('¡Jardín regado!','Nivel '+h+' en '+toques+' toques'+(usadas?', con '+usadas+(usadas===1?' pista.':' pistas.'):'.'),e,'Siguiente nivel',nuevo),700);}
 
@@ -48,8 +48,8 @@ $('hint').onclick=()=>{if(ganado||pistas<1)return;const mal=cur.map((m,i)=>i).fi
 function flor(x,y,r,col,ab){ctx.save();ctx.translate(x,y);ctx.fillStyle='#3B8F58';ctx.beginPath();ctx.arc(0,0,r*.62,0,7);ctx.fill();
  const p=r*(.3+.55*ab);ctx.rotate((1-ab)*1.2);for(let k=0;k<6;k++){ctx.rotate(Math.PI/3);ctx.fillStyle=col;ctx.globalAlpha=.35+.65*ab;ctx.beginPath();ctx.ellipse(0,-p*.72,p*.36,p*.52,0,0,7);ctx.fill();}
  ctx.globalAlpha=1;ctx.fillStyle=col==='#FFD23F'?'#FF9A1F':'#FFD23F';ctx.beginPath();ctx.arc(0,0,r*(.16+.14*ab),0,7);ctx.fill();ctx.restore();}
-function dibuja(t){requestAnimationFrame(dibuja);if(!C||!L.W)return;ctx.clearRect(0,0,L.W,L.H);
- for(let i=0;i<C*R;i++){const x=ox+(i%C)*cell,y=oy+Math.floor(i/C)*cell,q=(dist[i]>=0&&t>=mojTs[i])?1:0;moj[i]+=(q-moj[i])*.18;giro[i]*=.72;
+function dibuja(t){requestAnimationFrame(dibuja);ritmo(t);if(!C||!L.W)return;ctx.clearRect(0,0,L.W,L.H);
+ for(let i=0;i<C*R;i++){const x=ox+(i%C)*cell,y=oy+Math.floor(i/C)*cell,q=(dist[i]>=0&&t>=mojTs[i])?1:0;moj[i]+=(q-moj[i])*suave(.18);giro[i]*=1-suave(.28);
   ctx.fillStyle=(i%C+Math.floor(i/C))%2?'#A7784E':'#B08256';ctx.beginPath();ctx.roundRect(x+1.5,y+1.5,cell-3,cell-3,cell*.16);ctx.fill();
   if(moj[i]>.02){ctx.globalAlpha=moj[i]*.85;ctx.fillStyle='#7FC489';ctx.fill();ctx.globalAlpha=1;}
   if(fijas.includes(i)){ctx.strokeStyle='#FFD23F';ctx.lineWidth=2.5;ctx.stroke();}}

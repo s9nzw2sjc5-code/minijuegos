@@ -13,7 +13,7 @@ JUEGOS.quees={titulo:'¿Qué es?',ronda(){
   else big=el('div','emo big pop',pic(obj.e));
   preguntar(trozo?'Se ve solo un trozo. ¿Qué es?':'¿Qué es esto?');
   if(!horizontal()&&n>2)big.style.fontSize='min(30vw,19vh)';
-  stage.appendChild(big);
+  stage.appendChild(big);if(baja())stage.classList.add('lado');
   const entera=()=>{if(trozo)big.firstChild.style.transform='none';};
   respuestas(shuffle([obj,...pick(pool,n-1)]).map(o=>({h:o.n,ok:o===obj})),{bien:'¡Sí! Es '+obj.a+'.',mal:trozo?'Casi. Ahora se ve entero.':'Casi. Mira otra vez.',al:entera});
 }};
@@ -116,7 +116,7 @@ JUEGOS.busca={titulo:'Busca',ronda(){
   const pool=d<.25?shuffle(otros):d<.6?shuffle([...g,...otros]):[...shuffle(g),...shuffle(otros)]; // en difícil, los más parecidos
   const fichas=shuffle([...Array(iguales).fill(obj),...pool.filter(x=>x!==obj).slice(0,cuantas-iguales)]);
   preguntar(iguales>1?'Toca los '+['','','dos','tres','cuatro','cinco'][iguales]+' que son iguales a este':'Toca el que es igual a este');
-  stage.appendChild(el('div','model',`<span>Busca:</span>${emo(obj)}`));
+  stage.appendChild(el('div','model',`<span>Busca:</span>${emo(obj)}`));if(baja())stage.classList.add('lado');
   const grid=el('div','rej');stage.appendChild(grid);
   let quedan=iguales;
   const btns=fichas.map(f=>{const b=el('button','opt find',emo(f));b._f=f;grid.appendChild(b);
