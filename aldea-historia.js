@@ -14,6 +14,9 @@ const OBRA={
  huerto3:{l:[2,2],n:'Huertecito',d:'4 parcelas. Cabe en cualquier hueco.',q:{mad:3},cap:2,t:3,p:1,tr:3},
  huerto2:{l:[6,3],n:'Campo grande',d:'18 parcelas. El que más da.',req:['huerto'],q:{mad:18,pie:4},cap:3,t:3,p:4,tr:13},
  huerto4:{l:[4,2],n:'Huerta de regadío',d:'Crece más deprisa y da más.',req:['pozo','huerto'],q:{mad:12,pie:12},cap:4,t:3,p:2,tr:10},
+ huerto5:{l:[3,3],n:'Frutales',d:'Manzanas. Rebrotan solas, sin sembrar.',req:['huerto'],q:{mad:14},cap:3,t:3,p:1,tr:9},
+ huerto6:{l:[4,2],n:'Viñedo',d:'Uvas para comer o para zumo.',req:['huerto'],q:{mad:16},cap:5,t:3,p:1,tr:9},
+ huerto7:{l:[4,3],n:'Arrozal',d:'Junto al agua. Aguanta la sequía.',req:['huerto'],q:{mad:12},cap:4,t:3,p:2,tr:10},
  huerto:{l:[4,2],n:'Campo de cultivo',d:'8 parcelas. Tú eliges el cultivo.',q:{mad:8},cap:2,t:3,p:2,tr:7},
  almacen:{l:[3,1],n:'Almacén',d:'Caben 80 más de cada cosa.',q:{mad:18},cap:2,t:2,p:0,tr:8},
  cantera:{n:'Cantera',d:'Pica las rocas de al lado.',q:{mad:8},cap:3,t:1,p:1,tr:4},
@@ -33,6 +36,7 @@ const OBRA={
  mercado:{l:[3,1],n:'Mercado',d:'Un trueque al día.',req:['serreria','almacen'],q:{mad:8,tab:8},cap:4,t:2,p:1,tr:9},
  serreria:{l:[3,2],n:'Serrería',d:'3 de madera: 2 tablas.',req:['tala'],q:{mad:14,pie:6},cap:3,t:2,p:1,tr:8},
  lagar:{n:'Lagar',d:'3 de moras: 3 de zumo.',req:['recol'],q:{mad:12,pie:4},cap:4,t:2,p:1,tr:7},
+ inver2:{l:[2,2],n:'Invernadero pequeño',d:'Lo mismo, en 4 parcelas.',req:['huerto','serreria'],q:{mad:5,pie:6,tab:7},cap:5,t:3,p:1,tr:8},
  inver:{l:[4,2],n:'Invernadero',d:'Cultivos todo el año, sin plagas.',req:['huerto','serreria'],q:{mad:10,pie:12,tab:14},cap:5,t:3,p:2,tr:14},
  azucarera:{n:'Fábrica de azúcar',d:'3 de remolacha: 3 de azúcar.',req:['huerto','serreria'],q:{mad:10,pie:12,tab:6},cap:5,t:2,p:1,tr:11},
  dulces:{n:'Tienda de caramelos',d:'2 de azúcar y 1 de harina: 5 caramelos.',req:['azucarera','molino'],q:{mad:6,pie:6,tab:10},cap:5,t:2,p:1,tr:10},
@@ -55,7 +59,7 @@ const DIFI=[
  {n:'Leyenda',d:'La más dura. Cada nivel tiene un plazo.',h:28,f:55,l:0.95,cre:0.8,mora:2.4,pasa:0.1,com:3,meta:1.25,cos:1.45,reb:11,des:24,anio:0.3,ev:1,todo:1,cab:75,pan:.08,plazo:[6,20,18,32,20,26,28,24,28,30,26,32],seg:3,hum:-8}];
 const SUCESO={tormenta:'Mañana, tormenta: nadie podrá pescar',plaga:'Mañana, plaga: siega lo que puedas',ratones:'Mañana, ratones: irán a la comida que más abunde',fiebre:'Mañana, fiebre: caerán antes los que duermen al raso'};
 // Bloques de la lista de Construir
-const GRUPO=[['Casas',['choza','cabana','cabana2','almacen']],['Comida',['recol','recol3','recol2','pesca','pesca2','huerto3','huerto','huerto2','huerto4','inver','gallinero','cocina']],['Pan: trigo → harina → pan',['molino','horno']],['Bares: moras → zumo → bar',['lagar','taberna']],['Dulces: remolacha → azúcar → caramelos',['azucarera','dulces']],['Materiales',['taller','tala','tala3','tala2','serreria','cantera','vivero','carbonera']],['Para la gente',['pozo','curas','escuela','mercado','gatera','espanta']],['Adornos',['flores','banco','farol','fuente','campana']]];
+const GRUPO=[['Casas',['choza','cabana','cabana2','almacen']],['Comida',['recol','recol3','recol2','pesca','pesca2','huerto3','huerto','huerto2','huerto4','huerto5','huerto6','huerto7','inver2','inver','gallinero','cocina']],['Pan: trigo → harina → pan',['molino','horno']],['Bares: moras → zumo → bar',['lagar','taberna']],['Dulces: remolacha → azúcar → caramelos',['azucarera','dulces']],['Materiales',['taller','tala','tala3','tala2','serreria','cantera','vivero','carbonera']],['Para la gente',['pozo','curas','escuela','mercado','gatera','espanta']],['Adornos',['flores','banco','farol','fuente','campana']]];
 // Cada meta: [texto, clave que cuenta, cuántos]
 const CAPS=[
  {t:'Tierra seca',m:[['Construye el puesto de leñador','ed_tala',1],['Levanta 2 cabañas','ed_cabana',2]],i:[['tome','El pantano se tragó el pueblo. Aquí hay árboles y agua: nos quedamos.'],['anselma','Pero bajo techo. Doña Remedios no duerme al raso.']]},
