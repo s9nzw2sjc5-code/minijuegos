@@ -5,7 +5,7 @@ Se publica con GitHub Pages. Los récords se guardan solo en el navegador de cad
 
 Cada juego es un `.html`; `fx.js` (sonidos, vibración y chispas; se callan con la clave `sonidoJuegos`) lo usan todos menos las granjas; `comun.css` y `comun.js` los comparten Hilos, Tuberías, Atasco y Granja. La Granja usa además `granja-datos.js` (cultivos, peces, recetas, vecinos), `granja-arte.js` (dibujos), `granja-historia.js` (capítulos, cuaderno, cueva, feria y tareas) y `granja.js` (el juego).
 Granjita es la granja cozy en vista isométrica: `granjita-arte.js` (dibujos vectoriales) y `granjita.js` (el juego). `granjita-historia.js` lleva los capítulos y los vecinos. Tiene dos modos con partidas separadas: relajado (`granjitaSave`) y valle, con días, energía y estaciones (`granjitaValle`). Es independiente de la Granja de píxeles.
-Aldea es un juego de construir un pueblo en una isla: `aldea-arte.js` (dibujos), `aldea-historia.js` (edificios, capítulos y frases) y `aldea.js` (el juego). Modos con partidas separadas: historia (`aldeaCap`) y libre (`aldeaLib`).
+Aldea es un juego de construir un pueblo en una isla: `aldea-arte.js` (dibujos), `aldea-historia.js` (edificios, capítulos y frases) y `aldea.js` (el juego). Modos con partidas separadas: historia (`aldeaCap`, con cuatro dificultades en `DIFI` y copias por estación en `aldeaCopias`) y libre (`aldeaLib`).
 Para añadir un juego: tarjeta, iframe y récord en `index.html`, y su nombre en `JUEGOS` de `sw.js` (funcionar sin internet) subiendo `CACHE`.
 Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 

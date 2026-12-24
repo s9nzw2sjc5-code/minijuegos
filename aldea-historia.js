@@ -4,7 +4,7 @@ const QUIEN={brigida:'Brígida',tome:'Tomé',anselma:'Anselma',lia:'Lía',fermin
 const OBRA={
  cabana:{n:'Cabaña',d:'Casa para cuatro vecinos.',q:{mad:12},cap:0,t:2,p:0,tr:7},
  tala:{n:'Leñador',d:'Tala los árboles grandes. Cuanto más cerca, más cunde. El primero es gratis.',q:{mad:6},cap:0,t:2,p:2,tr:6},
- recol:{n:'Recolector',d:'Trae moras de las matas cercanas. En invierno no hay. El primero es gratis.',q:{mad:6},cap:1,t:2,p:2,tr:6},
+ recol:{n:'Recolector',d:'Trae moras de las matas cercanas. En invierno no hay. El primero es gratis.',q:{mad:6},cap:0,t:2,p:2,tr:6},
  pesca:{n:'Pescador',d:'Pesca todo el año. Tiene que estar junto al agua.',q:{mad:10},cap:1,t:2,p:2,tr:7},
  huerto:{n:'Campo de trigo',d:'Se siembra y se siega de primavera a otoño.',q:{mad:8},cap:2,t:3,p:2,tr:7},
  almacen:{n:'Almacén',d:'Caben 80 más de cada cosa, y ahorra paseos.',q:{mad:18},cap:2,t:2,p:0,tr:8},
@@ -16,6 +16,13 @@ const OBRA={
  flores:{n:'Flores',d:'Un poco de ánimo.',q:{mad:1},cap:2,t:1,p:0,tr:1.5,deco:1},
  banco:{n:'Banco',d:'Para sentarse a mirar el río.',q:{mad:3},cap:2,t:1,p:0,tr:2,deco:1},
  farol:{n:'Farol',d:'Alumbra de noche.',q:{mad:3,pie:1},cap:3,t:1,p:0,tr:2,deco:1}};
+// Dificultad (modo historia). h: salud que quita cada comida perdida · f: cada noche de invierno sin calor
+// l: leña por cabaña y día en invierno · cre: ritmo de trigo y árboles · mora: moras por mata · pasa: parte de moras y pescado que se estropea al día
+const DIFI=[
+ {n:'Tranquila',d:'Nadie se muere. Si lo pasan mal, trabajan peor y alguno se marcha.',h:0,f:0,l:.5,cre:1,mora:3,pasa:0,com:2},
+ {n:'Normal',d:'El hambre y el frío matan. Con el trabajo bien repartido, sale adelante.',h:24,f:30,l:.5,cre:1,mora:3,pasa:0,com:2},
+ {n:'Difícil',d:'Comen tres veces al día, la leña dura la mitad y la comida fresca se estropea.',h:26,f:40,l:1,cre:.75,mora:2,pasa:.12,com:3},
+ {n:'Implacable',d:'Como Difícil, pero con menos para empezar y casi sin margen: con tres comidas perdidas, se acabó.',h:40,f:55,l:1.5,cre:.65,mora:2,pasa:.2,com:3}];
 // Cada meta: [texto, clave que cuenta, cuántos]
 const CAPS=[
  {t:'Tierra seca',m:[['Construye el puesto de leñador','ed_tala',1],['Levanta 2 cabañas','ed_cabana',2]],i:[['brigida','Fin del viaje. La barca no da para más, y nosotros tampoco.'],['tome','El pantano se tragó el pueblo entero, y aquí hay árboles, agua y nadie que mande. Yo digo que nos quedamos.'],['anselma','Quedarnos, sí. Pero bajo techo. Doña Remedios no ha cruzado medio río para dormir al raso.'],['lia','Doña Remedios es su masa madre. Va en un tarro. Le habla.']]},
