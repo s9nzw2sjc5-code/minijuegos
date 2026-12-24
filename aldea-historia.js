@@ -21,8 +21,10 @@ const OBRA={
 const DIFI=[
  {n:'Tranquila',d:'Nadie se muere. Si lo pasan mal, trabajan peor y alguno se marcha.',h:0,f:0,l:.5,cre:1,mora:3,pasa:0,com:2},
  {n:'Normal',d:'El hambre y el frío matan. Con el trabajo bien repartido, sale adelante.',h:24,f:30,l:.5,cre:1,mora:3,pasa:0,com:2},
- {n:'Difícil',d:'Comen tres veces al día, la leña dura la mitad y la comida fresca se estropea.',h:26,f:40,l:1,cre:.75,mora:2,pasa:.12,com:3},
- {n:'Implacable',d:'Como Difícil, pero con menos para empezar y casi sin margen: con tres comidas perdidas, se acabó.',h:40,f:55,l:1.5,cre:.65,mora:2,pasa:.2,com:3}];
+ {n:'Difícil',d:'Comen tres veces al día, la leña dura menos y la comida fresca se estropea.',h:32,f:48,l:1.25,cre:.7,mora:2,pasa:.16,com:3},
+ // meta: cuánto se piden de más los capítulos · ret: árboles que brotan solos al día · anio: cuánto empeora cada invierno · ev: hay sucesos · todo: edificios abiertos desde el principio
+ {n:'Veterana',d:'Todo abierto desde el primer día y sin tutorial. El río se agota, el bosque casi no rebrota, cada invierno es peor que el anterior y hay tormentas, plagas y gente que pide asilo. Los capítulos piden más.',h:34,f:50,l:1.5,cre:.7,mora:2,pasa:.15,com:3,meta:1.3,ret:2,anio:.3,ev:1,todo:1}];
+const SUCESO={tormenta:'Mañana, tormenta: nadie podrá pescar',plaga:'Mañana, plaga: siega lo que puedas',ratones:'Mañana, ratones: irán a la comida que más abunde'};
 // Cada meta: [texto, clave que cuenta, cuántos]
 const CAPS=[
  {t:'Tierra seca',m:[['Construye el puesto de leñador','ed_tala',1],['Levanta 2 cabañas','ed_cabana',2]],i:[['brigida','Fin del viaje. La barca no da para más, y nosotros tampoco.'],['tome','El pantano se tragó el pueblo entero, y aquí hay árboles, agua y nadie que mande. Yo digo que nos quedamos.'],['anselma','Quedarnos, sí. Pero bajo techo. Doña Remedios no ha cruzado medio río para dormir al raso.'],['lia','Doña Remedios es su masa madre. Va en un tarro. Le habla.']]},
