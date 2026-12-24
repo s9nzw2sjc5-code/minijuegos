@@ -19,7 +19,7 @@ function confeti(){FX.s('gana');FX.vibra([20,40,30]);const cv=document.createEle
   if(viva&&t-t0<6000)requestAnimationFrame(f);else cv.remove();})(t0);}
 let premioT=null;
 function premio(titulo,texto,estrellas,boton,seguir){confeti();clearTimeout(premioT);premioT=setTimeout(()=>{
- const o=$('win');o.innerHTML='<b></b><div id="stars"></div><p></p><button class="big"></button>';
+ const o=$('win');o.innerHTML='<div class="car"><b></b><div id="stars"></div><p></p><button class="big"></button></div>';
  o.querySelector('b').textContent=titulo;o.querySelector('p').textContent=texto;
  $('stars').innerHTML=estrellas?[1,2,3].map(n=>`<span class="${n<=estrellas?'':'off'}">★</span>`).join(''):'';
  const b=o.querySelector('button');b.textContent=boton;b.onclick=()=>{o.classList.remove('show');seguir();};o.classList.add('show');},650);}

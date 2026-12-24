@@ -5,17 +5,17 @@
 @supports (height:100dvh){:root{--tw:min(76vw,300px,calc((100dvh - 215px) / 2))}}
 html,body{height:100%;background:transparent}
 body{margin:0;color:#fff;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:800;display:flex;flex-direction:column;align-items:center;padding:6px 12px 10px;user-select:none;-webkit-user-select:none;overflow:hidden;overscroll-behavior:none;touch-action:none}
-#top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:max(calc(var(--tw) + 10px),270px);margin-bottom:8px}
+#top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:380px;margin-bottom:8px}
 h1{margin:0;font-size:20px;line-height:1.1;text-shadow:0 3px 0 #183482}
 #info{color:#D3E2FF;font-size:12px;line-height:1.35;white-space:nowrap}
 #info b{color:#fff}
 .caj,button.caj{flex:none;width:58px;height:58px;padding:0;border-radius:12px;background:#1F429E;color:#BFD2FF;box-shadow:inset 0 3px 6px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
 .caj small{font-size:10px;line-height:1}button.caj{background:#4F7BE8;color:#fff;box-shadow:0 4px 0 #1F429E}.caj.no .mini{opacity:.35}
-.mini{display:grid;gap:2px;height:20px;align-content:center}.mini i{width:9px;height:9px;border-radius:2px;display:block}#cen{flex:1;min-width:0;text-align:center}
-#board{display:grid;grid-template-columns:repeat(10,1fr);width:var(--tw);aspect-ratio:10/20;background:#14306F;box-shadow:inset 0 4px 10px rgba(0,0,0,.3),0 6px 0 #102760;gap:2px;padding:5px;border-radius:14px;position:relative}
-.b{border-radius:3px;background:#1E3D88}
-.b.f{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35)}
-.b.g{background:transparent !important;box-shadow:inset 0 0 0 2px var(--gc)}
+.mini{display:grid;gap:2px;height:20px;align-content:center}.mini{--q:10px}.mini.peq{--q:6px;opacity:.85}.mini i{width:var(--q);height:var(--q);border-radius:2.5px;display:block;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}.caj.sig{width:122px}.fila{display:flex;align-items:center;justify-content:space-evenly;width:100%;height:24px}@media(max-width:350px){.caj.sig{width:104px}#info{font-size:10.5px!important}.mini{--q:8px}.mini.peq{--q:5px}}#cen{flex:1;min-width:0;text-align:center}
+#board{display:grid;grid-template-columns:repeat(10,1fr);width:var(--tw);aspect-ratio:10/20;background:linear-gradient(#1B2F73,#241F5E 60%,#3A2163);box-shadow:0 0 0 3px #5C86EE,0 9px 0 2px #1A3A92,0 14px 26px rgba(8,16,60,.4);gap:1.5px;padding:5px;border-radius:14px;position:relative}
+.b{border-radius:4px;background:rgba(255,255,255,.055)}
+.b.f{box-shadow:inset 0 -3px 0 rgba(20,0,50,.26),inset 0 2px 0 rgba(255,255,255,.55),inset 2px 0 0 rgba(255,255,255,.14);background-image:radial-gradient(circle at 32% 28%,rgba(255,255,255,.42),rgba(255,255,255,0) 58%)!important}
+.b.g{background:color-mix(in srgb,var(--gc) 26%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--gc)}
 .b.clr{animation:clr .2s ease-in forwards}
 #board.golpe{animation:golpe .16s ease-out}@keyframes golpe{40%{transform:translateY(4px)}}
 @keyframes clr{to{background:#fff;transform:scaleY(.2);opacity:.2}}
@@ -33,7 +33,7 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #1F429E}
 #lvlup.on{animation:lv 1.1s ease-out}
 @keyframes lv{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
 </style></head><body>
-<div id="top"><button id="holdBox" class="caj" aria-label="Guardar pieza"><small>Guardar</small><div id="hold" class="mini"></div></button><div id="cen"><h1>Tetris</h1><div id="info">Puntos <b id="sc">0</b> · Nivel <b id="lv">1</b><br>Líneas <b id="ln">0</b> · Récord <b id="bs">0</b></div></div><div class="caj"><small>Sigue</small><div id="next" class="mini"></div></div></div>
+<div id="top"><button id="holdBox" class="caj" aria-label="Guardar pieza"><small>Guardar</small><div id="hold" class="mini"></div></button><div id="cen"><h1>Tetris</h1><div id="info">Puntos <b id="sc">0</b> · Nivel <b id="lv">1</b><br>Líneas <b id="ln">0</b> · Récord <b id="bs">0</b></div></div><div class="caj sig"><small>Siguientes</small><div class="fila"><div id="next" class="mini"></div><div id="nx2" class="mini peq"></div><div id="nx3" class="mini peq"></div></div></div></div>
 <div id="board"><div id="lvlup"></div><div id="over"><b id="ovt" style="font-size:20px">Tetris</b><div id="ovs">Desliza para mover, toca para girar y desliza rápido hacia abajo para soltar.</div><button id="start">Empezar</button></div></div>
 <div id="pad">
  <button class="alt" data-k="L">←</button><button class="alt" data-k="R">→</button><button class="alt" data-k="rot">↻</button><button class="alt" data-k="D">↓</button><button id="drop" data-k="drop">⤓</button>
@@ -45,7 +45,9 @@ const W=10,H=20,COL={I:'#30D5C8',O:'#FFC53D',T:'#C77DFF',S:'#34C759',Z:'#FF6B5E'
 const SH={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]};
 const names=Object.keys(SH);
 let bag=[];
-function pick(){if(!bag.length){bag=names.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}return bag.pop();}
+// Siempre quedan al menos dos piezas en la bolsa, para poder enseñar las tres siguientes
+function llena(){while(bag.length<3){const n=names.slice();for(let i=n.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[n[i],n[j]]=[n[j],n[i]];}bag=n.concat(bag);}}
+function pick(){llena();const p=bag.pop();llena();return p;}
 const $=id=>document.getElementById(id);
 const board=$('board');const cells=[];
 for(let i=0;i<W*H;i++){const d=document.createElement('div');d.className='b';board.insertBefore(d,$('lvlup'));cells.push(d);}
@@ -98,13 +100,13 @@ function draw(noPiece){
  if(!noPiece&&!over){const gy=ghostY();cur.m.forEach((row,i)=>row.forEach((v,j)=>{if(v&&gy+i>=0)gh.add((gy+i)*W+cur.x+j);}));
   cur.m.forEach((row,i)=>row.forEach((v,j)=>{const y=cur.y+i,x=cur.x+j;if(v&&y>=0&&y<H&&x>=0&&x<W)view[y][x]=COL[cur.n];}));}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=view[y][x],i=y*W+x,el=cells[i],k=v?v:gh.has(i)?'g'+cur.n:'';if(el._k===k&&!el.classList.contains('clr'))continue;el._k=k;
-  if(v){el.className='b f';el.style.background=v;}
-  else if(gh.has(i)){el.className='b g';el.style.background='';el.style.setProperty('--gc',COL[cur.n]+'99');}
-  else{el.className='b';el.style.background='';}}
+  if(v){el.className='b f';el.style.backgroundColor=v;}
+  else if(gh.has(i)){el.className='b g';el.style.backgroundColor='';el.style.setProperty('--gc',COL[cur.n]+'99');}
+  else{el.className='b';el.style.backgroundColor='';}}
  $('sc').textContent=score;if(score>best){best=score;LS.set('bsTetris',best);}$('bs').textContent=best;$('ln').textContent=lines;$('lv').textContent=level();
  drawNext();
 }
-function drawNext(){for(const[id,n]of[['next',nxt],['hold',hold]]){const e=$(id);if(e._n===n)continue;e._n=n;const m=n?SH[n]:[[0]];e.style.gridTemplateColumns=`repeat(${m[0].length},9px)`;e.innerHTML=m.map(r=>r.map(v=>`<i style="background:${v?COL[n]:'transparent'}"></i>`).join('')).join('');}$('holdBox').classList.toggle('no',usado);}
+function drawNext(){for(const[id,n]of[['next',nxt],['nx2',bag[bag.length-1]],['nx3',bag[bag.length-2]],['hold',hold]]){const e=$(id);if(e._n===n)continue;e._n=n;const m=n?SH[n]:[[0]];e.style.gridTemplateColumns=`repeat(${m[0].length},var(--q))`;e.innerHTML=m.map(r=>r.map(v=>`<i style="${v?'background:'+COL[n]:'box-shadow:none'}"></i>`).join('')).join('');}$('holdBox').classList.toggle('no',usado);}
 function save(){if(busy)return;LS.set('saveTetris',over?'':JSON.stringify({B,cur,nxt,score,lines,bag,hold,usado}));}
 function showOver(t,s,b){$('ovt').textContent=t;$('ovs').innerHTML=s;$('start').textContent=b;$('over').classList.add('show');}
 function endGame(){over=true;FX.s('fin');clearLock();queue=[];LS.set('saveTetris','');clearInterval(timer);draw(true);showOver('Fin de partida','Puntos '+score+' · Nivel '+level()+(score>=best&&score>0?'<br>¡Nuevo récord! 🎉':''),'Jugar de nuevo');}
@@ -145,7 +147,7 @@ function gEnd(e){if(!g||e.pointerId!==g.id)return;const dt=performance.now()-g.t
 board.addEventListener('pointerup',gEnd);board.addEventListener('pointercancel',()=>{g=null;});
 $('start').onclick=()=>paused?resume():start();
 B=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;nxt=pick();cur={n:'O',m:[[0]],x:0,y:0};draw(true);$('over').classList.add('show');
-try{const s=JSON.parse(LS.get('saveTetris')||'null');if(s&&s.B&&s.cur){B=s.B;cur=s.cur;nxt=s.nxt;score=s.score;lines=s.lines;bag=s.bag||[];hold=s.hold||null;usado=!!s.usado;over=false;paused=true;draw();showOver('Partida guardada','Nivel '+level()+' · '+score+' puntos','Seguir');}}catch(_){}
+try{const s=JSON.parse(LS.get('saveTetris')||'null');if(s&&s.B&&s.cur){B=s.B;cur=s.cur;nxt=s.nxt;score=s.score;lines=s.lines;bag=s.bag||[];llena();hold=s.hold||null;usado=!!s.usado;over=false;paused=true;draw();showOver('Partida guardada','Nivel '+level()+' · '+score+' puntos','Seguir');}}catch(_){}
 addEventListener('pagehide',()=>{if(!over)save();});
 window.dbg={get:()=>({B,cur,score,lines,level:level(),speed:speed(),over,lockT:lockT!==null}),setLines:n=>{lines=n;tick();draw();}};
 </script></body></html>

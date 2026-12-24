@@ -4,35 +4,39 @@
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:transparent;overflow:hidden;overscroll-behavior:none}
-body{color:#fff;font-family:-apple-system,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;font-weight:600;display:flex;flex-direction:column;padding:6px 10px 10px;user-select:none;-webkit-user-select:none;touch-action:none}
+body{color:#fff;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:800;display:flex;flex-direction:column;padding:6px 10px 10px;user-select:none;-webkit-user-select:none;touch-action:none}
 #top{display:flex;justify-content:space-between;align-items:flex-end;margin:0 4px 8px;gap:8px}
-h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.3px}
-#wk{color:#D3E2FF;font-size:13px;font-weight:500}
+h1{margin:0;font-size:26px;text-shadow:0 3px 0 #183482}
+#wk{color:#D3E2FF;font-size:13px;font-weight:700}
 #info{color:#D3E2FF;font-size:13px;text-align:right;line-height:1.35}
 #info b{color:#fff}
 #wrap{flex:1;position:relative;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;background:#E7E4DA;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;background:#B9DB95;box-shadow:0 6px 0 #142C70;touch-action:none}
 #bar{display:flex;gap:8px;margin-top:14px;align-items:center;justify-content:center;min-height:50px}
-#bar button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:10px;padding:12px 15px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;flex:none}
+#bar button{font:inherit;font-size:15px;border:0;border-radius:14px;padding:11px 14px;background:#4F7BE8;box-shadow:0 5px 0 #1F429E;color:#fff;cursor:pointer;flex:none}
 #spd{width:54px;padding:12px 0!important}
-#bar button.on{background:#F4F1E8;color:#2B323B}
+#bar button.on{background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00}
 #left{color:#D3E2FF;font-size:13px;min-width:64px;text-align:center;line-height:1.1}
 #left b{display:block;color:#fff;font-size:20px}
-.ov{position:absolute;inset:0;background:rgba(38,45,54,.9);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;border-radius:14px;text-align:center;padding:20px}
-.ov.show{display:flex}
-.ov p{margin:0;color:#D5D9DE;font-size:15px;font-weight:500;max-width:290px;line-height:1.4}
-.big{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:10px;padding:13px 26px;background:#F4F1E8;color:#2B323B;cursor:pointer}
+.ov{position:absolute;inset:0;background:rgba(20,18,40,.42);display:none;place-items:center;border-radius:20px;padding:14px;z-index:2}
+.ov.show{display:grid}
+.car{background:#FFF6E2;color:#4A3427;border-radius:28px;padding:20px 20px 24px;display:grid;justify-items:center;gap:12px;text-align:center;box-shadow:0 7px 0 #D9BE8E,0 18px 40px rgba(0,0,0,.3);animation:sale .4s cubic-bezier(.2,1.4,.5,1);max-width:330px}
+@keyframes sale{from{transform:scale(.8);opacity:0}}@media(prefers-reduced-motion:reduce){.car{animation:none}}
+.ov p{margin:0;color:#7A5F4C;font-size:15px;font-weight:700;max-width:290px;line-height:1.35}
+.tip{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;text-align:left;margin:0 0 9px;font-size:14px;line-height:1.25}.tip:last-child{margin:0}.tip svg{width:52px;height:40px;background:#F3E3C3;border-radius:12px}
+.big{font:inherit;font-size:17px;border:0;border-radius:16px;padding:12px 22px;background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00;cursor:pointer}
 #choices{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.ch{font:inherit;font-weight:600;width:134px;border:0;border-radius:12px;padding:16px 10px;background:#F4F1E8;color:#2B323B;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px}
-.ch small{font-size:12.5px;color:#66707C;font-weight:500}
+.ch{font:inherit;width:128px;border:0;border-radius:18px;padding:14px 8px;background:#fff;color:#4A3427;box-shadow:0 5px 0 #E0C79A;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px}
+.ch small{font-size:12.5px;color:#8A705C;font-weight:700}
 .ch svg{width:46px;height:46px}
-.pop{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(38,45,54,.92);padding:7px 14px;border-radius:8px;font-size:14px;pointer-events:none;animation:fade 2.4s forwards;white-space:nowrap;z-index:3}
+@media(max-height:560px){.car{padding:12px 14px 17px;gap:8px}.tip{font-size:12.5px;margin-bottom:6px;grid-template-columns:42px 1fr;gap:9px;line-height:1.2}.tip svg{width:42px;height:32px}.big{font-size:16px!important;padding:9px 20px!important}}
+.pop{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,33,90,.92);padding:7px 14px;border-radius:12px;font-size:14px;pointer-events:none;animation:fade 2.4s forwards;white-space:nowrap;z-index:3}
 @keyframes fade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
 </style></head><body>
 <div id="top"><div><h1>Caminos</h1><div id="wk">Día 1</div></div><div id="info">Viajes <b id="sc">0</b> · Récord <b id="bs">0</b><br>Puentes <b id="br">0</b></div></div>
 <div id="wrap"><canvas id="cv"></canvas>
-<div id="over" class="ov show"><b id="ovt" style="font-size:22px">Caminos</b><p id="ovp">Traza carreteras con el dedo para unir cada vivienda con el edificio de su color. Los puntos sobre un edificio son viajes pendientes: si se acumulan demasiados, colapsa. Para cruzar el agua hacen falta puentes.</p><button id="start" class="big">Empezar</button></div>
-<div id="pick" class="ov"><b style="font-size:20px" id="pkt">Nuevo día</b><p>Elige un premio</p><div id="choices"></div></div></div>
+<div id="over" class="ov show"><div class="car"><b id="ovt" style="font-size:25px">Caminos</b><p id="ovp"><span class="tip"><svg viewBox="0 0 52 40"><path d="M8 27 H44" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M4 18 L12 10 L20 18z" fill="#E4574A"/><rect x="6" y="18" width="12" height="9" fill="#FFF8EA"/><rect x="34" y="9" width="13" height="18" rx="2" fill="#E4574A"/><path d="M37 13h2.500v3h-2.500z M42 13h2.500v3h-2.500z M37 19h2.500v3h-2.500z M42 19h2.500v3h-2.500z" fill="#FFF1CF"/></svg><span>Une con el dedo cada casita con el edificio de su color.</span></span><span class="tip"><svg viewBox="0 0 52 40"><rect x="17" y="14" width="18" height="20" rx="3" fill="#3B86D8"/><circle cx="16" cy="8" r="3.500" fill="#2B3A67"/><circle cx="26" cy="8" r="3.500" fill="#2B3A67"/><circle cx="36" cy="8" r="3.500" fill="#E5531F"/></svg><span>Los puntos son viajes pendientes. Si se juntan demasiados, el edificio cierra.</span></span><span class="tip"><svg viewBox="0 0 52 40"><path d="M0 22 q6-5 13 0 t13 0 t13 0 t13 0 V40 H0z" fill="#8CCBEA"/><path d="M5 23 Q26 6 47 23" fill="none" stroke="#A06A42" stroke-width="6"/></svg><span>Para cruzar el agua necesitas puentes. Cada día llegan premios.</span></span></p><button id="start" class="big">Empezar</button></div></div>
+<div id="pick" class="ov"><div class="car"><b style="font-size:22px" id="pkt">Nuevo día</b><p>Elige un premio</p><div id="choices"></div></div></div></div>
 <div id="bar"><button id="spd" aria-label="Velocidad">x1</button><button id="road" class="on">Carretera</button><div id="left">Tramos<b id="lf">0</b></div><button id="erase">Borrar</button></div>
 <script src="fx.js"></script>
 <script>
@@ -40,7 +44,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;backg
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 let ctx;const cv=document.getElementById('cv'),wrap=document.getElementById('wrap'),$=id=>document.getElementById(id);ctx=cv.getContext('2d');
 FX.unDedo(cv);
-const COLS=['#C05B45','#3D6C99','#CF9A35','#7B5788','#3C8574'],COLSD=['#8E3E2D','#284C70','#9A6F1E','#573B62','#275E51'];
+const COLS=['#E4574A','#3B86D8','#F2A71B','#9A62CC','#17A596'],COLSD=['#AE3730','#245E9F','#B87808','#6D3F9A','#0E746A'];
 const NC=8,MAXP=6,DAY=75;
 let W=0,H=0,cell=40,NR=12,roads,water,trees,houses,dests,cars,score,best=+(LS.get('bsCaminos')||0),over=true,paused=false,picking=false,clock,left,bridges,nextH,nextD,day,mode='road',drag=null,last=0,fx=[],saveT=0;
 let speed=+(LS.get('speedCaminos')||1);if(![1,1.5,2].includes(speed))speed=1;
@@ -96,9 +100,9 @@ function bfs(from,goals){const gk=new Set(goals.map(g=>key(g.c,g.r))),prev=new M
 
 // ---------- premios ----------
 const PRIZES={
- roads:{t:'+20 tramos',s:'Más carretera',ok:()=>true,go:()=>{left+=20;},icon:'<svg viewBox="0 0 46 46"><rect x="4" y="17" width="38" height="12" rx="4" fill="#59636F"/><path d="M9 23 H37" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/></svg>'},
- bridge:{t:'2 puentes',s:'Para cruzar el agua',ok:()=>water.size>0,go:()=>{bridges+=2;},icon:'<svg viewBox="0 0 46 46"><rect x="0" y="18" width="46" height="14" fill="#A9C6D2"/><path d="M6 25 Q23 8 40 25" stroke="#59636F" stroke-width="4" fill="none"/><rect x="4" y="22" width="38" height="6" rx="2" fill="#59636F"/></svg>'},
- car:{t:'Coche extra',s:'Para el color con más avisos',ok:()=>dests.length>0,go:()=>{const d=dests.slice().sort((a,b)=>b.pins-a.pins)[0],hs=houses.filter(h=>h.col===d.col);const h=hs[Math.floor(Math.random()*hs.length)];if(h){h.extra=(h.extra||0)+1;cars.push({h,state:'home',path:null,i:0,f:0,wait:.5});}},icon:'<svg viewBox="0 0 46 46"><rect x="8" y="16" width="30" height="16" rx="5" fill="#C05B45" stroke="#fff" stroke-width="2"/><circle cx="15" cy="33" r="4" fill="#2B323B"/><circle cx="31" cy="33" r="4" fill="#2B323B"/></svg>'}};
+ roads:{t:'+20 tramos',s:'Más carretera',ok:()=>true,go:()=>{left+=20;},icon:'<svg viewBox="0 0 46 46"><rect x="4" y="17" width="38" height="12" rx="4" fill="#6E7689"/><path d="M9 23 H37" stroke="#FFE9A8" stroke-width="2.5" stroke-dasharray="4 4"/></svg>'},
+ bridge:{t:'2 puentes',s:'Para cruzar el agua',ok:()=>water.size>0,go:()=>{bridges+=2;},icon:'<svg viewBox="0 0 46 46"><rect x="0" y="18" width="46" height="14" rx="4" fill="#8CCBEA"/><path d="M6 25 Q23 8 40 25" stroke="#7A4C2C" stroke-width="4" fill="none"/><rect x="4" y="22" width="38" height="6" rx="2" fill="#C98F5C"/></svg>'},
+ car:{t:'Coche extra',s:'Para el color con más avisos',ok:()=>dests.length>0,go:()=>{const d=dests.slice().sort((a,b)=>b.pins-a.pins)[0],hs=houses.filter(h=>h.col===d.col);const h=hs[Math.floor(Math.random()*hs.length)];if(h){h.extra=(h.extra||0)+1;cars.push({h,state:'home',path:null,i:0,f:0,wait:.5});}},icon:'<svg viewBox="0 0 46 46"><rect x="8" y="16" width="30" height="16" rx="5" fill="#E4574A" stroke="#fff" stroke-width="2"/><circle cx="15" cy="33" r="4" fill="#2B323B"/><circle cx="31" cy="33" r="4" fill="#2B323B"/></svg>'}};
 function dayPrize(){picking=true;drag=null;FX.s('linea',2);const keys=Object.keys(PRIZES).filter(k=>PRIZES[k].ok()).sort(()=>Math.random()-.5).slice(0,2);
  $('pkt').textContent='Empieza el día '+day;const box=$('choices');box.innerHTML='';
  for(const k of keys){const p=PRIZES[k],b=document.createElement('button');b.className='ch';b.innerHTML=p.icon+'<span></span><small></small>';b.querySelector('span').textContent=p.t;b.querySelector('small').textContent=p.s;
@@ -124,11 +128,10 @@ function step(dt){clock+=dt;
    if(car.state==='go'){const d=car.d;d.res=Math.max(0,d.res-1);d.pins=Math.max(0,d.pins-1);score++;FX.s('sube',2);if(score>best){best=score;LS.set('bsCaminos',best);}fx.push({x:d.c,y:d.r,t:0});ui();car.state='park';car.wait=.5;car.f=0;break;}
    else{car.state='home';car.wait=.4;car.f=0;break;}}}}
  for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<1.2);}
-function end(){over=true;drag=null;FX.s('fin');LS.set('saveCaminos','');$('ovt').textContent='Un edificio ha colapsado';$('ovp').textContent=score+' viajes en '+day+(day===1?' día':' días')+'.';$('start').textContent='Jugar de nuevo';$('over').classList.add('show');}
+function end(){over=true;drag=null;FX.s('fin');LS.set('saveCaminos','');$('ovt').textContent='Un edificio ha cerrado';$('ovp').textContent=score+' viajes en '+day+(day===1?' día':' días')+'.';$('start').textContent='Jugar de nuevo';$('over').classList.add('show');}
 
 // ---------- dibujo ----------
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-const TIN='#2B323B';
 // Terreno: manchas continuas para que el agua y los árboles se lean como un plano
 function mancha(set,col,crece){const o=oy();ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=cell*.94+crece*2;
  for(const k of set){const[c,r]=unkey(k),x=c*cell+cell/2,y=o+r*cell+cell/2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.01,y);ctx.stroke();for(const[dc,dr]of[[1,0],[0,1]])if(set.has(key(c+dc,r+dr))){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dc*cell,y+dr*cell);ctx.stroke();}
@@ -142,32 +145,45 @@ function donde(car){const P=car.path,s=car.i+car.f,j=Math.min(P.length-1,Math.ro
  let x=v*v*a[0]+2*v*u*p[0]+u*u*b[0],y=v*v*a[1]+2*v*u*p[1]+u*u*b[1],tx=v*(p[0]-a[0])+u*(b[0]-p[0]),ty=v*(p[1]-a[1])+u*(b[1]-p[1]);
  if(!j){x=p[0]+(b[0]-p[0])*(u-.5)*2;y=p[1]+(b[1]-p[1])*(u-.5)*2;tx=b[0]-p[0];ty=b[1]-p[1];}else if(j===P.length-1){x=a[0]+(p[0]-a[0])*u*2;y=a[1]+(p[1]-a[1])*u*2;tx=p[0]-a[0];ty=p[1]-a[1];}
  return[x,y,Math.atan2(ty,tx)];}
-const sombra=(x,y,w,h,q,d)=>{ctx.fillStyle='rgba(43,50,59,.16)';rr(x+d,y+d,w,h,q);ctx.fill();};
-// Agua, árboles y carreteras se pintan solo cuando cambian
+// Prado, agua, árboles y carreteras se pintan solo cuando cambian
 let suelo=null,cambio=0;function pintaSuelo(v,o){const c0=ctx;suelo=document.createElement('canvas');suelo.v=v;suelo.width=cv.width;suelo.height=cv.height;ctx=suelo.getContext('2d');ctx.scale(cv.width/W,cv.height/H);
- mancha(water,'#C9DAE0',2.5);mancha(water,'#AFC9D3',-2);
- for(const k of trees){const[c,r]=unkey(k),x=c*cell,y=o+r*cell;for(const[a,b,q]of[[.34,.4,.2],[.66,.36,.16],[.56,.68,.19]]){ctx.fillStyle='rgba(43,50,59,.12)';ctx.beginPath();ctx.arc(x+a*cell+2.5,y+b*cell+2.5,q*cell,0,7);ctx.fill();ctx.fillStyle=q>.17?'#9DB396':'#ABBFA3';ctx.beginPath();ctx.arc(x+a*cell,y+b*cell,q*cell,0,7);ctx.fill();}}
- ctx.lineCap='round';ctx.lineJoin='round';const rw=cell*.46;
- for(const[w,col]of[[rw+4,'#C4C0B4'],[rw,'#FFFFFF']]){ctx.strokeStyle=col;ctx.lineWidth=w;for(const k of roads){via(k,o);ctx.stroke();}}
- // puentes: pretiles a los lados
- for(const k of roads)if(water.has(k)){const D=via(k,o);ctx.strokeStyle='#7C8894';ctx.lineWidth=rw+6;ctx.lineCap='butt';ctx.stroke();via(k,o);ctx.strokeStyle='#F7F5EF';ctx.lineWidth=rw;ctx.stroke();ctx.lineCap='round';}
- ctx.strokeStyle='#D3CFC4';ctx.lineWidth=1.3;ctx.lineCap='butt';ctx.setLineDash([cell*.12,cell*.13]);for(const k of roads){const D=via(k,o);if(D.length===2)ctx.stroke();}ctx.setLineDash([]);
+ let s=77;const r=()=>(s=s*16807%2147483647)/2147483647;ctx.fillStyle='#B9DB95';ctx.fillRect(0,0,W,H);
+ for(let c=0;c<NC;c++)for(let q=-1;q<=NR;q++)if((c+q)%2){ctx.fillStyle='rgba(255,255,220,.13)';ctx.fillRect(c*cell,o+q*cell,cell,cell);}
+ for(let i=0;i<W*H/1500;i++){const x=r()*W,y=r()*H;ctx.lineCap='round';ctx.lineWidth=1.400;ctx.strokeStyle=r()<.5?'rgba(85,145,65,.42)':'rgba(240,250,200,.7)';ctx.beginPath();ctx.moveTo(x-3,y-4);ctx.lineTo(x,y);ctx.lineTo(x+3,y-5);ctx.stroke();if(i%6===0){ctx.fillStyle=['#fff','#FFE27A','#FFB9C8'][i%3];for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(x+8+Math.cos(k*1.57)*1.700,y+Math.sin(k*1.57)*1.700,1.400,0,7);ctx.fill();}}}
+ mancha(water,'#E9DDB2',4.5);mancha(water,'#7CC1E2',0);mancha(water,'#95D2EE',-4);
+ for(const k of water){const[c,q]=unkey(k),x=c*cell+cell*(.3+r()*.3),y=o+q*cell+cell*(.3+r()*.4);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.600;ctx.beginPath();ctx.moveTo(x-6,y);ctx.quadraticCurveTo(x-3,y-3,x,y);ctx.quadraticCurveTo(x+3,y+3,x+6,y);ctx.stroke();}
+ ctx.lineCap='round';ctx.lineJoin='round';const rw=cell*.48;
+ ctx.save();ctx.translate(0,3);ctx.strokeStyle='rgba(60,90,40,.25)';ctx.lineWidth=rw+5;for(const k of roads)if(!water.has(k)){via(k,o);ctx.stroke();}ctx.restore();
+ for(const[w,col]of[[rw+5,'#FFF7E3'],[rw,'#6E7689']]){ctx.strokeStyle=col;ctx.lineWidth=w;for(const k of roads){via(k,o);ctx.stroke();}}
+ // puentes de madera
+ for(const k of roads)if(water.has(k)){ctx.lineCap='butt';for(const[w,col,d]of[[rw+9,'#7A4C2C',0],[rw+3,'#C98F5C',0],[rw+3,'rgba(110,65,35,.5)',1]]){via(k,o);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(d?[1.500,cell*.12]:[]);ctx.stroke();}ctx.setLineDash([]);ctx.lineCap='round';}
+ ctx.strokeStyle='#FFE9A8';ctx.lineWidth=1.800;ctx.lineCap='butt';ctx.setLineDash([cell*.13,cell*.12]);for(const k of roads)if(!water.has(k)){const D=via(k,o);if(D.length===2)ctx.stroke();}ctx.setLineDash([]);
+ for(const k of trees){const[c,q]=unkey(k),x=c*cell,y=o+q*cell,pino=(c+q)%3===0;for(const[a,b,z]of[[.3,.42,.19],[.7,.36,.16],[.54,.72,.21]]){const X=x+a*cell,Y=y+b*cell,g=z*cell;ctx.fillStyle='rgba(50,80,35,.24)';ctx.beginPath();ctx.ellipse(X+2,Y+g*.95,g*.95,g*.4,0,0,7);ctx.fill();ctx.fillStyle='#8A5E3C';ctx.fillRect(X-1.500,Y+g*.4,3,g*.65);
+  if(pino){for(const[u,e]of[[.15,1],[-.45,.78],[-.95,.55]]){ctx.fillStyle=e>.9?'#3F8A57':e>.7?'#4B9A63':'#5DAE72';ctx.beginPath();ctx.moveTo(X,Y+(u-.75)*g);ctx.lineTo(X+g*e,Y+(u+.5)*g);ctx.lineTo(X-g*e,Y+(u+.5)*g);ctx.fill();}}
+  else{ctx.fillStyle='#5BA05A';ctx.beginPath();ctx.arc(X,Y,g,0,7);ctx.fill();ctx.fillStyle='#79BC6C';ctx.beginPath();ctx.arc(X-g*.15,Y-g*.2,g*.75,0,7);ctx.fill();ctx.fillStyle='rgba(225,250,180,.55)';ctx.beginPath();ctx.arc(X-g*.35,Y-g*.42,g*.26,0,7);ctx.fill();}}}
  ctx=c0;}
+function casa(h){const w=cell*.6,a=cell*.3,t=cell*.27,c=COLS[h.col];ctx.fillStyle='rgba(50,80,35,.26)';ctx.beginPath();ctx.ellipse(2,a*.98,w*.58,cell*.09,0,0,7);ctx.fill();
+ ctx.fillStyle=COLSD[h.col];ctx.fillRect(w*.17,-t*1.02,cell*.09,cell*.16);ctx.fillStyle='#FFF4DC';rr(-w*.42,-a*.12,w*.84,a*1.1,2);ctx.fill();ctx.fillStyle='rgba(120,80,40,.16)';ctx.fillRect(-w*.42,-a*.12,w*.84,a*.18);
+ ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(0,-t*1.1);ctx.lineTo(w*.5,0);ctx.lineTo(-w*.5,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.600;ctx.beginPath();ctx.moveTo(-w*.42,-2);ctx.lineTo(0,-t*.95);ctx.stroke();
+ ctx.fillStyle=COLSD[h.col];rr(-w*.3,a*.3,w*.22,a*.68,1.5);ctx.fill();ctx.fillStyle='#8FD0F0';rr(w*.06,a*.26,w*.24,a*.36,1.5);ctx.fill();}
+function edificio(d,t){const w=cell*.74,a=cell*.98,c=COLS[d.col],cd=COLSD[d.col],y0=cell*.42-a;ctx.fillStyle='rgba(50,80,35,.28)';ctx.beginPath();ctx.ellipse(3,cell*.42,w*.62,cell*.12,0,0,7);ctx.fill();
+ ctx.fillStyle=cd;rr(-w/2,y0,w,a,5);ctx.fill();ctx.fillStyle=c;rr(-w/2,y0,w,a*.93,5);ctx.fill();ctx.fillStyle='#FFF4DC';rr(-w/2-2,y0-2,w+4,cell*.13,3);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(-w/2,y0+cell*.12,w*.16,a*.8);
+ for(let f=0;f<2;f++)for(let q=0;q<3;q++){const on=(q+f*2+d.c+Math.floor(t/4))%4;ctx.fillStyle=on?'#FFF1BF':cd;rr(-w*.36+q*w*.27,y0+cell*(.21+f*.22),w*.18,cell*.14,1.5);ctx.fill();}
+ ctx.fillStyle='#FFF4DC';rr(-w*.42,cell*.09,w*.84,cell*.1,2);ctx.fill();for(let q=0;q<5;q+=2){ctx.fillStyle=cd;ctx.fillRect(-w*.42+q*w*.168,cell*.09,w*.168,cell*.1);}ctx.fillStyle=cd;rr(-w*.13,cell*.21,w*.26,cell*.19,1.5);ctx.fill();}
 function draw(){ctx.clearRect(0,0,W,H);const o=oy();
  {const v=[cv.width,cv.height,H,NR,roads.size,trees.size,houses.length,dests.length,cambio].join();if(!suelo||suelo.v!==v)pintaSuelo(v,o);ctx.drawImage(suelo,0,0,W,H);}
- // cuadrícula solo mientras se traza
- if(drag){ctx.fillStyle='rgba(43,50,59,.16)';for(let c=0;c<NC;c++)for(let r=0;r<NR;r++){ctx.beginPath();ctx.arc(c*cell+cell/2,o+r*cell+cell/2,1.4,0,7);ctx.fill();}}
- // viviendas: planta sencilla con cubierta a dos aguas
- for(const h of houses){const x=h.c*cell,y=o+h.r*cell,e=Math.min(1,(clock-(h.born||0))*3+.2);ctx.save();ctx.translate(x+cell/2,y+cell/2);ctx.scale(e,e);const w=cell*.52,q=cell*.42;sombra(-w/2,-q/2,w,q,2.5,3);ctx.fillStyle=COLS[h.col];rr(-w/2,-q/2,w,q,2.5);ctx.fill();ctx.fillStyle=COLSD[h.col];ctx.beginPath();ctx.roundRect(-w/2,0,w,q/2,[0,0,2.5,2.5]);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(-w/2,-.6,w,1.2);if(h.extra){ctx.fillStyle='#fff';for(let i=0;i<Math.min(3,h.extra);i++){ctx.beginPath();ctx.arc(-w/2+5+i*5,-q/4,1.6,0,7);ctx.fill();}}ctx.restore();}
- // edificios: bloque con patio y viajes pendientes
- for(const d of dests){const x=d.c*cell,y=o+d.r*cell,e=Math.min(1,(clock-(d.born||0))*3+.2),cx=x+cell/2,cy=y+cell/2;
-  if(d.warn>0){ctx.strokeStyle='rgba(192,91,69,.22)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx,cy,cell*.72,0,7);ctx.stroke();ctx.strokeStyle='#C05B45';ctx.beginPath();ctx.arc(cx,cy,cell*.72,-Math.PI/2,-Math.PI/2+d.warn*Math.PI*2);ctx.stroke();}
-  ctx.save();ctx.translate(cx,cy);ctx.scale(e,e);const w=cell*.86;sombra(-w/2,-w/2,w,w,5,4);ctx.fillStyle=COLSD[d.col];rr(-w/2,-w/2,w,w,5);ctx.fill();ctx.fillStyle=COLS[d.col];rr(-w/2+2,-w/2+2,w-4,w-4,4);ctx.fill();ctx.fillStyle=COLSD[d.col];rr(-w*.24,-w*.24,w*.48,w*.48,2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(-w*.24,-w*.24,w*.48,w*.1);ctx.restore();}
- // coches
- for(const car of cars){if(car.state==='home'||car.state==='park'||!car.path)continue;const[px,py,ang]=donde(car),off=cell*.105,x=px*cell+cell/2-Math.sin(ang)*off,y=o+py*cell+cell/2+Math.cos(ang)*off,l=cell*.27,w=cell*.14;
-  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle='rgba(43,50,59,.2)';rr(-l/2+1,-w/2+1.5,l,w,2.5);ctx.fill();ctx.fillStyle=COLS[car.h.col];rr(-l/2,-w/2,l,w,2.5);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(l*.08,-w*.36,l*.16,w*.72);ctx.restore();}
- for(const d of dests){const x=d.c*cell,y=o+d.r*cell,arr=y<cell*.5?1:0;for(let i=0;i<d.pins;i++){const px=x+cell*.14+(i%5)*cell*.18,py=arr?y+cell*1.08+Math.floor(i/5)*cell*.18:y-cell*.09-Math.floor(i/5)*cell*.18;ctx.fillStyle=i>=MAXP?'#C05B45':TIN;ctx.strokeStyle='#F4F1E8';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px,py,cell*.072,0,7);ctx.fill();ctx.stroke();}}
- for(const f of fx){ctx.globalAlpha=Math.max(0,1-f.t/1.2);ctx.strokeStyle=TIN;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(f.x*cell+cell/2,o+f.y*cell+cell/2,cell*(.45+f.t*.35),0,7);ctx.stroke();ctx.globalAlpha=1;}}
+ if(drag){ctx.fillStyle='rgba(50,80,35,.4)';for(let c=0;c<NC;c++)for(let r=0;r<NR;r++){ctx.beginPath();ctx.arc(c*cell+cell/2,o+r*cell+cell/2,1.6,0,7);ctx.fill();}}
+ // coches, por debajo de los edificios para que entren y salgan
+ for(const car of cars){if(car.state==='home'||car.state==='park'||!car.path)continue;const[px,py,ang]=donde(car),off=cell*.115,x=px*cell+cell/2-Math.sin(ang)*off,y=o+py*cell+cell/2+Math.cos(ang)*off,l=cell*.3,w=cell*.17,c=COLS[car.h.col];
+  ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(20,25,45,.35)';ctx.save();ctx.translate(1,2);ctx.rotate(ang);rr(-l/2,-w/2,l,w,3.5);ctx.fill();ctx.restore();ctx.rotate(ang);ctx.fillStyle=c;rr(-l/2,-w/2,l,w,3.5);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#CDEBFA';rr(l*.06,-w*.34,l*.17,w*.68,1);ctx.fill();ctx.fillStyle='rgba(255,255,255,.4)';rr(-l*.3,-w*.3,l*.3,w*.6,1.5);ctx.fill();ctx.fillStyle='#FFF3B0';ctx.fillRect(l*.43,-w*.4,1.8,w*.22);ctx.fillRect(l*.43,w*.18,1.8,w*.22);ctx.restore();}
+ const nace=q=>{const z=Math.min(1,(clock-(q.born||0))*2.6+.1);return z<1?z*(1+Math.sin(z*Math.PI)*.35):1;};
+ for(const q of[...houses.map(h=>({h,r:h.r})),...dests.map(d=>({d,r:d.r+.1}))].sort((a,b)=>a.r-b.r)){const b=q.h||q.d,e=nace(b),cx=b.c*cell+cell/2,cy=o+b.r*cell+cell/2;
+  if(q.d&&b.warn>0){const z=1+Math.sin(clock*8)*.05;ctx.fillStyle='rgba(240,70,30,'+(.12+.2*b.warn)+')';ctx.beginPath();ctx.arc(cx,cy,cell*.78*z,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,cell*.74,0,7);ctx.stroke();ctx.strokeStyle='#E5481F';ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx,cy,cell*.74,-Math.PI/2,-Math.PI/2+b.warn*Math.PI*2);ctx.stroke();}
+  ctx.save();ctx.translate(cx,cy);ctx.scale(e,e);if(q.h){casa(b);if(b.extra)for(let i=0;i<Math.min(3,b.extra);i++){ctx.fillStyle='#fff';ctx.strokeStyle=COLSD[b.col];ctx.lineWidth=1.500;ctx.beginPath();ctx.arc(cell*.36,cell*(.24-i*.14),2.8,0,7);ctx.fill();ctx.stroke();}}else edificio(b,clock);ctx.restore();}
+ // viajes pendientes, en un bocadillo
+ for(const d of dests)if(d.pins){const n=Math.min(5,d.pins),f=Math.ceil(d.pins/5),g=cell*.18,w=n*g+8,h=f*g+7,cx=Math.max(w/2+3,Math.min(W-w/2-3,d.c*cell+cell/2)),ab=o+d.r*cell<h+12,y=ab?o+(d.r+1)*cell+5:o+d.r*cell-cell*.12-h;ctx.fillStyle='rgba(50,60,40,.22)';rr(cx-w/2+1,y+2,w,h,7);ctx.fill();ctx.fillStyle='#fff';rr(cx-w/2,y,w,h,7);ctx.fill();if(!ab){ctx.beginPath();ctx.moveTo(cx-4,y+h-1);ctx.lineTo(cx,y+h+4);ctx.lineTo(cx+4,y+h-1);ctx.fill();}
+  for(let i=0;i<d.pins;i++){ctx.fillStyle=i>=MAXP?'#E5481F':COLS[d.col];ctx.beginPath();ctx.arc(cx-w/2+4+g*(i%5+.5),y+3.5+g*(Math.floor(i/5)+.5),cell*.068,0,7);ctx.fill();}}
+ for(const f of fx){const x=f.x*cell+cell/2,y=o+f.y*cell-cell*.1-f.t*cell*.7;ctx.globalAlpha=Math.max(0,1-f.t/1.2);ctx.font='800 '+cell*.42+'px ui-rounded,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.fillStyle='#2E9E52';ctx.strokeText('+1',x,y);ctx.fillText('+1',x,y);ctx.globalAlpha=1;}}
 
 // ---------- guardar ----------
 function save(){if(!roads)return;if(over){LS.set('saveCaminos','');return;}

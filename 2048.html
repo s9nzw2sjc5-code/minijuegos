@@ -50,14 +50,27 @@ button.alt{background:#4F7BE8;box-shadow:0 5px 0 #1F429E}
 #grid{margin-top:auto}#pie{display:flex;gap:10px;margin-bottom:auto}#nueva,#des{margin-top:14px;padding:12px 18px;font-size:16px}#des:disabled{opacity:.4}
 .mas{position:absolute;right:6px;top:-4px;color:#FFD23F;font-size:18px;pointer-events:none;animation:mas .8s ease-out forwards}.stat{position:relative}@keyframes mas{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 .t.oro{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.3),0 0 18px rgba(255,210,63,.75)}
+.t{box-shadow:inset 0 -.18em 0 rgba(60,20,0,.16),inset 0 .09em 0 rgba(255,255,255,.55),0 3px 6px rgba(10,20,70,.28)}
+.t::after{content:'';position:absolute;inset:7% 9% 56%;border-radius:10px;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0))}
+.t.oro{box-shadow:inset 0 -.18em 0 rgba(60,20,0,.18),inset 0 .09em 0 rgba(255,255,255,.55),0 0 20px rgba(255,220,110,.75)}
+.t.mil{font-size:calc(var(--gw) / 15)}
+.t,.c{border-radius:16px}#grid{border-radius:24px}#tiles .t{transition-timing-function:cubic-bezier(.3,.9,.4,1)}
+#meta{width:var(--gw);display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin-top:auto;margin-bottom:12px}
+#meta i{font-style:normal;aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-size:calc(var(--gw) / 42);background:#3A62C8;color:#8FAEF2;transition:background .3s}
+#meta i.si{box-shadow:inset 0 -2px 0 rgba(60,20,0,.18)}#meta i.va{animation:late 1.6s ease-in-out infinite;outline:2px solid #FFD23F}
+@keyframes late{50%{transform:scale(1.1)}}@media(prefers-reduced-motion:reduce){#meta i.va{animation:none}}
+#grid{margin-top:0}@media(max-height:470px){#meta{display:none}#grid{margin-top:auto}}
+:root{--gw:min(92vw,420px,calc(100vh - 220px))}@supports (height:100dvh){:root{--gw:min(92vw,420px,calc(100dvh - 220px))}}
+@media(max-height:470px){:root{--gw:min(92vw,420px,calc(100dvh - 180px))}}
 </style></head><body>
 <header><h1>2048</h1><div class="stats"><div class="stat"><small>Puntos</small><b id="sc">0</b></div><div class="stat"><small>Récord</small><b id="bs">0</b></div></div></header>
-<div id="grid"><div id="over"><b style="font-size:22px">Sin movimientos</b><button id="again">Nueva partida</button></div></div>
+<div id="meta" aria-hidden="true"></div><div id="grid"><div id="over"><b style="font-size:22px">Sin movimientos</b><button id="again">Nueva partida</button></div></div>
 <div id="msg">Desliza para mover</div>
 <div id="pie"><button id="des" class="alt">Deshacer</button><button id="nueva" class="alt">Nueva partida</button></div>
 <script src="fx.js"></script>
 <script>
-const COL={2:'#2F8CFF',4:'#30D5C8',8:'#34C759',16:'#FFC53D',32:'#FF9500',64:'#E8453C',128:'#AF52DE',256:'#FF5FA2',512:'#8E6A3F',1024:'#A8E04A',2048:'#FFD23F'};
+// De crema a oro: el color se va calentando y luego se enciende, para ver de un vistazo quién es mayor
+const COL={2:'#FFF3DC',4:'#FFE0AE',8:'#FFC078',16:'#FF9F5A',32:'#FF7A59',64:'#F2554F',128:'#EC5C9A',256:'#B762E8',512:'#7A6BF0',1024:'#22B8B0',2048:'#FFC928',4096:'#2FBF71',8192:'#1F2A55'};
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 let g,score=0,best=+(LS.get('bs2048')||0),tiles=[],nid=1,busy=false;
 const grid=document.getElementById('grid');
@@ -68,7 +81,7 @@ const syncG=()=>{g=Array(16).fill(0);for(const t of tiles)g[t.i]=t.v;};
 function add(){syncG();const e=[];g.forEach((v,i)=>{if(!v)e.push(i)});if(!e.length)return;const t={id:nid++,v:Math.random()<.9?2:4,i:e[Math.floor(Math.random()*e.length)],fresh:true};tiles.push(t);syncG();}
 function geo(){const cs=getComputedStyle(grid),gap=parseFloat(cs.columnGap)||0,w=layer.clientWidth;return{gap,size:(w-3*gap)/4};}
 function place(el,t,G){el.style.width=el.style.height=G.size+'px';el.style.transform='translate('+((t.i&3)*(G.size+G.gap))+'px,'+((t.i>>2)*(G.size+G.gap))+'px)';}
-function look(el,v){el.className='t'+(v>=100?' big':'')+(v>=512?' oro':'');el.style.background=COL[v]||'#fff';el.textContent=v;el.style.color=v>4?'#fff':'#14215A';}
+function look(el,v){el.className='t'+(v>=100?' big':'')+(v>=512?' oro':'')+(v>=1000?' mil':'');el.style.background=COL[v]||'#fff';el.textContent=v;el.style.color=v>4&&v!==2048?'#fff':'#6B4A2E';}
 function render(dying=[]){const G=geo(),live=new Set();
  for(const t of [...tiles,...dying]){let el=els.get(t.id);
   if(!el){el=document.createElement('div');look(el,t.v);el.style.transition='none';place(el,t,G);layer.appendChild(el);els.set(t.id,el);
@@ -92,7 +105,9 @@ function junta(l,gain){if(!l.length){FX.s('toca');return;}const top=Math.max(...
 function deshaz(){const h=hist.pop();if(!h||busy)return;for(const el of els.values())el.remove();els.clear();tiles=h.g.map((v,i)=>v?{id:nid++,v,i}:null).filter(Boolean);syncG();score=h.score;FX.s('gira');draw();}
 function canMove(){syncG();for(let i=0;i<16;i++){if(!g[i])return true;const r=i>>2,c=i&3;if(c<3&&g[i]===g[i+1])return true;if(r<3&&g[i]===g[i+4])return true;}return false;}
 function draw(){render();stats();}
-function stats(){document.getElementById('sc').textContent=score;best=Math.max(best,score);LS.set('bs2048',best);document.getElementById('bs').textContent=best;
+const meta=[1,2,3,4,5,6,7,8,9,10,11].map(k=>{const e=document.createElement('i');e.textContent=2**k;document.getElementById('meta').appendChild(e);return e;});
+function camino(){const m=Math.max(2,...g);meta.forEach((e,k)=>{const v=2**(k+1),si=v<=m;e.className=si?'si':v===m*2?'va':'';e.style.background=si?COL[v]:'';e.style.color=si?(v>4&&v!==2048?'#fff':'#6B4A2E'):'';});}
+function stats(){camino();document.getElementById('sc').textContent=score;best=Math.max(best,score);LS.set('bs2048',best);document.getElementById('bs').textContent=best;
  const ok=canMove();document.getElementById('over').classList.toggle('show',!ok);LS.set('save2048',ok?JSON.stringify({g,score,h:hist}):'');document.getElementById('des').disabled=!hist.length;}
 function go(d){if(busy){cola=d;return;}if(!canMove())return;if(step(d)){busy=true;setTimeout(()=>{busy=false;const c=cola;cola=null;if(c)go(c);},105);stats();if(!canMove())FX.s('fin');}}
 function newGame(){LS.set('gano2048','');hist=[];cola=null;tiles=[];for(const el of els.values())el.remove();els.clear();score=0;add();add();for(const t of tiles)t.noDelay=true;document.getElementById('msg').textContent='';draw();}

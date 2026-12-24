@@ -16,11 +16,16 @@ h1{margin:0;font-size:26px;text-shadow:0 3px 0 #183482}
 #bar button:active{transform:translateY(3px)}
 #bar .oro,.big{background:#FFD23F!important;color:#14215A!important;box-shadow:0 5px 0 #C99A00!important}
 .big{font-size:17px;padding:12px 22px;border-radius:16px}
-.ov{position:absolute;inset:0;background:rgba(18,28,82,.84);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px;z-index:3}
-.ov.show{display:flex}
-.ov p{margin:0;color:#D3E2FF;font-size:15px;font-weight:700;max-width:280px;line-height:1.4}
-.ov b{font-size:24px}
-#stars{font-size:40px;letter-spacing:4px;color:#FFD23F;line-height:1}
-#stars .off{color:rgba(255,255,255,.22)}
+.ov{position:absolute;inset:0;background:rgba(20,18,40,.45);display:none;place-items:center;padding:20px;z-index:3}
+.ov.show{display:grid}
+.car{background:#FFF6E2;color:#4A3427;border-radius:28px;padding:22px 24px 26px;display:grid;justify-items:center;gap:10px;text-align:center;box-shadow:0 7px 0 #D9BE8E,0 18px 40px rgba(0,0,0,.3);animation:sale .4s cubic-bezier(.2,1.4,.5,1)}
+@keyframes sale{from{transform:scale(.7);opacity:0}}
+#stars span{display:inline-block;animation:est .5s cubic-bezier(.2,1.7,.5,1) backwards}#stars span:nth-child(1){animation-delay:.15s}#stars span:nth-child(2){animation-delay:.32s}#stars span:nth-child(3){animation-delay:.5s}
+@keyframes est{from{transform:scale(0) rotate(-60deg)}}
+@media(prefers-reduced-motion:reduce){.car,#stars span{animation:none}}
+.ov p{margin:0;color:#7A5F4C;font-size:15px;font-weight:700;max-width:280px;line-height:1.4}
+.ov b{font-size:26px}
+#stars{font-size:52px;letter-spacing:4px;color:#FFC02E;line-height:1;filter:drop-shadow(0 3px 0 #C98A12)}
+#stars .off{color:#E3D2B0}
 .pop{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,33,90,.94);padding:7px 14px;border-radius:12px;font-size:14px;pointer-events:none;animation:fade 2.6s forwards;z-index:5;text-align:center;width:max-content;max-width:92%}
 @keyframes fade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
