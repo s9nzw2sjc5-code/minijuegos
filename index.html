@@ -34,6 +34,9 @@ h1{margin:4px 0 2px;font-size:34px;text-shadow:0 3px 0 #183482}
 .card[data-g=hilos]{background:#182A6B;box-shadow:0 6px 0 #0E1846;color:#fff}
 .card[data-g=tuberias]{background:#B9E3A5;box-shadow:0 6px 0 #82B56B}
 .card[data-g=atasco]{background:#FF9F6B;box-shadow:0 6px 0 #CF6F3D}
+.card[data-g=granjita]{grid-column:1/-1;background:#A4D978 url(granjita-mini.webp) center/cover;box-shadow:0 6px 0 #4F8F3A;justify-content:flex-end;height:200px}
+.card[data-g=granjita] .pie{align-self:flex-start;background:rgba(255,249,236,.95);color:#6A4433;border-radius:11px;padding:6px 12px;gap:10px}
+.card[data-g=granjita] .rec{color:#8A5A3C}
 .card[data-g=granja]{grid-column:1/-1;background:#8BD36B url(granja-mini.png) center 40%/cover;box-shadow:0 6px 0 #4F8F3A;image-rendering:pixelated;justify-content:flex-end;height:176px}
 .card[data-g=granja] .pie{align-self:flex-start;background:rgba(24,52,130,.9);color:#fff;border-radius:11px;padding:6px 12px;gap:10px}
 .mb{display:grid;background:#1F429E;border-radius:10px;padding:5px;gap:2px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
@@ -51,6 +54,7 @@ body.playing #menu,body.playing h1,body.playing .sub{display:none}
 <h1>Minijuegos</h1>
 <p class="sub">Para desconectar un rato</p>
 <div id="menu">
+<button class="card" data-g="granjita"><span class="pie"><span class="nm">Granjita</span><span class="rec" id="r-granjita"></span></span></button>
 <button class="card" data-g="granja"><span class="pie"><span class="nm">Granja</span><span class="rec" id="r-granja"></span></span></button>
 <button class="card" data-g="bloques"><span class="th" id="t-bloques"></span><span class="pie"><span class="nm">Bloques</span><span class="rec" id="r-bloques"></span></span></button>
 <button class="card" data-g="colores"><span class="th" id="t-colores"><svg viewBox="86 4 150 104" aria-hidden="true"><defs><clipPath id="tb"><path d="M92 12 V90 a14.0 14.0 0 0 0 28 0 V12Z"/><path d="M130 12 V90 a14.0 14.0 0 0 0 28 0 V12Z"/><path d="M168 12 V90 a14.0 14.0 0 0 0 28 0 V12Z"/><path d="M206 12 V90 a14.0 14.0 0 0 0 28 0 V12Z"/><path d="M244 12 V90 a14.0 14.0 0 0 0 28 0 V12Z"/><path d="M282 12 V90 a14.0 14.0 0 0 0 28 0 V12Z"/></clipPath></defs><g clip-path="url(#tb)"><rect x="92" y="83" width="28" height="21" fill="#FF5A4E"/><rect x="92" y="62" width="28" height="21" fill="#2F8CFF"/><rect x="92" y="41" width="28" height="21" fill="#FFD23F"/><rect x="92" y="20" width="28" height="21" fill="#FF5A4E"/><rect x="130" y="83" width="28" height="21" fill="#34C759"/><rect x="130" y="62" width="28" height="21" fill="#FFD23F"/><rect x="130" y="41" width="28" height="21" fill="#2F8CFF"/><rect x="130" y="20" width="28" height="21" fill="#34C759"/><rect x="168" y="83" width="28" height="21" fill="#2F8CFF"/><rect x="168" y="62" width="28" height="21" fill="#FF5A4E"/><rect x="168" y="41" width="28" height="21" fill="#34C759"/><rect x="168" y="20" width="28" height="21" fill="#FFD23F"/><rect x="206" y="83" width="28" height="21" fill="#FFD23F"/><rect x="206" y="62" width="28" height="21" fill="#FFD23F"/><rect x="282" y="83" width="28" height="21" fill="#AF52DE"/><rect x="282" y="62" width="28" height="21" fill="#AF52DE"/><rect x="282" y="41" width="28" height="21" fill="#AF52DE"/><rect x="282" y="20" width="28" height="21" fill="#AF52DE"/></g><path d="M92 12 V90 a14.0 14.0 0 0 0 28 0 V12" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="89" y="9" width="34" height="4" rx="2" fill="#fff"/><path d="M130 12 V90 a14.0 14.0 0 0 0 28 0 V12" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="127" y="9" width="34" height="4" rx="2" fill="#fff"/><path d="M168 12 V90 a14.0 14.0 0 0 0 28 0 V12" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="165" y="9" width="34" height="4" rx="2" fill="#fff"/><path d="M206 12 V90 a14.0 14.0 0 0 0 28 0 V12" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="203" y="9" width="34" height="4" rx="2" fill="#fff"/><path d="M244 12 V90 a14.0 14.0 0 0 0 28 0 V12" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="241" y="9" width="34" height="4" rx="2" fill="#fff"/><path d="M282 12 V90 a14.0 14.0 0 0 0 28 0 V12" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="279" y="9" width="34" height="4" rx="2" fill="#fff"/></svg></span><span class="pie"><span class="nm">Colores</span><span class="rec" id="r-colores"></span></span></button>
@@ -63,6 +67,7 @@ body.playing #menu,body.playing h1,body.playing .sub{display:none}
 <button class="card" data-g="tetris"><span class="th" id="t-tetris"></span><span class="pie"><span class="nm">Tetris</span><span class="rec" id="r-tetris"></span></span></button>
 </div>
 <div id="bar"><button id="back">← Menú</button></div>
+<iframe id="f-granjita" class="gf" title="Granjita" data-src="granjita.html"></iframe>
 <iframe id="f-granja" class="gf" title="Granja" data-src="granja.html"></iframe>
 <iframe id="f-bloques" class="gf" title="Bloques" data-src="bloques.html"></iframe>
 <iframe id="f-colores" class="gf" title="Colores" data-src="colores.html"></iframe>
@@ -78,7 +83,7 @@ body.playing #menu,body.playing h1,body.playing .sub{display:none}
 const frames=[...document.querySelectorAll('.gf')];
 const get=k=>{try{return +(localStorage.getItem(k)||0)}catch(_){return 0}};
 const nf=v=>v.toLocaleString('es-ES'),pts=v=>'🏆 '+nf(v),niv=v=>'Nivel '+v;
-const REC={bloques:['bloques-best',pts],2048:['bs2048',pts],tetris:['bsTetris',pts],lineas:['bsLineas',pts],caminos:['bsCaminos',pts],colores:['colLevel',niv],hilos:['hilosNivel',niv],tuberias:['tubosNivel',niv],atasco:['atascoNivel',niv],granja:['bsGranja',v=>'Día '+v]};
+const REC={bloques:['bloques-best',pts],2048:['bs2048',pts],tetris:['bsTetris',pts],lineas:['bsLineas',pts],caminos:['bsCaminos',pts],colores:['colLevel',niv],hilos:['hilosNivel',niv],tuberias:['tubosNivel',niv],atasco:['atascoNivel',niv],granjita:['bsGranjita',niv],granja:['bsGranja',v=>'Día '+v]};
 function records(){for(const g in REC){const v=get(REC[g][0]);document.getElementById('r-'+g).textContent=v?REC[g][1](v):'';}}
 // Miniaturas dibujadas con casillas (sin imágenes externas)
 const C={r:'#E8453C',y:'#FFC53D',g:'#34C759',b:'#2F8CFF',p:'#AF52DE',o:'#FF9500',t:'#30D5C8',k:'#FF5FA2'};

@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Granjita</title>
+<meta name="claude:search" content="Granjita: juego tranquilo de granja en vista isométrica con dibujos suaves. Se plantan y recogen cultivos deslizando el dedo, se cuidan animales, se cocina, se atienden pedidos de los vecinos y se decora la isla. Sin energía ni plazos. Parecido a Hay Day o Stardew Valley, en versión cozy.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#BFE4F5}
+body{font:700 15px/1.35 ui-rounded,"SF Pro Rounded",Nunito,-apple-system,system-ui,sans-serif;color:#6A4433;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid #4F86BC;outline-offset:2px}
+img{display:block;pointer-events:none}
+.pil{background:#FFF9EC;border:2px solid #E9CFA4;border-radius:22px;box-shadow:0 3px 0 rgba(120,80,40,.22)}
+#top{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:7px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+#niv{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px 0 5px}
+#niv b{position:absolute;width:34px;text-align:center;font-size:14px;color:#7A4A12}
+#bx{width:62px;height:10px;border-radius:9px;background:#F0DDBB;overflow:hidden}#bx i{display:block;height:100%;width:0;background:#FFB938;border-radius:9px;transition:width .5s}
+#din{display:flex;align-items:center;gap:6px;height:44px;padding:0 13px 0 6px;font-size:17px;margin-right:auto}
+.red{width:44px;height:44px;display:grid;place-items:center}
+#meta{position:absolute;left:10px;top:calc(62px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;max-width:min(310px,calc(100% - 20px));text-align:left;font-size:14px;min-height:44px}
+#meta.ok{background:#FFE9A6;border-color:#F0B73D}
+#meta small{display:block;font-size:13px;color:#A07355}
+#bar{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:7px;padding:0 8px;pointer-events:none}
+#bar button{pointer-events:auto;width:68px;height:70px;border-radius:22px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;flex:0 1 68px}
+#bar button:active,.big:active,.car:active{transform:translateY(2px)}
+#bar .n{position:absolute;top:-6px;right:-3px;background:#EE5F55;color:#fff;border-radius:12px;min-width:23px;height:23px;line-height:23px;font-size:13px;padding:0 6px}
+.n:empty{display:none}
+#hoja{position:absolute;left:50%;bottom:0;width:min(560px,100%);transform:translate(-50%,110%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1.1),visibility .28s;background:#FFF9EC;border:3px solid #E9CFA4;border-bottom:0;border-radius:28px 28px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom));max-height:72%;display:flex;flex-direction:column}
+#hoja.on{transform:translate(-50%,0);visibility:visible}
+#hoja header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 2px 8px 6px}
+#hoja h2{margin:0;font-size:21px;line-height:1.1}
+#hoja header p{margin:2px 0 0;font-size:14px;color:#A07355;font-weight:600}
+#x{width:44px;height:44px;border-radius:50%;background:#F58CA0;border:2px solid #D9667E;color:#fff;font-size:24px;line-height:1;flex:none}
+#con{overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 6px}
+.fila{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 8px;overscroll-behavior:contain}
+.gri{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px}
+.car{background:#fff;border:2px solid #EBD8B7;border-radius:18px;padding:7px 5px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.2;gap:2px;min-width:92px;box-shadow:0 3px 0 #EBD8B7}
+.car small,.ped small{font-size:13px;color:#A07355;font-weight:600}
+.car.sel{border-color:#6DB955;box-shadow:0 3px 0 #6DB955;background:#F3FBE9}
+.car.no{opacity:.5}
+.pr{display:inline-flex;align-items:center;gap:3px;background:#FFF0C4;border-radius:11px;padding:2px 8px 2px 4px;font-size:14px}
+.ped{background:#fff;border:2px solid #EBD8B7;border-radius:20px;padding:10px;margin-bottom:9px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px}
+.ped p{margin:0;font-weight:600;font-size:15px}
+.cosas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.co{display:flex;align-items:center;gap:4px;background:#F8EEDB;border-radius:12px;padding:3px 9px 3px 4px;font-size:14px}.co.si{background:#DFF3CE;color:#3F7A2D}
+.acc{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.big{background:#7CC95A;color:#234f16;border-radius:16px;min-height:44px;padding:8px 18px;box-shadow:0 4px 0 #549B43;font-size:16px;font-weight:800}
+.big:disabled{background:#E8DCC6;color:#A08C78;box-shadow:0 4px 0 #D5C6AB}
+.sua{background:#F3E4C8;border-radius:14px;min-height:44px;padding:8px 14px;font-size:14px}
+.sua.sel{background:#7CC95A;color:#234f16}
+.tabs{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.pop{position:absolute;left:50%;top:calc(120px + env(safe-area-inset-top));transform:translateX(-50%);background:#FFF9EC;border:2px solid #E9CFA4;padding:9px 16px;border-radius:18px;pointer-events:none;animation:fade 2.8s forwards;text-align:center;width:max-content;max-width:88%;box-shadow:0 3px 0 rgba(120,80,40,.22)}
+@keyframes fade{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
+#colo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:center;padding:9px;width:max-content;max-width:calc(100% - 16px)}
+body.colo #colo{display:flex}body.colo #bar,body.colo #meta,body.hoj #bar{display:none}
+#ini{position:absolute;inset:0;display:none;place-items:center;background:rgba(80,60,50,.35);padding:16px;overflow:auto}
+#ini.on{display:grid}
+#ini form{background:#FFF9EC;border:3px solid #E9CFA4;border-radius:28px;padding:20px;width:min(350px,100%);text-align:center}
+#ini h1{margin:0 0 6px;font-size:28px;line-height:1.1}#ini p{margin:0 0 12px;font-weight:600}
+#ini input{font:inherit;font-size:17px;width:100%;border:2px solid #E9CFA4;border-radius:14px;padding:11px;text-align:center;background:#fff;color:inherit;margin:10px 0 14px}
+#ini .big{width:100%}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:360px){#top{gap:5px}#bx{width:34px}#din{padding-right:9px;font-size:15px}#bar{gap:4px;padding:0 5px}#bar button{font-size:13px;letter-spacing:-.3px}}
+@media(prefers-reduced-motion:reduce){#hoja,#bx i{transition:none}}
+</style></head><body>
+<div id="wrap"><canvas id="cv" aria-label="Tu granja"></canvas>
+<div id="top"><button id="niv" class="pil" aria-label="Nivel"><span id="est"></span><b id="nn">1</b><span id="bx"><i></i></span></button><button id="din" class="pil" aria-label="Monedas"><span id="im"></span><span id="dn">0</span></button><button id="bLuz" class="pil red" aria-label="Ambiente"></button><button id="bSon" class="pil red" aria-label="Música y sonido"></button></div>
+<button id="meta" class="pil"></button>
+<div id="bar"></div>
+<div id="colo" class="pil"><button class="sua" id="cNo">Cancelar</button><button class="sua" id="cGira">Girar</button><button class="sua" id="cFuera">Guardar</button><button class="big" id="cSi">Aquí</button></div>
+<section id="hoja" aria-live="polite"><header><div><h2 id="ti"></h2><p id="sub"></p></div><button id="x" aria-label="Cerrar">×</button></header><div id="con"></div></section>
+<div id="ini"><form id="fi"><h1>Tu granjita</h1><p>Aquí no hay prisa: nada se marchita y nadie se enfada. ¿Quién te acompaña?</p><div class="dos"><button type="button" class="car sel" data-p="perro"></button><button type="button" class="car" data-p="gato"></button></div><input id="nom" maxlength="14" placeholder="¿Cómo se llama?" aria-label="Nombre de tu mascota" autocomplete="off"><button class="big">Entrar en la granja</button></form></div>
+</div>
+<script src="granjita-arte.js"></script><script src="granjita.js"></script></body></html>
