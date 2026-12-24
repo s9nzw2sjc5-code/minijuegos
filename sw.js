@@ -1,5 +1,5 @@
 // Permite jugar sin internet. Con red se usa siempre lo último publicado; sin red (o si tarda), lo guardado.
-const CACHE='minijuegos-v13';
+const CACHE='minijuegos-v14';
 const JUEGOS=['aldea','granjita','bloques','2048','tetris','colores','lineas','caminos','hilos','tuberias','atasco'];
 const LISTA=['./','comun.css','comun.js','fx.js','aldea-arte.js','aldea-historia.js','aldea.js','aldea-mini.webp','granjita-arte.js','granjita-historia.js','granjita.js','granjita-mini.webp','manifest.webmanifest',...['bloques','colores','lineas','caminos','hilos','tuberias','atasco','2048','tetris'].map(m=>'mini-'+m+'.webp'),'icon-180.png','icon-192.png',...JUEGOS.map(j=>j+'.html')];
 const AMBITO=new URL('./',location.href).pathname;

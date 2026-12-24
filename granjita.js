@@ -24,7 +24,7 @@ function nuevo(m='rel'){const v=m==='valle',t=v?0:ahora();return{v:1,modo:m,din:
 let E;
 function lee(m){let e;try{e=JSON.parse(LS.get(CLAVE[m])||'null')}catch(_){}const n=nuevo(m);if(!e||e.v!==1)return null;e={...n,...e,modo:m};e.hi={...n.hi,...e.hi};
  // Si el reloj del móvil se ha movido hacia atrás, nada se queda esperando de más
- const h=ahora();if(m==='rel'){for(const p of e.pl)if(p&&p.t>h)p.t=h;for(const a of e.ani)if(a.t>h)a.t=h;}else for(const a of e.ani)if(!(a.t<=e.dia))a.t=e.dia-1;if(e.coc&&e.coc.t>h)e.coc.t=h;return e;}
+ for(const p of e.pl)if(p)delete p.z;const h=ahora();if(m==='rel'){for(const p of e.pl)if(p&&p.t>h)p.t=h;for(const a of e.ani)if(a.t>h)a.t=h;}else for(const a of e.ani)if(!(a.t<=e.dia))a.t=e.dia-1;if(e.coc&&e.coc.t>h)e.coc.t=h;return e;}
 let modoJ=LS.get('granjitaModo');if(!CLAVE[modoJ])modoJ=null;E=lee(modoJ||'rel')||nuevo(modoJ||'rel');
 const valle=()=>E.modo==='valle',nEst=()=>valle()?Math.floor((E.dia-1)/DIAS)%4:ESTS.indexOf(E.est),deEst=o=>!valle()||!o.es||o.es.includes(nEst());
 const enMax=()=>100+(E.niv-1)*5;
@@ -129,7 +129,7 @@ function dibuja(){if(!W)return;const nk=noche(),oc=ocaso(),e=E.est;if(!suelo||su
   const p=E.pl[i],w=p&&p.r;pon(spr('b'+(w?1:0),76,46,38,20,c=>{pt(c,[[-35,0],[0,17.500],[35,0],[35,5],[0,22.500],[-35,5]],'#7A4B34',null);pt(c,[[0,-17.500],[35,0],[0,17.500],[-35,0]],w?'#8A583C':'#B57E54','#7A4B34',1.500);for(let k=-1;k<2;k++){ln(c,[[-20+k*11,4+k*5.500],[8+k*11,-10+k*5.500]],w?'#744630':'#9E6A44',2.6);ln(c,[[-19+k*11,1.500+k*5.500],[8+k*11,-12+k*5.500]],w?'#9C6748':'#CB9567',1.500);}}),x,y);}
  if(E.filas<NF){const[x,y]=casilla(E.filas*NC+2);burbuja('moneda',x+18,y+2);}
  const S=[],P=(y,f)=>S.push([y,f]);
- for(let i=0;i<n;i++){const p=E.pl[i];if(!p)continue;const[x,y]=casilla(i),q=frac(p),f=q>=1?3:q<.2?0:q<.55?1:2,s=spr('p'+p.k+f,100,100,50,76,c=>planta(c,p.k,f));P(y,()=>{const v=f===3?Math.sin(T*2.2+i*.8)*.03:0,b=Math.max(0,1-(T-(p.z||-9))*3);g.save();g.translate(x,y+1);g.transform(1,0,v,1+b*.25,0,0);pon(s,0,0);g.restore();
+ for(let i=0;i<n;i++){const p=E.pl[i];if(!p)continue;const[x,y]=casilla(i),q=frac(p),f=q>=1?3:q<.2?0:q<.55?1:2,s=spr('p'+p.k+f,100,100,50,76,c=>planta(c,p.k,f));P(y,()=>{const v=f===3?Math.sin(T*2.2+i*.8)*.03:0,b=p.z>T?0:Math.max(0,1-(T-(p.z||-9))*3);g.save();g.translate(x,y+1);g.transform(1,0,v,1+b*.25,0,0);pon(s,0,0);g.restore();
    if(f===3&&(T*1.1+i*.37)%2<.6){const a=(T*1.1+i*.37)%2/.6,X=x-14+i*11%28,Y=y-26-i*7%10,r=5*Math.sin(a*Math.PI);g.fillStyle='#fff';g.beginPath();for(let k=0;k<8;k++){const l=k%2?r*.28:r,o=k*TAU/8;g.lineTo(X+Math.cos(o)*l,Y+Math.sin(o)*l);}g.fill();}});}
  for(const[t,x,y,i]of FIJOS){const s=t==='a'?spr('a'+e+i,80,96,40,86,c=>arbol(c,e,i)):spr('n'+e,60,92,30,82,c=>pino(c,e));P(y,()=>{g.save();g.translate(x,y);g.transform(1,0,Math.sin(T*.9+x)*.012,1,0,0);pon(s,0,0);g.restore();});}
  for(const k in EDI){const o=EDI[k],s=spr('e'+k,280,230,140,196,c=>ED[k](c));P(o.y-(k==='casa'||k==='granero'?26:8),()=>{pon(s,o.x,o.y);if(k==='molino'){g.save();g.translate(o.x,o.y-88);g.rotate(E.hi.c>1?T*.45:.4);for(let i=0;i<4;i++){g.rotate(TAU/4);ln(g,[[0,0],[0,-54]],OUT,4.600);ln(g,[[0,0],[0,-54]],'#C48150',2);pt(g,[[2,-14],[15,-16],[15,-54],[2,-54]],'#FFFBF0',OUT,1.600);for(const y of[-26,-36,-46])ln(g,[[2,y],[15,y]],'#D9B98A',1.3);}el(g,0,0,5,5,'#FFD55A');g.restore();}
