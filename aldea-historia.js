@@ -3,12 +3,14 @@ const QUIEN={brigida:'Brígida',tome:'Tomé',anselma:'Anselma',lia:'Lía',fermin
 // q: coste · n: puestos de trabajo · cap: capítulo en que aparece (modo historia) · t: casillas de lado
 const OBRA={
  cabana:{n:'Cabaña',d:'Casa para cuatro vecinos.',q:{mad:12},cap:0,t:2,p:0,tr:7},
- tala:{n:'Leñador',d:'Tala los árboles grandes. Cuanto más cerca, más cunde. El primero es gratis.',q:{mad:6},cap:0,t:2,p:2,tr:6},
- recol:{n:'Recolector',d:'Trae moras de las matas cercanas. En invierno no hay. El primero es gratis.',q:{mad:6},cap:0,t:2,p:2,tr:6},
+ tala:{n:'Puesto de leñador',d:'Pequeño: solo tala los árboles que tiene al lado. El primero es gratis.',q:{mad:8},cap:0,t:2,p:2,tr:6},
+ recol:{n:'Puesto de recolector',d:'Pequeño: solo llega a las matas de al lado. En invierno no hay moras. El primero es gratis.',q:{mad:8},cap:0,t:2,p:2,tr:6},
+ tala2:{n:'Cabaña de leñadores',d:'Llega casi el doble de lejos y caben tres.',q:{mad:24,pie:8},cap:3,t:2,p:3,tr:11},
+ recol2:{n:'Casa de recolectores',d:'Llega el doble de lejos y caben tres.',q:{mad:28},cap:2,t:2,p:3,tr:11},
  pesca:{n:'Pescador',d:'Pesca todo el año. Tiene que estar junto al agua.',q:{mad:10},cap:1,t:2,p:2,tr:7},
  huerto:{n:'Campo de trigo',d:'Se siembra y se siega de primavera a otoño.',q:{mad:8},cap:2,t:3,p:2,tr:7},
  almacen:{n:'Almacén',d:'Caben 80 más de cada cosa, y ahorra paseos.',q:{mad:18},cap:2,t:2,p:0,tr:8},
- cantera:{n:'Cantera',d:'Pica las rocas que tenga cerca.',q:{mad:12},cap:3,t:2,p:2,tr:8},
+ cantera:{n:'Cantera',d:'Pica las rocas que tenga al lado.',q:{mad:12},cap:3,t:2,p:2,tr:8},
  horno:{n:'Horno de pan',d:'Con 2 de trigo salen 4 panes.',q:{mad:16,pie:12},cap:4,t:2,p:2,tr:10},
  vivero:{n:'Vivero',d:'Planta árboles nuevos alrededor.',q:{mad:12,pie:4},cap:5,t:2,p:1,tr:7},
  taberna:{n:'Taberna',d:'Con alguien atendiendo, sube el ánimo de todos.',q:{mad:26,pie:16},cap:5,t:2,p:1,tr:12},
