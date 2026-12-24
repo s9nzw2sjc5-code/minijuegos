@@ -292,11 +292,13 @@ function brocha(x,y){if(!dentro(x,y))return;const k=K(x,y),i=E.cam.indexOf(k);if
 // ---------- Dedos ----------
 const PT=new Map();let ini=null,pin=0,pinta=0;
 const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
-cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,xy(e));if(PT.size===2){const[a,b]=[...PT.values()];pin=Math.hypot(a[0]-b[0],a[1]-b[1]);ini=null;pinta=0;return;}if(PT.size>1)return;const[x,y]=xy(e);ini={x,y,m:0};const c=casilla(...mundo(x,y));if(PON&&PON.k==='camino'){pinta=1;brocha(...c);}else if(PON){const[tw,th]=dimk(PON.k,1,PON.r);ini.ll=c[0]>=PON.x-1&&c[0]<=PON.x+tw&&c[1]>=PON.y-1&&c[1]<=PON.y+th;ini.d=[c[0]-PON.x,c[1]-PON.y];}});
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary)PT.clear();try{cv.setPointerCapture(e.pointerId)}catch(_){}PT.set(e.pointerId,xy(e));if(PT.size===2){const[a,b]=[...PT.values()];pin=Math.hypot(a[0]-b[0],a[1]-b[1]);ini=null;pinta=0;return;}if(PT.size>1)return;const[x,y]=xy(e);ini={x,y,m:0};const c=casilla(...mundo(x,y));if(PON&&PON.k==='camino'){pinta=1;brocha(...c);}else if(PON){const[tw,th]=dimk(PON.k,1,PON.r);ini.ll=c[0]>=PON.x-1&&c[0]<=PON.x+tw&&c[1]>=PON.y-1&&c[1]<=PON.y+th;ini.d=[c[0]-PON.x,c[1]-PON.y];}});
 cv.addEventListener('pointermove',e=>{const o=PT.get(e.pointerId);if(!o)return;const p=xy(e);PT.set(e.pointerId,p);if(PT.size===2){const[a,b]=[...PT.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;acerca(d/(pin||d),mx,my);pin=d;cx-=(p[0]-o[0])/2/zo;cy-=(p[1]-o[1])/2/zo;lim();return;}if(!ini&&!pinta)return;
  if(pinta){const n=Math.ceil(Math.hypot(p[0]-o[0],p[1]-o[1])/8);for(let i=1;i<=n;i++)brocha(...casilla(...mundo(o[0]+(p[0]-o[0])*i/n,o[1]+(p[1]-o[1])*i/n)));return;}
  ini.m=Math.max(ini.m,Math.hypot(p[0]-ini.x,p[1]-ini.y));if(ini.m<7)return;if(ini.ll){const c=casilla(...mundo(...p)),x=c[0]-ini.d[0],y=c[1]-ini.d[1];if(x!==PON.x||y!==PON.y){PON.x=x;PON.y=y;textoPon();}return;}cx-=(p[0]-o[0])/zo;cy-=(p[1]-o[1])/zo;lim();});
-const suelta=e=>{if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(PT.size)return;if(ini&&ini.m<7&&e.type==='pointerup'&&!pinta)toque(ini.x,ini.y);ini=null;pinta=0;};
+const suelta=e=>{if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(PT.size){if(PT.size===1){const[x,y]=[...PT.values()][0];ini={x,y,m:99};}return;}if(ini&&ini.m<7&&e.type==='pointerup'&&!pinta)toque(ini.x,ini.y);ini=null;pinta=0;};
+// Si el móvil no avisa de que se ha levantado un dedo, que no se quede pegado
+const sueltaTodo=()=>{PT.clear();ini=null;pinta=0;};for(const k of['touchend','touchcancel'])addEventListener(k,e=>{if(!e.touches.length)setTimeout(()=>{if(PT.size)sueltaTodo();},0);},{passive:true});addEventListener('blur',sueltaTodo);
 cv.addEventListener('pointerup',suelta);cv.addEventListener('pointercancel',suelta);
 function acerca(f,x,y){const a=mundo(x,y);zo*=f;lim();const b=mundo(x,y);cx+=a[0]-b[0];cy+=a[1]-b[1];lim();}
 cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=xy(e);acerca(Math.exp(-e.deltaY*.0015),x,y);},{passive:false});
@@ -399,7 +401,7 @@ function tic(dt){const n=Math.max(1,Math.ceil(dt/.1));for(let i=0;i<n;i++)vive(d
 function bucle(t){requestAnimationFrame(bucle);const dt=Math.min(.06,(t-ult)/1000||0);ult=t;if(document.hidden||!W||!cv.clientWidth||!E)return;T+=dt;const quieto=$('modos').classList.contains('on')||$('dia').classList.contains('on')||$('hoja').classList.contains('on')||PON&&PON.k!=='camino';if(vel&&!quieto)tic(dt*vel);
  for(const f of FX_)f.v+=dt*(f.t==='txt'?.9:f.t==='pol'?1.500:1);FX_=FX_.filter(f=>f.v<(f.t==='pol'?1:1.200));dibuja();lente();ta+=dt;tg+=dt;if(ta>.4){ta=0;ui();revisa();}if(tg>8){tg=0;guarda();}}
 new ResizeObserver(mideC).observe(cv);mideC();
-addEventListener('message',e=>{if(e.data==='pause')guarda();});addEventListener('pagehide',guarda);document.addEventListener('visibilitychange',()=>{if(document.hidden)guarda();});
+addEventListener('message',e=>{if(e.data==='pause'){guarda();sueltaTodo();}});addEventListener('pagehide',guarda);document.addEventListener('visibilitychange',()=>{if(document.hidden){guarda();sueltaTodo();}});
 {const m=LS.get('aldeaModo');if(m&&carga(m))entra(m);else{E=nueva('cap');sinG=1;mapa();const c=pr(O+16,O+17);cx=c[0];cy=c[1];zo=.9;ui();modos();}}
 $('modos').addEventListener('click',()=>{if(sinG){sinG=0;E=null;}},true);
 requestAnimationFrame(bucle);
