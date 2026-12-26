@@ -86,8 +86,8 @@ JUEGOS.pasos={titulo:'Paso a paso',ronda(){
 /* Cada cosa a su sitio */
 const DUDOSO={cuchillo:C_HER,tomate:C_FRU,pepino:C_FRU,pimiento:C_FRU}; // no sale si está también esa caja
 let cajaSet=null;
-JUEGOS.sitio={titulo:'Cada cosa a su sitio',ronda(){
-  const nc=E([2,2,3,3,3,4,4,5,5,6]),nCosas=E([1,1,1,2,2,2,3,3,3,3],[4,4,5,6,6]);
+JUEGOS.sitio={titulo:'Cada cosa a su sitio',larga:1,ronda(){
+  const nc=E([2,2,3,3,3,4,4,5,5,6]),nCosas=modo==='hoy'?E([3],[4]):E([1,1,1,2,2,2,3,3,3,3],[4,4,5,6,6]);
   if(rSeg===0||!cajaSet)cajaSet=nc>=3&&nc<=4&&Math.random()<.35?CAJAS_COLOR:CAJAS[rnd(CAJAS.length)];
   const cajas=cajaSet.slice(0,nc),color=!!cajas[0].c;
   const lista=pick(cajas.flatMap(c=>c.l.filter(x=>x.e!==c.e&&!cajas.includes(DUDOSO[x.e])).map(x=>({x,c}))),nCosas);
