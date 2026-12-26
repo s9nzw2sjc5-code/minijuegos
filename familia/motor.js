@@ -13,7 +13,7 @@ function pintarAjustes(){
     document.querySelectorAll(id+' button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===+S[k]));
   });
   $('#sNom').value=S.nom||'';$('#sMuj').value=S.muj||'';$('#sHom').value=S.hom||'';
-  $('#hola').textContent=S.nom?('¡Hola, '+S.nom+'!'):'¡Hola!';
+  $('#hola').textContent='¡Hola, '+(S.nom||'Papá')+'!';
 }
 [['#sVoz','voz'],['#sSon','son']].forEach(([id,k])=>{
   document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{S[k]=+b.dataset.v;guardar();pintarAjustes();});
