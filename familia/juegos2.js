@@ -89,10 +89,38 @@ JUEGOS.contar={titulo:'Contar',ronda(){
 /* Monedas y billetes (en céntimos) */
 const euros=c=>c%100?`${Math.floor(c/100)},${String(c%100).padStart(2,'0')}\u00a0€`:`${c/100}\u00a0€`;
 const eurosVoz=c=>{const e=Math.floor(c/100),r=c%100,E1=e?(e===1?'un euro':e+' euros'):'';return E1+(e&&r?' con ':'')+(r?r+' céntimos':'');};
+/* Billetes y monedas dibujados. Se inspiran en los de verdad (color, tamaño, puerta de cada época) pero no son copias. */
+const estrellas=(n,cx,cy,r,s,f)=>[...Array(n)].map((_,i)=>{const a=i*2*Math.PI/n;let d='';for(let k=0;k<10;k++){const b=k*Math.PI/5-Math.PI/2,q=k%2?s*.42:s;d+=(k?'L':'M')+(cx+r*Math.sin(a)+q*Math.cos(b)).toFixed(1)+' '+(cy-r*Math.cos(a)+q*Math.sin(b)).toFixed(1);}return`<path d="${d}z" fill="${f}"/>`;}).join('');
+const BILLETE={ // o = tono oscuro, m = medio, c = claro, w = ancho
+  500:{o:'#46534F',m:'#8FA39B',c:'#E4EAE5',w:1.8,puerta:'<path d="M0 98V34h12v64M34 98V34h12v64M68 98V34h12v64" /><path d="M-6 34h92v-8H-6zM-6 26L40 4l46 22z"/><path d="M-6 98h92v6H-6z"/>'},
+  1000:{o:'#8E2A25',m:'#E0705F',c:'#FBDDD4',w:1.88,puerta:'<path d="M0 104V44a40 40 0 0 1 80 0v60H68V46a28 28 0 0 0-56 0v58z"/><path d="M18 104V48a22 22 0 0 1 44 0v56h-8V49a14 14 0 0 0-28 0v55z"/><path d="M-6 44h16v6H-6zM70 44h16v6H70z"/>'},
+  2000:{o:'#1C3F86',m:'#5C8FD6',c:'#D6E6FA',w:1.96,puerta:'<path d="M0 104V46Q4 16 40 0q36 16 40 46v58h-9V48Q68 24 40 11 12 24 9 48v56z"/><path d="M36 14h8v90h-8z"/><path d="M9 62h62v5H9zM9 84h62v5H9z"/><path d="M22 34h4v70h-4zM54 34h4v70h-4z"/>'},
+  5000:{o:'#8A4100',m:'#EE9A3E',c:'#FDE8C8',w:2.04,puerta:'<path d="M-4 104V20h12v84M72 104V20h12v84"/><path d="M-10 20h100v-7H-10zM-4 13Q40-14 84 13z"/><path d="M14 104V52a26 26 0 0 1 52 0v52h-7V53a19 19 0 0 0-38 0v51z"/><path d="M36 26h8v8h-8z"/>'},
+};
+function billeteSvg(c){
+  const b=BILLETE[c],n=c/100,id='b'+c;let on='';
+  for(let k=0;k<11;k++){let d='';for(let x=0;x<=280;x+=10)d+=(x?'L':'M')+x+' '+(18+k*12+9*Math.sin(x/26+k*.55)).toFixed(1);on+=`<path d="${d}"/>`;}
+  return`<svg viewBox="0 0 280 150" aria-hidden="true"><defs><linearGradient id="${id}"><stop offset="0" stop-color="${b.c}"/><stop offset=".3" stop-color="${b.c}"/><stop offset=".62" stop-color="${b.m}"/><stop offset="1" stop-color="${b.c}"/></linearGradient><linearGradient id="plata" x2=".4" y2="1"><stop offset="0" stop-color="#F7F9FB"/><stop offset=".35" stop-color="#B9C3CF"/><stop offset=".55" stop-color="#EEF3F7"/><stop offset=".8" stop-color="#A9B6C6"/><stop offset="1" stop-color="#E9EEF3"/></linearGradient><clipPath id="c${id}"><rect width="280" height="150" rx="6"/></clipPath></defs>
+<g clip-path="url(#c${id})"><path d="M0 0h280v150H0z" fill="url(#${id})"/><g fill="none" stroke="${b.o}" stroke-opacity=".17" stroke-width="1.2">${on}</g>
+<path d="M150 0h92v150h-92z" fill="#fff" fill-opacity=".28"/><g transform="translate(157 30)" fill="${b.o}">${b.puerta}</g>
+${estrellas(12,197,82,62,5,'#FFE27A')}
+<path d="M248 0h22v150h-22z" fill="url(#plata)"/><g fill="${b.o}" fill-opacity=".6" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle"><text x="259" y="32" font-size="19">€</text><text x="259" y="82" font-size="${n>9?15:19}">${n}</text><text x="259" y="132" font-size="19">€</text></g>
+<rect x="10" y="10" width="36" height="24" rx="2" fill="#1B3F94"/>${estrellas(12,28,22,8,2.1,'#FFD94A')}
+<text x="54" y="29" font-family="system-ui,sans-serif" font-size="19" font-weight="800" letter-spacing="1.5" fill="${b.o}">EURO</text>
+<text x="${n>9?74:72}" y="122" text-anchor="middle" font-family="system-ui,sans-serif" font-size="98" font-weight="800" letter-spacing="-4" fill="${b.o}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${n}</text>
+<rect x="1" y="1" width="278" height="148" rx="5.500" fill="none" stroke="${b.o}" stroke-opacity=".65" stroke-width="2"/></g></svg>`;}
+function monedaSvg(c){
+  const euro=c>=100,n=euro?c/100:c,oro=['#F6DE92','#D9AE45','#9A7420'],pl=['#F7F8F9','#C9CED4','#8A929C'],fuera=c===200?pl:oro,dentro=c===100?pl:oro,id='m'+c;
+  const g=(k,p)=>`<radialGradient id="${id}${k}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${p[0]}"/><stop offset=".6" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></radialGradient>`;
+  let canto='';if(!euro)for(let k=0;k<(c===20?7:36);k++){const a=k*2*Math.PI/(c===20?7:36);canto+=`<circle cx="${(50+48.5*Math.sin(a)).toFixed(1)}" cy="${(50-48.5*Math.cos(a)).toFixed(1)}" r="${c===20?3:1.6}" fill="#8A6618" fill-opacity=".75"/>`;}
+  return`<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${g('f',fuera)}${g('d',dentro)}</defs><circle cx="50" cy="50" r="49" fill="url(#${id}f)" stroke="${fuera[2]}" stroke-width="1.500"/>${canto}
+${euro?`<circle cx="50" cy="50" r="35" fill="url(#${id}d)" stroke="${dentro[2]}" stroke-width="1.200"/>`:`<circle cx="50" cy="50" r="42" fill="none" stroke="#8A6618" stroke-opacity=".5" stroke-width="1.200"/>`}
+${euro?estrellas(12,50,50,42,3.6,fuera[2]):''}
+<g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" fill="#2B2208" stroke="#fff" stroke-opacity=".55" stroke-width="2.500" paint-order="stroke">${euro?`<text x="50" y="65" font-size="42">${n}<tspan font-size="26" dx="2">€</tspan></text>`:`<text x="50" y="59" font-size="46" letter-spacing="-1">${n}</text><text x="50" y="80" font-size="19">cts</text>`}</g></svg>`;}
 function dinero(c,u){
-  if(c>=500){const b=el('div','billete',c/100+' €');b.style.cssText=`width:${u*1.9}px;height:${u*1.02}px;font-size:${u*.42}px;background:${{500:'#C9CDC6',1000:'#F0A79A',2000:'#9DBCE8',5000:'#F5C08A'}[c]}`;return b;}
-  const t={200:1,100:.9,50:.94,20:.86,10:.76}[c],oro='#E3BC55',pl='#D3D6DA',m=el('div','moneda',c>=100?c/100+' €':c+'<small style="font-size:max(.55em,14px)">&nbsp;cts</small>');
-  m.style.cssText=`width:${u*t}px;height:${u*t}px;font-size:${u*(c>=100?.36:.3)}px;background:${c===200?`radial-gradient(${oro} 58%,${pl} 60%)`:c===100?`radial-gradient(${pl} 58%,${oro} 60%)`:oro}`;return m;
+  const bil=c>=500,b=el('div',bil?'billete':'moneda',bil?billeteSvg(c):monedaSvg(c)),w=bil?u*BILLETE[c].w:u*{200:1,100:.92,50:.95,20:.88,10:.8}[c];
+  b.setAttribute('role','img');b.setAttribute('aria-label',bil?'Billete de '+c/100+' euros':c>=100?'Moneda de '+c/100+(c===100?' euro':' euros'):'Moneda de '+c+' céntimos');
+  b.style.cssText=`width:${w}px;height:${bil?w*150/280:w}px`;return b;
 }
 // Experto: pagar algo y calcular la vuelta
 function vueltas(){
@@ -121,10 +149,10 @@ const HORAS=['','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve
 const MIN={0:' en punto',5:' y cinco',10:' y diez',15:' y cuarto',20:' y veinte',25:' y veinticinco',30:' y media',35:' menos veinticinco',40:' menos veinte',45:' menos cuarto',50:' menos diez',55:' menos cinco'};
 const horaTxt=(h,m)=>{const x=m>30?h%12+1:h;return(x===1?'La ':'Las ')+HORAS[x]+MIN[m];};
 function relojSvg(h,m){let s='';
-  for(let i=1;i<=60;i++){const a=i*Math.PI/30,r=i%5?92:89;s+=`<line x1="${100+95*Math.sin(a)}" y1="${100-95*Math.cos(a)}" x2="${100+r*Math.sin(a)}" y2="${100-r*Math.cos(a)}" stroke="#1E2B45" stroke-width="${i%5?1.2:3}"/>`;}
-  for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${100+75*Math.sin(a)}" y="${100-75*Math.cos(a)+7}" text-anchor="middle" font-size="21" font-weight="800" fill="#1E2B45">${i}</text>`;}
+  for(let i=1;i<=60;i++){const a=i*Math.PI/30,r=i%5?92:89;s+=`<line x1="${100+95*Math.sin(a)}" y1="${100-95*Math.cos(a)}" x2="${100+r*Math.sin(a)}" y2="${100-r*Math.cos(a)}" stroke="#14264A" stroke-width="${i%5?1.2:3}"/>`;}
+  for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${100+75*Math.sin(a)}" y="${100-75*Math.cos(a)+7}" text-anchor="middle" font-size="21" font-weight="800" fill="#14264A">${i}</text>`;}
   const mano=(g,l,w,c)=>`<line x1="100" y1="100" x2="${100+l*Math.sin(g*Math.PI/180)}" y2="${100-l*Math.cos(g*Math.PI/180)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-  return`<svg class="reloj" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#1E2B45" stroke-width="5"/>${s}${mano(h*30+m/2,42,10,'#1E2B45')}${mano(m*6,62,6,'#C62828')}<circle cx="100" cy="100" r="7" fill="#1E2B45"/></svg>`;}
+  return`<svg class="reloj" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#14264A" stroke-width="5"/>${s}${mano(h*30+m/2,42,10,'#14264A')}${mano(m*6,62,6,'#C62828')}<circle cx="100" cy="100" r="7" fill="#14264A"/></svg>`;}
 JUEGOS.hora={titulo:'¿Qué hora es?',ronda(){
   const ms=E([[0],[0],[0],[0,30],[0,30],[0,30,15],[15,30,45],[15,45,10,20],[5,10,20,25,40,50],[5,10,20,25,35,40,50,55]]),mas=dif()>1&&Math.random()<.6?E([[30,'media hora']],[[[30,'media hora'],[60,'una hora']],[[15,'un cuarto de hora'],[30,'media hora'],[120,'dos horas']],[[20,'veinte minutos'],[45,'tres cuartos de hora'],[90,'una hora y media']]]):null;
   const h=elige('hora',[...Array(12).keys()].map(i=>i+1),x=>x),m=ms[rnd(ms.length)],q=mas&&mas[rnd(mas.length)],fin=h*60+m+(q?q[0]:0),h2=(Math.floor(fin/60)-1)%12+1,m2=fin%60,bien=horaTxt(h2,m2),s=new Set([bien]);if(q)s.add(horaTxt(h,m));

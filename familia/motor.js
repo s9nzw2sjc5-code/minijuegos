@@ -69,6 +69,7 @@ const ponerNivel=(k,v,m=MODO)=>poner('fam-niv-'+m+'-'+k,Math.max(1,Math.min(NIVE
 ['quees','parejas','pasos','sitio','busca','puzzle','donde','tubos'].forEach(k=>{const v=+leer('fam-niv-'+k,0);if(v>1&&leer('fam-niv-facil-'+k,null)===null)ponerNivel(k,(v-1)*2+1,'facil');});
 
 let G=null,ronda=0,pistaT=null,pistaFn=null,ocupado=false,gen=0;
+let peso=1; // cuánto cuenta cada fallo para subir o bajar de nivel (menos si hay muchas piezas)
 let K=null,plan=[],seg=0,rSeg=0,err=0,cambios=[],total=0,modo='uno';
 const nv=()=>nivelDe(K);
 const dif=()=>{const m=MODOS[MODO];return m.a+(m.b-m.a)*(nv()-1)/(NIVELES-1);};
@@ -89,7 +90,9 @@ function rejilla(caja,n,prop=1,tope=240){
   for(let c=1;c<=n;c++){const f=Math.ceil(n/c),w=(W-gap*(c-1))/c,h=(H-gap*(f-1))/f-6;
     const alto=Math.min(h,w/prop,tope),huecos=c*f-n,nota=alto*(1-.06*huecos);if(!mejor||nota>mejor.nota+.5)mejor={c,f,w,h,alto,nota};}
   const alto=Math.floor(prop===1?mejor.alto:Math.min(mejor.h,tope)),ancho=Math.floor(prop===1?mejor.alto:Math.min(mejor.w,alto*prop*1.5));
-  caja.style.gridTemplateColumns=`repeat(${mejor.c},${ancho}px)`;caja.style.gridAutoRows=alto+'px';
+  // columnas de media casilla: así la última fila, si no se llena, queda centrada
+  caja.style.gridTemplateColumns=`repeat(${mejor.c*2},${(ancho-gap)/2}px)`;caja.style.gridAutoRows=alto+'px';
+  const enUltima=n-mejor.c*(mejor.f-1);[...caja.children].forEach((e,i)=>e.style.gridColumn=(i===n-enUltima?mejor.c-enUltima+1+' / ':'')+'span 2');
   caja.querySelectorAll('.emo').forEach(e=>e.style.fontSize=Math.floor(Math.min(ancho,alto)*(e.dataset.p||.8))+'px');
   return{ancho,alto};
 }
@@ -115,12 +118,12 @@ function elige(k,l,id=x=>x.e||x){const v=VISTO[k]||(VISTO[k]=[]);let o=l.filter(
 /* ---------- Partida ---------- */
 const RONDAS=5;
 // En difícil y experto las partidas son más largas
-const rondasDe=k=>{const r=JUEGOS[k].rondas,m=MODOS[MODO];return r===2?(m.rondas?3:2):r?(m.cortas||r):(m.rondas||RONDAS);};
-function puntos(){const d=$('#dots');d.innerHTML='';d.appendChild(el('b','',MODOS[MODO].n+' · nivel '+nv()));for(let i=0;i<total;i++)d.appendChild(el('i',i<ronda?'ok':''));}
+const rondasDe=k=>{if(JUEGOS[k].partida)return JUEGOS[k].partida[MODO];const r=JUEGOS[k].rondas,m=MODOS[MODO];return r===2?(m.rondas?3:2):r?(m.cortas||r):(m.rondas||RONDAS);};
+function puntos(){const d=$('#dots');d.innerHTML='';d.appendChild(el('b','',MODOS[MODO].n+', nivel '+nv()));for(let i=0;i<total;i++)d.appendChild(el('i',i<ronda?'ok':''));}
 function quitarPista(){clearTimeout(pistaT);document.querySelectorAll('.pista').forEach(e=>e.classList.remove('pista'));}
 function mostrarPista(){const e=pistaFn&&pistaFn();if(!e)return false;quitarPista();e.classList.add('pista');decir('Mira aquí.',false);return true;}
 function armarPista(){quitarPista();$('#pbtn').disabled=!pistaFn;if(!pistaFn)return;if(MODOS[MODO].pista)pistaT=setTimeout(mostrarPista,MODOS[MODO].pista);}
-$('#pbtn').onclick=()=>{if(ocupado)return;if(mostrarPista())err+=2;};
+$('#pbtn').onclick=()=>{if(ocupado)return;if(mostrarPista())err+=2*peso;};
 function sacudir(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');}
 document.addEventListener('pointerdown',ev=>{if(G&&!ev.target.closest('#pbtn'))armarPista();},true);
 function preguntar(t,voz){$('#ask').textContent=t;decir(voz||t);}
@@ -144,12 +147,12 @@ function cerrarSeg(){
   if(err<=p.r*1.2){const n=Math.min(NIVELES,L+(err===0&&modo==='uno'?2:1));cambios.push({t,sube:L<NIVELES,tope:L===NIVELES,n});ponerNivel(p.k,n);} // sin ningún fallo, sube dos
   else if(err>=p.r*3&&L>1){ponerNivel(p.k,L-1);cambios.push({t,baja:true,n:L-1});}
 }
-function pintarRonda(){quitarPista();pistaFn=null;ocupado=false;msg('');stage.innerHTML='';stage.className='stage';G.ronda();armarPista();}
+function pintarRonda(){quitarPista();pistaFn=null;ocupado=false;peso=1;msg('');stage.innerHTML='';stage.className='stage';G.ronda();armarPista();}
 function siguiente(){
   quitarPista();pistaFn=null;
   if(rSeg>=plan[seg].r){cerrarSeg();seg++;rSeg=0;err=0;}
   if(seg>=plan.length){fin();return;}
-  K=plan[seg].k;G=JUEGOS[K];$('#ttl').textContent=G.titulo;puntos();pintarRonda();
+  K=plan[seg].k;G=JUEGOS[K];$('#ttl').textContent=G.titulo;document.body.dataset.s=SECCIONES.find(s=>s.j.includes(K)).s;puntos();pintarRonda();
 }
 // si se gira la tablet, la ronda se vuelve a pintar a la nueva medida
 let anchoAntes=innerWidth;
@@ -163,8 +166,8 @@ function fin(){
   const frases=['Lo has hecho estupendamente','¡Qué bien se te da!','¡Fenomenal!','¡Muy bien, de verdad!'];
   let f=frases[rnd(frases.length)];
   const sube=cambios.filter(c=>c.sube),baja=cambios.filter(c=>c.baja),tope=cambios.some(c=>c.tope);
-  if(sube.length)f+=modo==='uno'?'. ¡Has subido al nivel '+sube[0].n+'!':'. ¡Has subido de nivel en '+sube.map(c=>c.t).join(', ')+'!';
-  else if(baja.length)f+='. La próxima vez será un poco más fácil.';
+  if(sube.length)f=f.replace(/([^!])$/,'$1.')+(modo==='uno'?' ¡Has subido al nivel '+sube[0].n+'!':' ¡Has subido de nivel en '+sube.map(c=>c.t).join(', ')+'!');
+  else if(baja.length)f=f.replace(/([^!])$/,'$1.')+' La próxima vez será un poco más fácil.';
   const k0=plan[0].k,seguir=()=>empezar(modo==='hoy'?'hoy':k0);
   const otra=$('#otra'),auto=$('#finAuto'),sm=$('#subeModo');auto.textContent='';sm.style.display='none';
   if(modo==='uno'){
@@ -176,9 +179,9 @@ function fin(){
       const g=gen,tick=()=>{if(g!==gen||!$('#fin').classList.contains('on'))return;n--;if(n<=0){seguir();return;}auto.textContent='Seguimos solos en '+n+' segundos…';setTimeout(tick,1000);};
       setTimeout(tick,1000);}
   }else otra.textContent='Otra sesión';
-  $('#finTxt').textContent=f;ver('fin');decir('¡Muy bien hecho! '+f);
+  document.body.dataset.s='palabras';$('#finTxt').textContent=f;ver('fin');decir('¡Muy bien hecho! '+f);
   otra.onclick=seguir;
 }
-function volver(){gen++;quitarPista();G=null;pistaFn=null;try{speechSynthesis.cancel();}catch(_){}pintarHome();ver('home');}
+function volver(){gen++;quitarPista();G=null;pistaFn=null;try{speechSynthesis.cancel();}catch(_){}document.body.dataset.s='palabras';pintarHome();ver('home');}
 $('#back').onclick=volver;$('#inicio').onclick=volver;
 $('#say').onclick=()=>decir(ultimaFrase);

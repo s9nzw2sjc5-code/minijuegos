@@ -54,7 +54,12 @@ const CAJAS_COLOR=[
   {t:'Verde',c:'#43A047',l:deId('brocoli pepino pera arbol pimiento')},
   {t:'Azul',c:'#1E63D6',l:deId('camiseta gorra pantalon paraguas')},
 ];
-const PUZZLES='casa vaca girasol sandia coche gallo taza manzana pez arbol perro bicicleta gato caballo radio autobus oveja pajaro telefono reloj'.split(' ').map((k,i)=>[k,['#BFE3FF','#CFEFC4','#FFE2B8','#E5E1FF'][i%4],TODO.find(x=>x.e===k).a]);
+/* Puzzles: paisajes (img/pa-*.webp, cuadradas). Los autores están en CREDITOS.md */
+const PUZZLES=Object.entries({alhambra:'la Alhambra, con Sierra Nevada detrás',comares:'la Alhambra, en Granada',mirador:'la Alhambra, vista desde San Nicolás',
+  cascada:'una cascada en la montaña',montanas:'un río entre montañas',tranvias:'el tranvía de Lisboa',calle:'una calle empedrada',acantilado:'un pueblo sobre el mar',otono:'un parque en otoño',bosque:'un camino por el bosque',
+  cala:'una playa entre montañas',cueva:'el mar visto desde una cueva',nieve:'una montaña nevada',sierra:'un sendero en la sierra',lago:'un lago tranquilo',ovejas:'un pastor con sus ovejas',embarcadero:'un embarcadero al atardecer',
+  arroyo:'un arroyo en el bosque',canal:'un canal con barcas',pueblo:'un pueblo blanco con molinos',velero:'un barco de vela',fiordo:'un río entre acantilados',rocas:'un valle de rocas rojas',valle:'un valle entre montañas',
+  tulipanes:'un campo de tulipanes',tren:'la vía del tren',pisa:'la torre de Pisa',salto:'un salto de agua'}).map(([k,a])=>['pa-'+k,a]);
 const ESCENAS=[
   {f:'linear-gradient(#BFE3FF 0 30%,#A8DB8F 30%)',l:ANIMALES},
   {f:'linear-gradient(#FFF1D6 0 55%,#E9C9A0 55%)',l:[...COCINA,...COMIDA]},
