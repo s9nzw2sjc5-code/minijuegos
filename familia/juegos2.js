@@ -10,7 +10,7 @@ const deCasa=t=>(t||'').split(',').map(x=>x.trim().slice(0,14)).filter(Boolean);
 JUEGOS.nombres={titulo:'Nombres',ronda(){
   const d=dif(),k=elige('nombres',['mujer','hombre','mujer2','hombre2','ciudad2',...Object.keys(PALABRAS).filter(x=>x!=='mujer'&&x!=='hombre')]).replace('2','');
   const P1=PALABRAS[k],casa=k==='mujer'?deCasa(S.muj):k==='hombre'?deCasa(S.hom):[];
-  const cuantas=E([4,4,6,6,6,8,8,9,12,12]);let nb=E([1,2,2,2,3,3,3,4,4,5]);
+  const cuantas=Math.min(movil()?12:16,E([4,4,6,6,6,8,8,9,12,12],[12,15,15,16,16])),todos=d>1;let nb=E([1,2,2,2,3,3,3,4,4,5],[5,5,6,6,7]);
   let q=P1.q,buenas,malas;
   const letra=d>.62&&P1.l.length>20&&Math.random()<.5;
   if(letra){
@@ -24,13 +24,13 @@ JUEGOS.nombres={titulo:'Nombres',ronda(){
     malas=malas.filter(x=>!P1.l.includes(x)&&!casa.includes(x));
   }
   nb=buenas.length;const lista=shuffle([...buenas,...pick(malas,cuantas-nb)]);
-  preguntar(nb===1?'¿Cuál es '+({mujer:'un nombre de mujer',hombre:'un nombre de hombre',ciudad:'una ciudad de España',flor:'una flor',oficio:'un oficio',comida:'una comida',color:'un color',mueble:'un mueble'})[k]+'?':'Toca '+NUM[nb]+' '+q);
+  preguntar(nb===1?'¿Cuál es '+({mujer:'un nombre de mujer',hombre:'un nombre de hombre',ciudad:'una ciudad de España',flor:'una flor',oficio:'un oficio',comida:'una comida',color:'un color',mueble:'un mueble'})[k]+'?':'Toca '+(todos?(/^(flores|ciudades|comidas)/.test(q)?'todas las ':'todos los '):NUM[nb]+' ')+q);
   const caja=el('div','rej');stage.appendChild(caja);let quedan=nb;
   const bs=lista.map(x=>{const b=el('button','opt txt',esc(x));b._ok=buenas.includes(x);caja.appendChild(b);
     b.onclick=()=>{if(ocupado||b.classList.contains('bien'))return;
       if(b._ok){b.classList.add('bien');quedan--;quitarPista();
         if(!quedan)rondaHecha('¡Muy bien! '+buenas.join(', ')+'.');
-        else{tono([[660,.15]]);const t='¡Sí! '+x+'. '+(quedan===1?'Queda uno.':'Quedan '+quedan+'.');msg(t,true);decir(t,false);armarPista();}}
+        else{tono([[660,.15]]);const t='¡Sí! '+x+'. '+(todos?'Todavía hay más.':quedan===1?'Queda uno.':'Quedan '+quedan+'.');msg(t,true);decir(t,false);armarPista();}}
       else{b.classList.add('no');fallo(b,x+' no. Busca otro.');}};return b;});
   rejilla(caja,lista.length,2.6,130);ajusta(bs,42);
   pistaFn=()=>bs.find(b=>b._ok&&!b.classList.contains('bien'));
@@ -39,7 +39,7 @@ JUEGOS.nombres={titulo:'Nombres',ronda(){
 /* Refranes y canciones */
 JUEGOS.refranes={titulo:'Refranes',ronda(){
   const cancion=Math.random()<.25,l=cancion?CANCIONES:REFRANES,r=elige(cancion?'can':'ref',l,x=>x.a);
-  const alReves=!cancion&&dif()>.7&&Math.random()<.45,ops=[r,...pick(l.filter(x=>x!==r),nOps()-1)];
+  const alReves=!cancion&&dif()>.7&&Math.random()<(dif()>1?.65:.45),ops=[r,...pick(l.filter(x=>x!==r),dif()>1?E([0],movil()?[3,4]:[3,4,4,5,5]):nOps()-1)];
   preguntar(cancion?'¿Cómo sigue la canción?':alReves?'¿Cómo empieza el refrán?':'¿Cómo termina el refrán?',(cancion?'¿Cómo sigue la canción? ':alReves?'¿Cómo empieza el refrán que termina así? ':'¿Cómo termina el refrán? ')+(alReves?r.b:r.a));
   stage.appendChild(el('div','cartel',alReves?'… '+r.b:r.a+' …'));
   respuestas(shuffle(ops).map(o=>({h:alReves?o.a.replace(/,$/,''):o.b,ok:o===r})),{prop:4.4,tope:120,max:36,bien:r.a+' '+r.b+'.',mal:'Ese es de otro. Prueba otra vez.'});
@@ -48,8 +48,8 @@ JUEGOS.refranes={titulo:'Refranes',ronda(){
 /* Forma la palabra */
 const CORTAS=TODO.filter(x=>x.n.length<=8&&!x.n.includes(' '));
 JUEGOS.palabra={titulo:'Forma la palabra',ronda(){
-  const max=E([5,5,6,6,7,5,6,6,7,8]),o=elige('palabra',CORTAS.filter(x=>x.n.length<=max)),w=[...o.n.toUpperCase()];
-  const nh=Math.min(w.length,E([1,1,1,2,2,3,99,99,99,99])),extra=E([2,2,3,2,3,2,0,1,2,4]);
+  const max=E([5,5,6,6,7,5,6,6,7,8],movil()?[8]:[8,9,10,14]),o=elige('palabra',(max>8?TODO:CORTAS).filter(x=>x.n.length<=max&&(dif()<=1||x.n.length>5))),w=[...o.n.toUpperCase()];
+  const nh=Math.min(w.length,E([1,1,1,2,2,3,99,99,99,99])),extra=E([2,2,3,2,3,2,0,1,2,4],movil()?[4]:[5,5,6,7]);
   const huecos=(nh===w.length?[...w.keys()]:pick([...w.keys()].slice(1),Math.min(nh,w.length-1))).sort((a,b)=>a-b);
   preguntar(nh===1?'¿Qué letra falta?':nh===w.length?'Escribe la palabra':'¿Qué letras faltan?');
   const big=el('div','emo big pop',pic(o.e));big.style.fontSize=movil()?'min(28vw,16vh)':'min(26vw,22vh)';stage.appendChild(big);const tumbado=baja();if(tumbado){stage.classList.add('lado','palabra');big.style.fontSize='34vh';}
@@ -72,8 +72,8 @@ function cercanos(v,n,pasos,min=1){const s=new Set([v]);let k=0;while(s.size<n&&
 
 /* Contar */
 JUEGOS.contar={titulo:'Contar',ronda(){
-  const top=E([3,4,5,6,7,8,9,10,11,12]),n=elige('contar',[...Array(Math.min(top-1,6)).keys()].map(i=>top-i),x=>x),x=elige('contarx',TODO);
-  const sobra=dif()>.55?E([0,0,0,0,0,2,3,4,5,6]):0,resto=pick(TODO.filter(y=>y!==x),Math.min(3,sobra));
+  const top=Math.min(movil()?14:24,E([3,4,5,6,7,8,9,10,11,12],[14,16,18,21,24])),n=elige('contar',[...Array(Math.min(top-1,6)).keys()].map(i=>top-i),x=>x),x=elige('contarx',TODO);
+  const sobra=dif()>.55?Math.min(movil()?8:14,E([0,0,0,0,0,2,3,4,5,6],[8,9,10,12,14])):0,resto=pick(TODO.filter(y=>y!==x),Math.min(dif()>1?5:3,sobra));
   preguntar(sobra?'¿Cuántos hay como este?':'¿Cuántos hay?');
   if(sobra)stage.appendChild(el('div','model',emo(x)));
   const caja=el('div','rej');stage.appendChild(caja);const ops=el('div');
@@ -87,16 +87,26 @@ JUEGOS.contar={titulo:'Contar',ronda(){
 }};
 
 /* Monedas y billetes (en céntimos) */
-const euros=c=>c%100?`${Math.floor(c/100)},${String(c%100).padStart(2,'0')} €`:`${c/100} €`;
+const euros=c=>c%100?`${Math.floor(c/100)},${String(c%100).padStart(2,'0')}\u00a0€`:`${c/100}\u00a0€`;
 const eurosVoz=c=>{const e=Math.floor(c/100),r=c%100,E1=e?(e===1?'un euro':e+' euros'):'';return E1+(e&&r?' con ':'')+(r?r+' céntimos':'');};
 function dinero(c,u){
   if(c>=500){const b=el('div','billete',c/100+' €');b.style.cssText=`width:${u*1.9}px;height:${u*1.02}px;font-size:${u*.42}px;background:${{500:'#C9CDC6',1000:'#F0A79A',2000:'#9DBCE8',5000:'#F5C08A'}[c]}`;return b;}
   const t={200:1,100:.9,50:.94,20:.86,10:.76}[c],oro='#E3BC55',pl='#D3D6DA',m=el('div','moneda',c>=100?c/100+' €':c+'<small style="font-size:max(.55em,14px)">&nbsp;cts</small>');
   m.style.cssText=`width:${u*t}px;height:${u*t}px;font-size:${u*(c>=100?.36:.3)}px;background:${c===200?`radial-gradient(${oro} 58%,${pl} 60%)`:c===100?`radial-gradient(${pl} 58%,${oro} 60%)`:oro}`;return m;
 }
+// Experto: pagar algo y calcular la vuelta
+function vueltas(){
+  const cosa=elige('compra',[...COMIDA,...FRUTA,...ROPA]),ropa=ROPA.includes(cosa),paga=ropa?E([2000],[2000,5000]):E([500],[500,1000]),paso=ropa?E([100],[100,50,50,10]):E([50],[50,20,10,10]),cuesta=elige('vuelta',[...Array(Math.floor(paga*.8/paso)).keys()].map(i=>paga*.1+i*paso),x=>x),v=paga-cuesta;
+  preguntar('¿Cuánto te devuelven?','Compras '+cosa.a+' por '+eurosVoz(cuesta)+' y pagas con '+eurosVoz(paga)+'. ¿Cuánto te devuelven?');
+  const caja=el('div','dinero'),u=Math.floor(movil()?Math.min(76,innerHeight*.11):Math.min(140,innerHeight*.16));stage.appendChild(caja);
+  const f=el('div','emo',pic(cosa.e));f.style.fontSize=u*1.1+'px';caja.append(f,el('div','cartel','Cuesta '+euros(cuesta)));
+  const p=el('div','dinero');stage.appendChild(p);p.append(el('span','','Pagas con'),dinero(paga,u));p.firstChild.style.fontSize=movil()?'22px':'32px';
+  respuestas(cercanos(v,4,[paso,100,ropa?1000:200].filter(x=>x<paga),10).sort((a,b)=>a-b).map(x=>({h:euros(x),ok:x===v})),{prop:2.2,tope:120,max:52,bien:'¡Muy bien! Te devuelven '+eurosVoz(v)+'.',mal:'Casi. Cuenta desde '+euros(cuesta)+' hasta '+euros(paga)+'.'});
+}
 JUEGOS.monedas={titulo:'Dinero',ronda(){
   const tipos=E([[100,200],[100,200],[100,200,500],[100,200,500],[100,200,500,1000],[100,200,500,1000,2000],[50,100,200,500,1000],[50,100,200,500,1000,2000],[20,50,100,200,500,1000,2000],[10,20,50,100,200,500,1000,2000,5000]]);
-  const n=E([2,2,2,3,3,3,4,4,5,6]);let l;
+  if(dif()>1&&Math.random()<.5)return vueltas();
+  const n=E([2,2,2,3,3,3,4,4,5,6],movil()?[6]:[6,7,7,8]);let l;
   let intentos=0;do l=[...Array(n)].map(()=>tipos[rnd(tipos.length)]);while((VISTO.din||[]).includes(l.reduce((a,b)=>a+b))&&intentos++<20);
   const v=l.reduce((a,b)=>a+b);VISTO.din=[...(VISTO.din||[]).slice(-3),v];
   preguntar('¿Cuánto dinero hay?');
@@ -116,25 +126,25 @@ function relojSvg(h,m){let s='';
   const mano=(g,l,w,c)=>`<line x1="100" y1="100" x2="${100+l*Math.sin(g*Math.PI/180)}" y2="${100-l*Math.cos(g*Math.PI/180)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   return`<svg class="reloj" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#1E2B45" stroke-width="5"/>${s}${mano(h*30+m/2,42,10,'#1E2B45')}${mano(m*6,62,6,'#C62828')}<circle cx="100" cy="100" r="7" fill="#1E2B45"/></svg>`;}
 JUEGOS.hora={titulo:'¿Qué hora es?',ronda(){
-  const ms=E([[0],[0],[0],[0,30],[0,30],[0,30,15],[15,30,45],[15,45,10,20],[5,10,20,25,40,50],[5,10,20,25,35,40,50,55]]);
-  const h=elige('hora',[...Array(12).keys()].map(i=>i+1),x=>x),m=ms[rnd(ms.length)],bien=horaTxt(h,m),s=new Set([bien]);
-  while(s.size<nOps()){const mismo=ms.length>1&&Math.random()<dif();s.add(horaTxt(mismo?h:(h+rnd(11))%12+1,mismo?ms[rnd(ms.length)]:m));}
-  preguntar('¿Qué hora marca el reloj?');
+  const ms=E([[0],[0],[0],[0,30],[0,30],[0,30,15],[15,30,45],[15,45,10,20],[5,10,20,25,40,50],[5,10,20,25,35,40,50,55]]),mas=dif()>1&&Math.random()<.6?E([[30,'media hora']],[[[30,'media hora'],[60,'una hora']],[[15,'un cuarto de hora'],[30,'media hora'],[120,'dos horas']],[[20,'veinte minutos'],[45,'tres cuartos de hora'],[90,'una hora y media']]]):null;
+  const h=elige('hora',[...Array(12).keys()].map(i=>i+1),x=>x),m=ms[rnd(ms.length)],q=mas&&mas[rnd(mas.length)],fin=h*60+m+(q?q[0]:0),h2=(Math.floor(fin/60)-1)%12+1,m2=fin%60,bien=horaTxt(h2,m2),s=new Set([bien]);if(q)s.add(horaTxt(h,m));
+  while(s.size<nOps()){const mismo=ms.length>1&&Math.random()<dif();s.add(horaTxt(mismo?h2:(h2+rnd(11))%12+1,mismo?ms[rnd(ms.length)]:m2));}
+  preguntar(q?'¿Qué hora será dentro de '+q[1]+'?':'¿Qué hora marca el reloj?');
   const r=el('div','',relojSvg(h,m));const lado=Math.floor(Math.min(stage.clientWidth*.72,stage.clientHeight*(movil()?.5:.6)));r.firstChild.style.width=r.firstChild.style.height=lado+'px';stage.appendChild(r);
-  respuestas(shuffle([...s]).map(x=>({h:x,ok:x===bien})),{prop:3.4,tope:110,max:38,bien:'¡Muy bien! '+(h===1&&m<=30||h===12&&m>30?'Es ':'Son ')+bien.toLowerCase()+'.',mal:'Casi. La aguja corta y negra marca la hora.'});
+  respuestas(shuffle([...s]).map(x=>({h:x,ok:x===bien})),{prop:3.4,tope:110,max:38,bien:'¡Muy bien! '+(bien.startsWith('La ')?'Es ':'Son ')+bien.toLowerCase()+'.',mal:'Casi. La aguja corta y negra marca la hora.'});
 }};
 
 /* ¿Qué va después? */
 JUEGOS.despues={titulo:'¿Qué va después?',ronda(){
-  const d=dif(),antes=d>.3&&Math.random()<.4,salto=d>.72&&Math.random()<.5?2:1;
-  const tipo=elige('desp',d<.2?['dia','num','dia2','mes']:['dia','num','mes','serie','est','serie2'],x=>x);
+  const d=dif(),antes=d>.3&&Math.random()<.4,salto=d>1?2+rnd(E([1],[2,3,4])):d>.72&&Math.random()<.5?2:1;
+  const tipo=elige('desp',d>1?['dia','num','num2','mes','serie','serie2']:['dia','num','mes','serie','est','serie2'],x=>x);
   let q,v,ops;const mayus=x=>x[0].toUpperCase()+x.slice(1);
-  if(tipo==='num'){const t=E([9,9,12,20,20,40,60,100,100,200]),x=3+rnd(t-2),y=antes?x-salto:x+salto;q=`¿Qué número va ${salto===2?'dos ':''}${antes?'antes':'después'} del ${x}?`;v=y;ops=cercanos(y,nOps()+1,[1,2,3],0).filter(z=>z!==x||z===y).slice(0,nOps());}
-  else if(tipo.startsWith('serie')){const p=E([1,1,1,2,2,5,10,3,4,-3]),l=p<0?-p*(7+rnd(5)):p*(1+rnd(5)),s=[0,1,2,3].map(i=>l+i*p);v=l+4*p;q='¿Qué número sigue?';ops=cercanos(v,nOps(),[1,2,Math.abs(p)],0).filter(z=>!s.includes(z));
+  if(tipo.startsWith('num')){const t=E([9,9,12,20,20,40,60,100,100,200],[200,300,500]),x=(d>1?20:3)+rnd(t-2),sa=d>1?salto*3:salto,y=antes?x-sa:x+sa;q=salto>1?`¿Cuánto es ${x} ${antes?'menos':'más'} ${d>1?salto*3:salto}?`:`¿Qué número va ${antes?'antes':'después'} del ${x}?`;v=y;ops=cercanos(y,nOps()+1,[1,2,3],0).filter(z=>z!==x||z===y).slice(0,nOps());}
+  else if(tipo.startsWith('serie')){const lp=E([1,1,1,2,2,5,10,3,4,-3],[[6,-4,3],[7,8,-6],[9,12,-7],[13,15,-9]]),p=Array.isArray(lp)?lp[rnd(lp.length)]:lp,doble=d>1&&Math.random()<.35,l=doble?2+rnd(5):p<0?-p*(7+rnd(5))+(d>1?rnd(9):0):d>1?1+rnd(20):p*(1+rnd(5)),s=[0,1,2,3].map(i=>doble?l*2**i:l+i*p);v=doble?l*16:l+4*p;q='¿Qué número sigue?';ops=cercanos(v,nOps(),[1,2,Math.abs(p)],0).filter(z=>!s.includes(z));
     let j=1;while(ops.length<nOps()){const z=v+Math.sign(p)*(j++);if(!ops.includes(z))ops.push(z);}
     q=[q,s.join(' , ')+' , …'];}
   else{const l=tipo.startsWith('dia')?DIAS:tipo==='mes'?MESES:ESTACIONES,sl=l.length<5?1:salto,i=rnd(l.length),j=(i+(antes?-sl:sl)+l.length)%l.length,art=l===DIAS?(antes?'antes del ':'después del '):l===MESES?(antes?'antes de ':'después de '):(antes?'antes ':'después ')+(l[i]==='primavera'?'de la ':'del ');
-    const que=l===DIAS?(sl===2?'¿Qué día es dos días ':'¿Qué día va '):l===MESES?(sl===2?'¿Qué mes es dos meses ':'¿Qué mes va '):'¿Qué estación va ';
+    const que=l===DIAS?(sl>1?'¿Qué día es '+NUM[sl]+' días ':'¿Qué día va '):l===MESES?(sl>1?'¿Qué mes es '+NUM[sl]+' meses ':'¿Qué mes va '):'¿Qué estación va ';
     q=que+art+l[i]+'?';v=mayus(l[j]);ops=[v,...pick(l.filter((_,k)=>k!==j&&k!==i),Math.min(nOps(),l.length-1)-1).map(mayus)];}
   const serie=Array.isArray(q);
   preguntar(serie?q[0]:q,serie?q.join(' '):q);if(serie)stage.appendChild(el('div','cartel',q[1]));
@@ -144,7 +154,11 @@ JUEGOS.despues={titulo:'¿Qué va después?',ronda(){
 
 /* El intruso */
 JUEGOS.intruso={titulo:'El intruso',ronda(){
-  const n=E([3,4,4,4,5,6,6,8,8,9]),d=dif(),f=elige('intr',FAMILIAS.filter(x=>x.l.length>=n-1),x=>x.q),no=f.no.split(' ');
+  if(dif()>1&&Math.random()<.65){ // experto: palabras muy parecidas
+    const f=elige('intrT',PARECIDOS,x=>x.q),n=Math.min(movil()?8:12,E([8],[8,9,9,12,12]),f.l.length+1),raro=elige('intrR'+f.q,f.x,x=>x);
+    preguntar('Uno no va con los demás. ¿Cuál es?');
+    respuestas(shuffle([raro,...pick(f.l,n-1)]).map(x=>({h:x,ok:x===raro,x})),{prop:2.6,tope:130,max:40,bien:'¡Muy bien! '+raro+' no: los demás son '+f.q+'.',mal:o=>o.x+' va con los demás. Busca otro.'});return;}
+  const n=E([3,4,4,4,5,6,6,8,8,9],[9]),d=dif(),f=elige('intr',FAMILIAS.filter(x=>x.l.length>=n-1),x=>x.q),no=f.no.split(' ');
   const vale=x=>!f.l.includes(x)&&!no.includes(x.e),lejos=FAMILIAS.filter(x=>x!==f&&!f.cerca.some(y=>x.l.includes(y))).flatMap(x=>x.l).filter(vale),cerca=f.cerca.filter(vale);
   const raro=elige('intrx',d<.45||!cerca.length?lejos:cerca);
   preguntar(d<.3?(f.q==='ropa'?'Todo es ropa menos uno. ¿Cuál?':'Todos son '+f.q+' menos uno. ¿Cuál?'):'Uno no va con los demás. ¿Cuál es?');
@@ -153,8 +167,8 @@ JUEGOS.intruso={titulo:'El intruso',ronda(){
 
 /* ¿Qué falta? */
 JUEGOS.falta={titulo:'¿Qué falta?',ronda(){
-  const n=E([2,3,3,4,4,5,5,6,7,8]),d=dif(),g=GRUPOS.filter(l=>l.length>=n+4),l=d<.5?TODO:g.length?g[rnd(g.length)]:TODO;
-  const cosas=pick(l,n),falta=elige('falta',cosas),otras=pick(l.filter(x=>!cosas.includes(x)),nOps()-1);
+  const n=Math.min(movil()?9:12,E([2,3,3,4,4,5,5,6,7,8],[8,9,10,11,12])),d=dif(),g=GRUPOS.filter(l=>l.length>=n+4),l=d<.5?TODO:g.length?g[rnd(g.length)]:TODO;
+  const cosas=pick(l,n),falta=elige('falta',cosas),otras=pick(l.filter(x=>!cosas.includes(x)),movil()?nOps()-1:E([1,1,1,2,2,2,2,3,3,3],[4,5,5]));
   preguntar('Míralos bien, sin prisa');
   const caja=el('div','rej');stage.appendChild(caja);const es=cosas.map(x=>{const e=el('div','ficha',emo(x));e._x=x;caja.appendChild(e);return e;});
   const ya=el('button','opt bigbtn','Ya los he visto');ya.style.flex='none';ya.style.minHeight=movil()?'68px':'88px';stage.appendChild(ya);
@@ -182,7 +196,7 @@ function atascoPaso(C,s0){const k0=s0.join(''),V=new Map([[k0,null]]),Q=[s0];
   for(const s of Q){let k=s.join('');if(s[0]===4){let r=null;while(V.get(k)){r=V.get(k);k=r.de;}return r&&r.m;}
     for(const m of atascoMovs(C,s)){const t=s.slice();t[m[0]]=m[1];const q=t.join('');if(!V.has(q)){V.set(q,{de:k,m});Q.push(t);}}}return null;}
 JUEGOS.atasco={titulo:'Atasco',rondas:2,ronda(){
-  const d=E([2,2,3,3,4,5,6,8,10,12]),niv=elige('atasco'+d,ATASCOS.filter(x=>x.d===d),x=>x.g),o={};
+  const t=E([[2],[2],[3],[3],[4],[5],[6],[8],[10],[12]],[[12,13],[14,15],[16,17],[18,19],[20,21,22,23,24,25,26]]),niv=elige('atasco'+t[0],ATASCOS.filter(x=>t.includes(x.d)),x=>x.g),d=niv.d,o={};
   [...niv.g].forEach((c,i)=>{if(c!=='.')(o[c]=o[c]||[]).push(i);});
   const C=Object.keys(o).sort().map(k=>{const a=o[k],h=a[1]-a[0]===1;return{h,l:a.length,f:h?Math.floor(a[0]/6):a[0]%6,p:h?a[0]%6:Math.floor(a[0]/6)};}),s=C.map(c=>c.p);
   preguntar('Haz sitio para que salga el coche rojo');

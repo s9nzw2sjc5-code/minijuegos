@@ -251,7 +251,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .lvrow{flex-wrap:wrap}
 .lvrow b{font-size:19px}
 .set label{display:block;font-size:19px;margin:10px 0 6px}
-@media (max-width:560px){.ask{font-size:24px;margin:2px 0 6px}.stage{gap:10px}.rej{gap:11px}.cartel{padding:10px 12px;font-size:25px}.lvrow span{flex:1 0 100%}.lvrow b{min-width:72px;flex:1}.lvrow button{width:52px}.pbtn{height:64px;padding:0 14px}}
+@media (max-width:560px){.dots{gap:6px}.dots i{width:14px;height:14px;flex:none}.dots b{white-space:nowrap;font-size:17px}.modos{gap:6px}.modos button{font-size:18px;padding:2px}.ask{font-size:24px;margin:2px 0 6px}.stage{gap:10px}.rej{gap:11px}.cartel{padding:10px 12px;font-size:25px}.lvrow span{flex:1 0 100%}.lvrow b{min-width:72px;flex:1}.lvrow button{width:52px}.pbtn{height:64px;padding:0 14px}}
 @media (max-height:480px){.bar .back,.bar .say{height:48px}.dots{margin:2px 0}.ask{font-size:22px;margin:0 0 4px}.msg{min-height:34px;font-size:20px}.pbtn{height:50px}.rej{gap:11px}.stage{gap:10px}.ttl{visibility:hidden}.dots{margin:-38px 0 10px}}
 .stage.lado{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px 22px;align-items:center}
 .stage.lado>.rej{align-self:stretch;height:100%}.stage.lado>.model{flex-direction:column}.stage.lado>.model .emo{font-size:26vh}
@@ -262,7 +262,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 <section id="home" class="scr on">
   <h1 id="hola">¡Hola!</h1>
   <p class="sub">¿A qué jugamos?</p>
-  <div class="modos" id="modos"><button data-m="facil">Fácil</button><button data-m="medio">Medio</button><button data-m="dificil">Difícil</button></div>
+  <div class="modos" id="modos"><button data-m="facil">Fácil</button><button data-m="medio">Medio</button><button data-m="dificil">Difícil</button><button data-m="experto">Experto</button></div>
   <div id="tiles"></div>
   <button id="ajBtn"><i></i><span>Ajustes (mantén pulsado)</span></button>
 </section>

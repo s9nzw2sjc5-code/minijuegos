@@ -55,10 +55,11 @@ const FOTO={};
 function foto(k){return FOTO[k]||(FOTO[k]=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete FOTO[k];ok(null);};i.src=ruta(k);}));}
 
 /* ---------- Modos y niveles ----------
-   Cada modo tiene 10 niveles. dif() da la dificultad de 0 a 1 y E([...]) elige el valor que toca de una lista ordenada de fácil a difícil. */
+   Cada modo tiene 10 niveles. dif() da la dificultad de 0 a 2 (de 1 a 2 es la parte experta).
+   E([...],[...]) elige el valor que toca: la primera lista va de 0 a 1 y la segunda, de 1 a 2. */
 const NIVELES=10;
-const MODOS={facil:{n:'Fácil',a:0,b:.4,pista:10000},medio:{n:'Medio',a:.3,b:.72,pista:15000},dificil:{n:'Difícil',a:.62,b:1,pista:25000}};
-const SIG={facil:'medio',medio:'dificil'};
+const MODOS={facil:{n:'Fácil',a:.3,b:.7,pista:20000},medio:{n:'Medio',a:.6,b:1.05,pista:30000,rondas:6,cortas:3},dificil:{n:'Difícil',a:1.01,b:1.6,pista:45000,rondas:8,cortas:4},experto:{n:'Experto',a:1.5,b:2,pista:0,rondas:10,cortas:5}};
+const SIG={facil:'medio',medio:'dificil',dificil:'experto'};
 const leer=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v;}catch(_){return d;}};
 const poner=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
 let MODO=MODOS[leer('fam-modo','')]?leer('fam-modo',''):'facil';
@@ -71,7 +72,7 @@ let G=null,ronda=0,pistaT=null,pistaFn=null,ocupado=false,gen=0;
 let K=null,plan=[],seg=0,rSeg=0,err=0,cambios=[],total=0,modo='uno';
 const nv=()=>nivelDe(K);
 const dif=()=>{const m=MODOS[MODO];return m.a+(m.b-m.a)*(nv()-1)/(NIVELES-1);};
-const E=l=>l[Math.min(l.length-1,Math.floor(dif()*l.length))];
+const E=(l,x)=>{const d=dif();if(d>1&&x)return x[Math.min(x.length-1,Math.floor((d-1)*x.length))];return l[Math.min(l.length-1,Math.floor(d*l.length))];};
 
 /* ---------- Ayudas para pintar ---------- */
 const luego=(f,ms)=>{const g=gen;setTimeout(()=>{if(g===gen)f();},ms);};
@@ -113,10 +114,12 @@ function elige(k,l,id=x=>x.e||x){const v=VISTO[k]||(VISTO[k]=[]);let o=l.filter(
 
 /* ---------- Partida ---------- */
 const RONDAS=5;
+// En difícil y experto las partidas son más largas
+const rondasDe=k=>{const r=JUEGOS[k].rondas,m=MODOS[MODO];return r===2?(m.rondas?3:2):r?(m.cortas||r):(m.rondas||RONDAS);};
 function puntos(){const d=$('#dots');d.innerHTML='';d.appendChild(el('b','',MODOS[MODO].n+' · nivel '+nv()));for(let i=0;i<total;i++)d.appendChild(el('i',i<ronda?'ok':''));}
 function quitarPista(){clearTimeout(pistaT);document.querySelectorAll('.pista').forEach(e=>e.classList.remove('pista'));}
 function mostrarPista(){const e=pistaFn&&pistaFn();if(!e)return false;quitarPista();e.classList.add('pista');decir('Mira aquí.',false);return true;}
-function armarPista(){quitarPista();$('#pbtn').disabled=!pistaFn;if(!pistaFn)return;pistaT=setTimeout(mostrarPista,MODOS[MODO].pista);}
+function armarPista(){quitarPista();$('#pbtn').disabled=!pistaFn;if(!pistaFn)return;if(MODOS[MODO].pista)pistaT=setTimeout(mostrarPista,MODOS[MODO].pista);}
 $('#pbtn').onclick=()=>{if(ocupado)return;if(mostrarPista())err+=2;};
 function sacudir(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');}
 document.addEventListener('pointerdown',ev=>{if(G&&!ev.target.closest('#pbtn'))armarPista();},true);
@@ -132,13 +135,13 @@ function empezar(k){
     // uno de cada grupo, para que sea variado
     const v=visibles(),porGrupo=shuffle(SECCIONES).map(s=>s.j.filter(j=>v.includes(j))).filter(l=>l.length).map(l=>elige('hoy'+l[0],l));
     const l=[...porGrupo.slice(0,4)];pick(v.filter(j=>!l.includes(j)),4-l.length).forEach(j=>l.push(j));
-    plan=l.map(k=>({k,r:JUEGOS[k].rondas?1:2}));}
-  else{modo='uno';plan=[{k,r:JUEGOS[k].rondas||RONDAS}];}
+    plan=l.map(k=>({k,r:JUEGOS[k].rondas?1:MODOS[MODO].rondas?3:2}));}
+  else{modo='uno';plan=[{k,r:rondasDe(k)}];}
   arrancar();
 }
 function cerrarSeg(){
   const p=plan[seg],L=nivelDe(p.k),t=JUEGOS[p.k].titulo;
-  if(err<=p.r*1.2)cambios.push({t,sube:L<NIVELES,tope:L===NIVELES,n:Math.min(NIVELES,L+1)}),ponerNivel(p.k,L+1);
+  if(err<=p.r*1.2){const n=Math.min(NIVELES,L+(err===0&&modo==='uno'?2:1));cambios.push({t,sube:L<NIVELES,tope:L===NIVELES,n});ponerNivel(p.k,n);} // sin ningún fallo, sube dos
   else if(err>=p.r*3&&L>1){ponerNivel(p.k,L-1);cambios.push({t,baja:true,n:L-1});}
 }
 function pintarRonda(){quitarPista();pistaFn=null;ocupado=false;msg('');stage.innerHTML='';stage.className='stage';G.ronda();armarPista();}
