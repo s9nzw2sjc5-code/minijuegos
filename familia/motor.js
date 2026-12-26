@@ -118,7 +118,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)poner('fam-visto',JS
 function elige(k,l,id=x=>x.e||x){const v=VISTO[k]||(VISTO[k]=[]);let o=l.filter(x=>!v.includes(id(x)));if(!o.length)o=l;const x=o[rnd(o.length)];v.push(id(x));while(v.length>Math.floor(l.length*.6))v.shift();return x;}
 
 /* ---------- Partida ---------- */
-const RONDAS=5,JUEGOS_HOY=8;
+const RONDAS=5,JUEGOS_HOY=12;
 // En difícil y experto las partidas son más largas
 const rondasDe=k=>{if(JUEGOS[k].partida)return JUEGOS[k].partida[MODO];const r=JUEGOS[k].rondas,m=MODOS[MODO];return r===2?(m.rondas?3:2):r?(m.cortas||r):(m.rondas||RONDAS);};
 function puntos(){
@@ -139,11 +139,11 @@ const visibles=()=>Object.keys(JUEGOS).filter(k=>!oculto(k));
 function arrancar(){gen++;ronda=0;seg=0;rSeg=0;err=0;cambios=[];total=plan.reduce((a,p)=>a+p.r,0);ver('game');siguiente();}
 function empezar(k){
   if(k==='hoy'){modo='hoy';
-    // Sesión larga y variada: 8 juegos, al menos uno de cada grupo, dejando para el final los de la última vez
+    // Sesión larga y variada: JUEGOS_HOY juegos, al menos uno de cada grupo, dejando para el final los de la última vez
     const v=visibles(),antes=leer('fam-hoy','').split(','),hace=k=>antes.includes(k)?Math.floor(antes.indexOf(k)/JUEGOS_HOY):9,nuevo=l=>shuffle(l).sort((a,b)=>hace(b)-hace(a)),grupo=k=>SECCIONES.findIndex(s=>s.j.includes(k));
     const l=SECCIONES.map(s=>nuevo(s.j.filter(j=>v.includes(j)))[0]).filter(Boolean);
     nuevo(v.filter(j=>!l.includes(j))).slice(0,JUEGOS_HOY-l.length).forEach(j=>l.push(j));
-    let o=shuffle(l);for(let i=0;i<60&&o.some((k,n)=>n&&grupo(k)===grupo(o[n-1]));i++)o=shuffle(l); // sin dos seguidos del mismo grupo
+    let o=shuffle(l);for(let i=0;i<500&&o.some((k,n)=>n&&grupo(k)===grupo(o[n-1]));i++)o=shuffle(l); // sin dos seguidos del mismo grupo
     poner('fam-hoy',[...o,...antes].slice(0,JUEGOS_HOY*3).join(','));
     plan=o.map(k=>({k,r:JUEGOS[k].rondas?1:MODOS[MODO].rondas?3:2}));}
   else{modo='uno';plan=[{k,r:rondasDe(k)}];}
