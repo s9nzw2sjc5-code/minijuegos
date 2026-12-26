@@ -10,7 +10,8 @@ Para añadir un juego: tarjeta, iframe y récord en `index.html`, y su nombre en
 Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 
 En `familia/` están los juegos sencillos con fotos: 20 juegos, cuatro modos (fácil, medio, difícil y experto) y 10 niveles por modo. `datos.js` tiene el contenido (nombres, refranes, fotos…), `motor.js` lo común, `juegos.js`, `juegos2.js` y `juegos3.js` los juegos, `escenas.js` los escenarios (lo escribe un generador) e `inicio.js` la portada y los ajustes. Los niveles de Atasco salen de `node familia/niveles-atasco.cjs`.
-Las fotos de `familia/img/` están hechas con IA: no hay ninguna persona real ni fotos de la familia, y no deben subirse aquí.
+Cada grupo de juegos tiene su color (`data-s` en `familia/index.html`). Los puzzles son paisajes (`img/pa-*.webp`, autores en `familia/CREDITOS.md`); las piezas de cada nivel están en `PIEZAS`, en `juegos.js`.
+Las demás fotos de `familia/img/` están hechas con IA: no hay ninguna persona real ni fotos de la familia, y no deben subirse aquí.
 Si se cambia una foto ya publicada, hay que subir el número de `CACHE` en `familia/sw.js`.
 
-Los escenarios y paisajes de `familia/img/s-*` y `z-*` están hechos con modelos y fotos de [Poly Haven](https://polyhaven.com) (CC0). Los billetes son las imágenes oficiales del BCE, con «SPECIMEN».
+Los escenarios (`familia/img/s-*`, y `z-*` para sus iconos) están hechos con modelos y fotos de [Poly Haven](https://polyhaven.com) (CC0). Los billetes son las imágenes oficiales del BCE, con «SPECIMEN».

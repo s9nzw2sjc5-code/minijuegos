@@ -54,8 +54,12 @@ const CAJAS_COLOR=[
   {t:'Verde',c:'#43A047',l:deId('brocoli pepino pera arbol pimiento')},
   {t:'Azul',c:'#1E63D6',l:deId('camiseta gorra pantalon paraguas')},
 ];
-// Puzzles: escenas enteras, de 900 × 600 (una sola cosa sobre fondo liso es demasiado difícil: casi todas las piezas son iguales)
-const PUZZLES=[['z-salon','un salón'],['z-cocina','una cocina'],['z-dormitorio','un dormitorio'],['z-comedor','un comedor'],['z-taller','un taller'],['z-desvan','un desván'],['z-parque','un parque'],['z-estanque','un estanque'],['z-casa','una casa con jardín'],['z-plaza','la plaza de San Marcos, en Venecia'],['z-venecia','Venecia al amanecer'],['z-puerto','un puerto'],['z-faro','un faro'],['z-barco','un barco'],['z-playa','una playa'],['z-jardin','un jardín con estanque'],['z-rosas','un campo de rosas'],['z-fuente','una fuente'],['z-terraza','una terraza']];
+/* Puzzles: paisajes (img/pa-*.webp, cuadradas). Los autores están en CREDITOS.md */
+const PUZZLES=Object.entries({alhambra:'la Alhambra, con Sierra Nevada detrás',comares:'la Alhambra, en Granada',mirador:'la Alhambra, vista desde San Nicolás',
+  cascada:'una cascada en la montaña',montanas:'un río entre montañas',tranvias:'el tranvía de Lisboa',calle:'una calle empedrada',acantilado:'un pueblo sobre el mar',otono:'un parque en otoño',bosque:'un camino por el bosque',
+  cala:'una playa entre montañas',cueva:'el mar visto desde una cueva',nieve:'una montaña nevada',sierra:'un sendero en la sierra',lago:'un lago tranquilo',ovejas:'un pastor con sus ovejas',embarcadero:'un embarcadero al atardecer',
+  arroyo:'un arroyo en el bosque',canal:'un canal con barcas',pueblo:'un pueblo blanco con molinos',velero:'un barco de vela',fiordo:'un río entre acantilados',rocas:'un valle de rocas rojas',valle:'un valle entre montañas',
+  tulipanes:'un campo de tulipanes',tren:'la vía del tren',pisa:'la torre de Pisa',salto:'un salto de agua'}).map(([k,a])=>['pa-'+k,a]);
 const ESCENAS=[
   {f:'linear-gradient(#BFE3FF 0 30%,#A8DB8F 30%)',l:ANIMALES},
   {f:'linear-gradient(#FFF1D6 0 55%,#E9C9A0 55%)',l:[...COCINA,...COMIDA]},

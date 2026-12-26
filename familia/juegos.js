@@ -96,9 +96,9 @@ JUEGOS.sitio={titulo:'Cada cosa a su sitio',ronda(){
   const queda=nCosas>1?stage.appendChild(el('div','queda','1 de '+nCosas)):null;
   const bins=el('div','rej');stage.appendChild(bins);
   let i=0,act;
-  const btns=cajas.map(c=>{const b=el('button','opt bin',(color?`<span class="emo" data-p=".5"><i style="display:block;width:1em;height:1em;border-radius:50%;background:${c.c};border:4px solid #1E2B45"></i></span>`:emo(c,.55))+`<b>${c.t}</b>`);b._c=c;bins.appendChild(b);return b;});
+  const btns=cajas.map(c=>{const b=el('button','opt bin',(color?`<span class="emo" data-p=".5"><i style="display:block;width:1em;height:1em;border-radius:50%;background:${c.c};border:4px solid #14264A"></i></span>`:emo(c,.55))+`<b>${c.t}</b>`);b._c=c;bins.appendChild(b);return b;});
   const m=rejilla(bins,nc,1.15,220);btns.forEach(b=>{b.querySelector('.emo').style.fontSize=Math.min(m.alto*.52,m.ancho*.6)+'px';});
-  {const bs=btns.map(b=>b.querySelector('b'));let z=30;const pon=()=>bs.forEach(b=>b.style.fontSize=z+'px');pon();while(z>14&&(btns.some(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1)||bs.some(b=>b.offsetWidth>m.ancho-12))){z--;pon();}}
+  {const bs=btns.map(b=>b.querySelector('b'));let z=30;const pon=()=>bs.forEach(b=>b.style.fontSize=z+'px');pon();while(z>11&&(btns.some(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1)||bs.some(b=>b.offsetWidth>m.ancho-12))){z--;pon();}}
   const saca=()=>{act=lista[i];it.innerHTML=pic(act.x.e);it.style.cssText=`font-size:${it.style.fontSize}`;it.classList.remove('pop');void it.offsetWidth;it.classList.add('pop');if(queda)queda.textContent=(i+1)+' de '+nCosas;btns.forEach(b=>b.classList.remove('no','bien'));};
   saca();
   btns.forEach(b=>b.onclick=()=>{if(ocupado)return;const c=b._c;
@@ -132,47 +132,63 @@ JUEGOS.busca={titulo:'Busca',ronda(){
 }};
 
 /* Puzzle */
-function imagenPuzzle(i){const c=document.createElement('canvas');c.width=900;c.height=600;if(i)c.getContext('2d').drawImage(i,0,0,900,600);return c;}
+function imagenPuzzle(i){
+  const c=document.createElement('canvas');c.width=c.height=760;const x=c.getContext('2d');x.fillStyle='#DCE8F8';x.fillRect(0,0,760,760);
+  if(i)x.drawImage(i,0,0,760,760);
+  return c;
+}
 // Dos trozos que se ven iguales (solo fondo) valen el uno por el otro: no es un error ponerlos cambiados
 function piezasIguales(lz,cx,cy){
   const q=8,c=document.createElement('canvas');c.width=cx*q;c.height=cy*q;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(lz,0,0,cx*q,cy*q);
   const t=[...Array(cx*cy).keys()].map(i=>x.getImageData(i%cx*q,Math.floor(i/cx)*q,q,q).data);
-  return(a,b)=>t[a].every((v,k)=>Math.abs(v-t[b][k])<14);
+  return(a,b)=>t[a].every((v,k)=>Math.abs(v-t[b][k])<(cx*cy>16?26:16));
 }
-JUEGOS.puzzle={titulo:'Puzzle',rondas:3,async ronda(){
-  const pz=elige('puzzle',PUZZLES,p=>p[0]),g0=gen;preguntar(movil()?'Haz el puzzle':'Toca una pieza y después su sitio','Toca una pieza y después su sitio');
-  let [cx,cy]=E([[2,2],[2,2],[2,2],[2,2],[2,2],[3,2],[3,2],[3,2],[4,2],[4,2]],[[4,2],[3,3],[4,3],[4,3],[5,3]]);if(movil()&&cx>3){cx=3;cy=Math.min(cy,3);} // en el móvil, piezas que se puedan tocar bien
-  const N=cx*cy,im=await foto(pz[0]);if(g0!==gen||K!=='puzzle')return;if(!im){sinFoto();return;}
-  const lz=imagenPuzzle(im),img=lz.toDataURL('image/jpeg',.9),igual=piezasIguales(lz,cx,cy),horiz=horizontal();
+// Columnas y filas de cada nivel (del 1 al 10) en cada modo, y cuánto se ve el dibujo de debajo
+const PIEZAS={facil:[[3,3],[3,3],[3,4],[3,4],[3,4],[4,4],[4,4],[4,4],[4,5],[4,5]],medio:[[4,4],[4,5],[4,5],[4,5],[5,5],[5,5],[5,5],[5,6],[5,6],[5,6]],
+  dificil:[[5,5],[5,6],[5,6],[5,6],[6,6],[6,6],[6,6],[6,7],[6,7],[6,7]],experto:[[6,6],[6,7],[6,7],[7,7],[7,7],[7,7],[7,8],[7,8],[8,8],[8,8]]};
+const GUIA={facil:[.32,.2],medio:[.18,.12],dificil:[.1,.06],experto:[.05,0]};
+const BANDEJA=12; // en el móvil salen de 12 en 12, para que se puedan ver y tocar bien
+JUEGOS.puzzle={titulo:'Puzzle',rondas:3,partida:{facil:3,medio:2,dificil:2,experto:1},async ronda(){
+  const pz=elige('puzzle',PUZZLES,p=>p[0]),g0=gen;preguntar('Toca una pieza y después su sitio');
+  let [cx,cy]=PIEZAS[MODO][nv()-1];const horiz=horizontal(),disp=stage.clientHeight-24,dw=stage.clientWidth,peque=movil();
+  const B=Math.floor(horiz?Math.min(disp,dw*.52):Math.min(dw-8,disp*(peque?.62:.56)));
+  while(B/Math.max(cx,cy)<(peque?40:52)&&cx>3){if(cy>cx)cy--;else cx--;} // que ninguna casilla quede demasiado pequeña para el dedo
+  const N=cx*cy;peso=Math.min(1,5/N);
+  const im=await foto(pz[0]);if(g0!==gen||K!=='puzzle')return;
+  const lz=imagenPuzzle(im),img=lz.toDataURL('image/jpeg',.9),igual=piezasIguales(lz,cx,cy);
+  if(N>16)stage.classList.add('muchas');const hu=N>16?2:4;
   const wrap=el('div','pz');wrap.style.flexDirection=horiz?'row':'column';stage.appendChild(wrap);
-  const disp=stage.clientHeight-24,dw=stage.clientWidth;const mw=Math.floor(horiz?Math.min(dw*.24,disp*.4):Math.min(dw*.3,disp*.2)),mh=Math.round(mw/1.5),B=Math.floor(horiz?Math.min(disp*1.5,dw*.56):Math.min(dw-10,(disp-mh-14)*.48*1.5)),A=Math.round(B/1.5);
-  const board=el('div','board');board.style.width=B+'px';board.style.height=A+'px';
+  const board=el('div','board');board.style.width=board.style.height=B+'px';
   board.style.gridTemplateColumns=`repeat(${cx},1fr)`;board.style.gridTemplateRows=`repeat(${cy},1fr)`;
-  const g=el('div','ghost');g.style.opacity=E([.45,.45,.45,.42,.4,.38,.36,.34,.32,.3],[.28,.25,.22,.2,.18]);g.style.backgroundImage=`url(${img})`;board.appendChild(g);wrap.appendChild(board);
-  const cw=(B-8-4*(cx-1))/cx,ch=(A-8-4*(cy-1))/cy;
+  const g=el('div','ghost');const [g1,g2]=GUIA[MODO];g.style.opacity=g1+(g2-g1)*(nv()-1)/9;g.style.backgroundImage=`url(${img})`;board.appendChild(g);wrap.appendChild(board);
+  const cw=(B-8-hu*2-hu*(cx-1))/cx,ch=(B-8-hu*2-hu*(cy-1))/cy;
   const bg=(e,i,w,h)=>{e.style.backgroundImage=`url(${img})`;e.style.backgroundSize=`${w*cx}px ${h*cy}px`;e.style.backgroundPosition=`${-(i%cx)*w}px ${-Math.floor(i/cx)*h}px`;};
   const holes=[...Array(N).keys()].map(i=>{const h=el('div','hole');h._i=i;h.style.cursor='pointer';board.appendChild(h);return h;});
   // piezas: se elige el reparto en columnas que las deja más grandes
-  const rw=horiz?dw-B-40:dw-10,rh=horiz?disp-mh-14:disp-A-mh-40;let mj={s:0};
-  for(let c=1;c<=N;c++){const f=Math.ceil(N/c),s=Math.min(1.05,(rw-10*(c-1))/c/cw,(rh-10*(f-1)-6)/f/ch);if(s>mj.s)mj={s,c};}
+  const rw=horiz?dw-B-40:dw-10,rh=horiz?disp:disp-B-26;let mj={s:0};
+  const V=peque?Math.min(N,BANDEJA):N,ph0=peque?50:66,hp=N>16?7:10;
+  for(let c=1;c<=V;c++){const f=Math.ceil(V/c),s=Math.min(1.15,(rw-hp*(c-1))/c/cw,(rh-ph0-hp*(f-1)-6)/f/ch);if(s>mj.s)mj={s,c};}
   const pw=Math.floor(cw*mj.s),ph=Math.floor(ch*mj.s);
-  const pieces=el('div','pieces');pieces.style.gridTemplateColumns=`repeat(${mj.c},${pw}px)`;
-  // la foto entera, siempre a la vista, para copiarla
-  const der=el('div','der'),mo=el('div','modelo');mo.style.cssText=`width:${mw}px;height:${mh}px;background-image:url(${img})`;der.append(mo,pieces);wrap.appendChild(der);if(!horiz)wrap.insertBefore(mo,board);
+  const pieces=el('div','pieces');pieces.style.gridTemplateColumns=`repeat(${mj.c},${pw}px)`;pieces.style.gap=hp+'px';const lado=el('div','lado');lado.appendChild(pieces);wrap.appendChild(lado);
+  // «Ver la foto»: como la tapa de la caja, se enseña unos segundos (también al empezar)
+  const pie=lado.appendChild(el('div','pie')),verF=pie.appendChild(el('button','opt verfoto','Ver la foto')),cuenta=N>V?pie.appendChild(el('div','queda')):null,guia=g.style.opacity;let tF=0;
+  const ensena=()=>{clearTimeout(tF);g.style.opacity='1';tF=setTimeout(()=>{if(!board.classList.contains('acabado'))g.style.opacity=guia;},3500);};verF.onclick=ensena;ensena();
   let sel=null,puestas=0;
-  const pcs=shuffle([...Array(N).keys()]).map(i=>{const b=el('button','pc');b._i=i;b.style.width=pw+'px';b.style.height=ph+'px';bg(b,i,pw-8,ph-8);pieces.appendChild(b);return b;});
+  const pcs=shuffle([...Array(N).keys()]).map(i=>{const b=el('button','pc');b._i=i;b.style.width=pw+'px';b.style.height=ph+'px';bg(b,i,pw-4,ph-4);return b;});
+  const cola=pcs.slice(V);pcs.slice(0,V).forEach(b=>pieces.appendChild(b));
+  const pintaCuenta=()=>{if(cuenta)cuenta.textContent=cola.length?'Quedan '+cola.length+' más':'Ya están todas';};pintaCuenta();
   pcs.forEach(b=>b.onclick=()=>{if(ocupado)return;pcs.forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel');tono([[520,.08]]);
     quitarPista();msg('Ahora toca su sitio en el cuadro');if(!puestas)decir('Ahora toca su sitio',false);armarPista();});
   holes.forEach(h=>h.onclick=()=>{
     if(ocupado||h.classList.contains('full'))return;
     if(!sel){msg('Primero toca una pieza');decir('Primero toca una pieza',false);return;}
-    if(sel._i!==h._i&&igual(sel._i,h._i)){const o=pcs.find(b=>b._i===h._i);if(o){o._i=sel._i;sel._i=h._i;}}
-    if(sel._i===h._i){h.classList.add('full','pop');bg(h,h._i,cw,ch);sel.classList.add('gone');sel.classList.remove('sel');sel=null;puestas++;quitarPista();
-      if(puestas===N){g.style.opacity='1';rondaHecha('¡Muy bien! Es '+pz[1]+'.');}
+    if(sel._i!==h._i&&igual(sel._i,h._i)){const o=pcs.find(b=>b._i===h._i);if(o){o._i=sel._i;sel._i=h._i;bg(o,o._i,pw-4,ph-4);}}
+    if(sel._i===h._i){h.classList.add('full','pop');bg(h,h._i,cw,ch);sel.classList.remove('sel');sel.classList.add('gone');if(cola.length){sel.replaceWith(cola[0]);cola.shift().classList.add('pop');pintaCuenta();}sel=null;puestas++;quitarPista();
+      if(puestas===N){board.classList.add('acabado');g.style.opacity='1';rondaHecha('¡Muy bien! Es '+pz[1]+'.');}
       else{tono([[660,.15]]);msg('¡Muy bien! Otra pieza',true);armarPista();}}
-    else{err++;sNo();sacudir(sel);msg('Ahí no va. Prueba en otro sitio.');decir('Ahí no va. Prueba en otro sitio.',false);}
+    else{err+=peso;sNo();sacudir(sel);msg('Ahí no va. Prueba en otro sitio.');decir('Ahí no va. Prueba en otro sitio.',false);}
   });
-  pistaFn=()=>sel?holes[sel._i]:pcs.find(b=>!b.classList.contains('gone'));
+  pistaFn=()=>sel?holes[sel._i]:pcs.find(b=>b.isConnected&&!b.classList.contains('gone'));
   armarPista();
 }};
 

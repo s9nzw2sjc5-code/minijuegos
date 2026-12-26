@@ -65,8 +65,9 @@ function listaEscena(k,im,ids,conFoto,M,c){
   const l=el('div','lista'+(M.lado?' alado':''));ids.forEach(id=>{const b=el('button','cosa');b._id=id;if(conFoto)b.appendChild(recorte(k,im,id,movil()?44:62));b.appendChild(el('b','',mayus(ESCENARIOS[k].c[id].a.replace(/^(el|la|los|las) /,''))));l.appendChild(b);});
   const caja=el('div','conlista'+(M.lado?' alado':''));caja.append(c,l);stage.appendChild(caja);
   const t=[...l.querySelectorAll('b')];let f=movil()?22:30;const pon=()=>t.forEach(x=>x.style.fontSize=f+'px');pon();const cabe=()=>{const q=l.getBoundingClientRect(),c=[...l.children].map(x=>x.getBoundingClientRect());return c.every(x=>x.top>=q.top-1&&x.bottom<=q.bottom+1&&x.right<=q.right+1)&&t.every(x=>x.scrollWidth<=x.clientWidth+1);};
+  [...l.children].forEach(x=>x.classList.add('hecha')); // se mide con el ✔ puesto, que ocupa más
   let g=movil()?44:62;while(f>15&&!cabe()){f--;pon();if(g>28){g-=4;l.querySelectorAll('.rec').forEach(x=>x.style.width=x.style.height=g+'px');}}
-  return[...l.children];
+  [...l.children].forEach(x=>x.classList.remove('hecha'));return[...l.children];
 }
 function buscarLista(k,im){
   const D=ESCENARIOS[k],M=medidasEscena(),e=M.w/EW,l=Object.keys(D.c).filter(id=>Math.max(D.c[id].m[2]-D.c[id].m[0],D.c[id].m[3]-D.c[id].m[1])*e>=(movil()?20:26));

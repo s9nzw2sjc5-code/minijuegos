@@ -99,7 +99,7 @@ function mesa(l,antes){
   stage.classList.add('conMesa');const m=el('div','mesa');stage.appendChild(m);if(antes)m.appendChild(antes);
   const fb=el('div','dinero'),fm=el('div','dinero');m.append(fb,fm);const llena=u=>{fb.innerHTML=fm.innerHTML='';l.forEach(c=>(c>=500?fb:fm).appendChild(dinero(c,u)));fb.style.display=fb.firstChild?'':'none';fm.style.display=fm.firstChild?'':'none';};
   stage.appendChild(el('div','tuResp','Toca la respuesta'));
-  return()=>{let u=movil()?190:330;llena(u);while(u>90&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1)){u-=8;llena(u);}};
+  return()=>{let u=movil()?190:330;llena(u);while(u>(innerHeight<481?56:90)&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1)){u-=8;llena(u);}};
 }
 const cobro=(v,ls,bien,mal)=>respuestas(ls.sort((a,b)=>a-b).map(x=>({h:euros(x),ok:x===v})),{prop:2.2,tope:movil()?68:104,max:movil()?32:48,bien,mal});
 // Experto: pagar algo y calcular la vuelta
@@ -127,10 +127,10 @@ const HORAS=['','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve
 const MIN={0:' en punto',5:' y cinco',10:' y diez',15:' y cuarto',20:' y veinte',25:' y veinticinco',30:' y media',35:' menos veinticinco',40:' menos veinte',45:' menos cuarto',50:' menos diez',55:' menos cinco'};
 const horaTxt=(h,m)=>{const x=m>30?h%12+1:h;return(x===1?'La ':'Las ')+HORAS[x]+MIN[m];};
 function relojSvg(h,m){let s='';
-  for(let i=1;i<=60;i++){const a=i*Math.PI/30,r=i%5?92:89;s+=`<line x1="${100+95*Math.sin(a)}" y1="${100-95*Math.cos(a)}" x2="${100+r*Math.sin(a)}" y2="${100-r*Math.cos(a)}" stroke="#1E2B45" stroke-width="${i%5?1.2:3}"/>`;}
-  for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${100+75*Math.sin(a)}" y="${100-75*Math.cos(a)+7}" text-anchor="middle" font-size="21" font-weight="800" fill="#1E2B45">${i}</text>`;}
+  for(let i=1;i<=60;i++){const a=i*Math.PI/30,r=i%5?92:89;s+=`<line x1="${100+95*Math.sin(a)}" y1="${100-95*Math.cos(a)}" x2="${100+r*Math.sin(a)}" y2="${100-r*Math.cos(a)}" stroke="#14264A" stroke-width="${i%5?1.2:3}"/>`;}
+  for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${100+75*Math.sin(a)}" y="${100-75*Math.cos(a)+7}" text-anchor="middle" font-size="21" font-weight="800" fill="#14264A">${i}</text>`;}
   const mano=(g,l,w,c)=>`<line x1="100" y1="100" x2="${100+l*Math.sin(g*Math.PI/180)}" y2="${100-l*Math.cos(g*Math.PI/180)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-  return`<svg class="reloj" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#1E2B45" stroke-width="5"/>${s}${mano(h*30+m/2,42,10,'#1E2B45')}${mano(m*6,62,6,'#C62828')}<circle cx="100" cy="100" r="7" fill="#1E2B45"/></svg>`;}
+  return`<svg class="reloj" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#14264A" stroke-width="5"/>${s}${mano(h*30+m/2,42,10,'#14264A')}${mano(m*6,62,6,'#C62828')}<circle cx="100" cy="100" r="7" fill="#14264A"/></svg>`;}
 JUEGOS.hora={titulo:'¿Qué hora es?',ronda(){
   const ms=E([[0],[0],[0],[0,30],[0,30],[0,30,15],[15,30,45],[15,45,10,20],[5,10,20,25,40,50],[5,10,20,25,35,40,50,55]]),mas=dif()>1&&Math.random()<.6?E([[30,'media hora']],[[[30,'media hora'],[60,'una hora']],[[15,'un cuarto de hora'],[30,'media hora'],[120,'dos horas']],[[20,'veinte minutos'],[45,'tres cuartos de hora'],[90,'una hora y media']]]):null;
   const h=elige('hora',[...Array(12).keys()].map(i=>i+1),x=>x),m=ms[rnd(ms.length)],q=mas&&mas[rnd(mas.length)],fin=h*60+m+(q?q[0]:0),h2=(Math.floor(fin/60)-1)%12+1,m2=fin%60,bien=horaTxt(h2,m2),s=new Set([bien]);if(q)s.add(horaTxt(h,m));
