@@ -37,6 +37,7 @@ const OBRA={
  serreria:{l:[3,2],n:'Serrería',d:'3 de madera: 2 tablas.',req:['tala'],q:{mad:14,pie:6},cap:3,t:2,p:1,tr:8},
  lagar:{n:'Lagar',d:'3 de moras: 3 de zumo.',req:['recol'],q:{mad:12,pie:4},cap:4,t:2,p:1,tr:7},
  inver2:{l:[2,2],n:'Invernadero pequeño',d:'Lo mismo, en 4 parcelas.',req:['huerto','serreria'],q:{mad:5,pie:6,tab:7},cap:5,t:3,p:1,tr:8},
+ inver3:{l:[4,3],n:'Arrozal cubierto',d:'Arroz todo el año. Junto al agua.',req:['huerto','serreria'],q:{mad:14,pie:16,tab:20},cap:5,t:3,p:2,tr:10},
  inver:{l:[4,2],n:'Invernadero',d:'Cultivos todo el año, sin plagas.',req:['huerto','serreria'],q:{mad:10,pie:12,tab:14},cap:5,t:3,p:2,tr:14},
  azucarera:{n:'Fábrica de azúcar',d:'3 de remolacha: 3 de azúcar.',req:['huerto','serreria'],q:{mad:10,pie:12,tab:6},cap:5,t:2,p:1,tr:11},
  dulces:{n:'Tienda de caramelos',d:'2 de azúcar y 1 de harina: 5 caramelos.',req:['azucarera','molino'],q:{mad:6,pie:6,tab:10},cap:5,t:2,p:1,tr:10},
@@ -59,7 +60,7 @@ const DIFI=[
  {n:'Leyenda',d:'La más dura. Cada nivel tiene un plazo.',h:28,f:55,l:0.95,cre:0.8,mora:2.4,pasa:0.1,com:3,meta:1.25,cos:1.45,reb:11,des:24,anio:0.3,ev:1,todo:1,cab:75,pan:.08,plazo:[6,20,18,32,20,26,28,24,28,30,26,32],seg:3,hum:-8}];
 const SUCESO={tormenta:'Mañana, tormenta: nadie podrá pescar',plaga:'Mañana, plaga: siega lo que puedas',ratones:'Mañana, ratones: irán a la comida que más abunde',fiebre:'Mañana, fiebre: caerán antes los que duermen al raso'};
 // Bloques de la lista de Construir
-const GRUPO=[['Casas',['choza','cabana','cabana2','almacen']],['Comida',['recol','recol3','recol2','pesca','pesca2','huerto3','huerto','huerto2','huerto4','huerto5','huerto6','huerto7','inver2','inver','gallinero','cocina']],['Pan: trigo → harina → pan',['molino','horno']],['Bares: moras → zumo → bar',['lagar','taberna']],['Dulces: remolacha → azúcar → caramelos',['azucarera','dulces']],['Materiales',['taller','tala','tala3','tala2','serreria','cantera','vivero','carbonera']],['Para la gente',['pozo','curas','escuela','mercado','gatera','espanta']],['Adornos',['flores','banco','farol','fuente','campana']]];
+const GRUPO=[['Casas',['choza','cabana','cabana2','almacen']],['Comida',['recol','recol3','recol2','pesca','pesca2','huerto3','huerto','huerto2','huerto4','huerto5','huerto6','huerto7','inver2','inver','inver3','gallinero','cocina']],['Pan: trigo → harina → pan',['molino','horno']],['Bares: moras → zumo → bar',['lagar','taberna']],['Dulces: remolacha → azúcar → caramelos',['azucarera','dulces']],['Materiales',['taller','tala','tala3','tala2','serreria','cantera','vivero','carbonera']],['Para la gente',['pozo','curas','escuela','mercado','gatera','espanta']],['Adornos',['flores','banco','farol','fuente','campana']]];
 // Cada meta: [texto, clave que cuenta, cuántos]
 const CAPS=[
  {t:'Tierra seca',m:[['Construye el puesto de leñador','ed_tala',1],['Levanta 2 cabañas','ed_cabana',2]],i:[['tome','El pantano se tragó el pueblo. Aquí hay árboles y agua: nos quedamos.'],['anselma','Pero bajo techo. Doña Remedios no duerme al raso.']]},
