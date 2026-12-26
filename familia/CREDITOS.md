@@ -36,6 +36,10 @@ De Unsplash ([licencia de Unsplash](https://unsplash.com/license)), a través de
 - `pa-pisa`: [davide ragusa](https://unsplash.com/photos/1PHDS-PFtcM)
 - `pa-salto`: [Paul Jarvis](https://unsplash.com/photos/NYDo21ssGao)
 
+## Dinero (`img/e-*.webp`)
+
+Imágenes de los billetes y las monedas de euro, según la nota de `juegos2.js`: del BCE, los billetes con «SPECIMEN».
+
 ## Letra
 
 Atkinson Hyperlegible Next, del Braille Institute (SIL Open Font License, en `letra-LICENCIA.txt`). Se usa sin los números porque tacha el 0.

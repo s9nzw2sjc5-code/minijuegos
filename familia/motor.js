@@ -112,14 +112,18 @@ function respuestas(ops,{prop=2.6,tope=130,max=44,bien,mal='Casi. Mira otra vez.
   pistaFn=()=>buena;return bs;
 }
 // Elegir sin repetir lo que ha salido hace poco
-const VISTO={};
+// (se guarda, para que tampoco se repita al volver a abrir la app)
+let VISTO={};try{VISTO=JSON.parse(leer('fam-visto','{}'))||{};}catch(_){}
+addEventListener('visibilitychange',()=>{if(document.hidden)poner('fam-visto',JSON.stringify(VISTO));});
 function elige(k,l,id=x=>x.e||x){const v=VISTO[k]||(VISTO[k]=[]);let o=l.filter(x=>!v.includes(id(x)));if(!o.length)o=l;const x=o[rnd(o.length)];v.push(id(x));while(v.length>Math.floor(l.length*.6))v.shift();return x;}
 
 /* ---------- Partida ---------- */
-const RONDAS=5;
+const RONDAS=5,JUEGOS_HOY=8;
 // En difícil y experto las partidas son más largas
 const rondasDe=k=>{if(JUEGOS[k].partida)return JUEGOS[k].partida[MODO];const r=JUEGOS[k].rondas,m=MODOS[MODO];return r===2?(m.rondas?3:2):r?(m.cortas||r):(m.rondas||RONDAS);};
-function puntos(){const d=$('#dots');d.innerHTML='';d.appendChild(el('b','',MODOS[MODO].n+', nivel '+nv()));for(let i=0;i<total;i++)d.appendChild(el('i',i<ronda?'ok':''));}
+function puntos(){
+  const d=$('#dots'),hoy=modo==='hoy',p=plan[Math.min(seg,plan.length-1)],n=hoy?p.r:total,h=hoy?rSeg:ronda;d.innerHTML='';
+  d.appendChild(el('b','',hoy?'Juego '+(Math.min(seg,plan.length-1)+1)+' de '+plan.length+', nivel '+nv():MODOS[MODO].n+', nivel '+nv()));for(let i=0;i<n;i++)d.appendChild(el('i',i<h?'ok':''));}
 function quitarPista(){clearTimeout(pistaT);document.querySelectorAll('.pista').forEach(e=>e.classList.remove('pista'));}
 function mostrarPista(){const e=pistaFn&&pistaFn();if(!e)return false;quitarPista();e.classList.add('pista');decir('Mira aquí.',false);return true;}
 function armarPista(){quitarPista();$('#pbtn').disabled=!pistaFn;if(!pistaFn)return;if(MODOS[MODO].pista)pistaT=setTimeout(mostrarPista,MODOS[MODO].pista);}
@@ -135,10 +139,13 @@ const visibles=()=>Object.keys(JUEGOS).filter(k=>!oculto(k));
 function arrancar(){gen++;ronda=0;seg=0;rSeg=0;err=0;cambios=[];total=plan.reduce((a,p)=>a+p.r,0);ver('game');siguiente();}
 function empezar(k){
   if(k==='hoy'){modo='hoy';
-    // uno de cada grupo, para que sea variado
-    const v=visibles(),porGrupo=shuffle(SECCIONES).map(s=>s.j.filter(j=>v.includes(j))).filter(l=>l.length).map(l=>elige('hoy'+l[0],l));
-    const l=[...porGrupo.slice(0,4)];pick(v.filter(j=>!l.includes(j)),4-l.length).forEach(j=>l.push(j));
-    plan=l.map(k=>({k,r:JUEGOS[k].rondas?1:MODOS[MODO].rondas?3:2}));}
+    // Sesión larga y variada: 8 juegos, al menos uno de cada grupo, dejando para el final los de la última vez
+    const v=visibles(),antes=leer('fam-hoy','').split(','),hace=k=>antes.includes(k)?Math.floor(antes.indexOf(k)/JUEGOS_HOY):9,nuevo=l=>shuffle(l).sort((a,b)=>hace(b)-hace(a)),grupo=k=>SECCIONES.findIndex(s=>s.j.includes(k));
+    const l=SECCIONES.map(s=>nuevo(s.j.filter(j=>v.includes(j)))[0]).filter(Boolean);
+    nuevo(v.filter(j=>!l.includes(j))).slice(0,JUEGOS_HOY-l.length).forEach(j=>l.push(j));
+    let o=shuffle(l);for(let i=0;i<60&&o.some((k,n)=>n&&grupo(k)===grupo(o[n-1]));i++)o=shuffle(l); // sin dos seguidos del mismo grupo
+    poner('fam-hoy',[...o,...antes].slice(0,JUEGOS_HOY*3).join(','));
+    plan=o.map(k=>({k,r:JUEGOS[k].rondas?1:MODOS[MODO].rondas?3:2}));}
   else{modo='uno';plan=[{k,r:rondasDe(k)}];}
   arrancar();
 }
@@ -162,11 +169,11 @@ function rondaHecha(texto){
   luego(siguiente,2200+Math.min(2600,texto.length*28));
 }
 function fin(){
-  quitarPista();G=null;sFin();pintarHome();
+  poner('fam-visto',JSON.stringify(VISTO));quitarPista();G=null;sFin();pintarHome();
   const frases=['Lo has hecho estupendamente','¡Qué bien se te da!','¡Fenomenal!','¡Muy bien, de verdad!'];
   let f=frases[rnd(frases.length)];
   const sube=cambios.filter(c=>c.sube),baja=cambios.filter(c=>c.baja),tope=cambios.some(c=>c.tope);
-  if(sube.length)f=f.replace(/([^!])$/,'$1.')+(modo==='uno'?' ¡Has subido al nivel '+sube[0].n+'!':' ¡Has subido de nivel en '+sube.map(c=>c.t).join(', ')+'!');
+  if(sube.length)f=f.replace(/([^!])$/,'$1.')+(modo==='uno'?' ¡Has subido al nivel '+sube[0].n+'!':' ¡Has subido de nivel en '+(sube.length>3?sube.length+' juegos':sube.map(c=>c.t).join(', '))+'!');
   else if(baja.length)f=f.replace(/([^!])$/,'$1.')+' La próxima vez será un poco más fácil.';
   const k0=plan[0].k,seguir=()=>empezar(modo==='hoy'?'hoy':k0);
   const otra=$('#otra'),auto=$('#finAuto'),sm=$('#subeModo');auto.textContent='';sm.style.display='none';

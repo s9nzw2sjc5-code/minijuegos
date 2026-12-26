@@ -49,6 +49,7 @@ $('#sReset').onclick=()=>{Object.keys(JUEGOS).forEach(k=>ponerNivel(k,1));pintar
 pintarHome();
 /* Cargar las fotos por adelantado y guardar la app para usarla sin internet */
 addEventListener('load',()=>{
+  [5000,2000,1000,500,200,100,50,20,10].forEach(c=>foto("e-"+c));
   [...new Set([...TODO.map(x=>x.e),...SECUENCIAS.flatMap(q=>q.p.map(p=>p.e))])].forEach(foto);
   setTimeout(()=>PUZZLES.forEach(p=>fetch(ruta(p[0])).catch(()=>{})),4000); // paisajes: solo se guardan, para jugar sin internet
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -89,47 +89,26 @@ JUEGOS.contar={titulo:'Contar',ronda(){
 /* Monedas y billetes (en céntimos) */
 const euros=c=>c%100?`${Math.floor(c/100)},${String(c%100).padStart(2,'0')}\u00a0€`:`${c/100}\u00a0€`;
 const eurosVoz=c=>{const e=Math.floor(c/100),r=c%100,E1=e?(e===1?'un euro':e+' euros'):'';return E1+(e&&r?' con ':'')+(r?r+' céntimos':'');};
-/* Billetes y monedas dibujados. Se inspiran en los de verdad (color, tamaño, puerta de cada época) pero no son copias. */
-const estrellas=(n,cx,cy,r,s,f)=>[...Array(n)].map((_,i)=>{const a=i*2*Math.PI/n;let d='';for(let k=0;k<10;k++){const b=k*Math.PI/5-Math.PI/2,q=k%2?s*.42:s;d+=(k?'L':'M')+(cx+r*Math.sin(a)+q*Math.cos(b)).toFixed(1)+' '+(cy-r*Math.cos(a)+q*Math.sin(b)).toFixed(1);}return`<path d="${d}z" fill="${f}"/>`;}).join('');
-const BILLETE={ // o = tono oscuro, m = medio, c = claro, w = ancho
-  500:{o:'#46534F',m:'#8FA39B',c:'#E4EAE5',w:1.8,puerta:'<path d="M0 98V34h12v64M34 98V34h12v64M68 98V34h12v64" /><path d="M-6 34h92v-8H-6zM-6 26L40 4l46 22z"/><path d="M-6 98h92v6H-6z"/>'},
-  1000:{o:'#8E2A25',m:'#E0705F',c:'#FBDDD4',w:1.88,puerta:'<path d="M0 104V44a40 40 0 0 1 80 0v60H68V46a28 28 0 0 0-56 0v58z"/><path d="M18 104V48a22 22 0 0 1 44 0v56h-8V49a14 14 0 0 0-28 0v55z"/><path d="M-6 44h16v6H-6zM70 44h16v6H70z"/>'},
-  2000:{o:'#1C3F86',m:'#5C8FD6',c:'#D6E6FA',w:1.96,puerta:'<path d="M0 104V46Q4 16 40 0q36 16 40 46v58h-9V48Q68 24 40 11 12 24 9 48v56z"/><path d="M36 14h8v90h-8z"/><path d="M9 62h62v5H9zM9 84h62v5H9z"/><path d="M22 34h4v70h-4zM54 34h4v70h-4z"/>'},
-  5000:{o:'#8A4100',m:'#EE9A3E',c:'#FDE8C8',w:2.04,puerta:'<path d="M-4 104V20h12v84M72 104V20h12v84"/><path d="M-10 20h100v-7H-10zM-4 13Q40-14 84 13z"/><path d="M14 104V52a26 26 0 0 1 52 0v52h-7V53a19 19 0 0 0-38 0v51z"/><path d="M36 26h8v8h-8z"/>'},
-};
-function billeteSvg(c){
-  const b=BILLETE[c],n=c/100,id='b'+c;let on='';
-  for(let k=0;k<11;k++){let d='';for(let x=0;x<=280;x+=10)d+=(x?'L':'M')+x+' '+(18+k*12+9*Math.sin(x/26+k*.55)).toFixed(1);on+=`<path d="${d}"/>`;}
-  return`<svg viewBox="0 0 280 150" aria-hidden="true"><defs><linearGradient id="${id}"><stop offset="0" stop-color="${b.c}"/><stop offset=".3" stop-color="${b.c}"/><stop offset=".62" stop-color="${b.m}"/><stop offset="1" stop-color="${b.c}"/></linearGradient><linearGradient id="plata" x2=".4" y2="1"><stop offset="0" stop-color="#F7F9FB"/><stop offset=".35" stop-color="#B9C3CF"/><stop offset=".55" stop-color="#EEF3F7"/><stop offset=".8" stop-color="#A9B6C6"/><stop offset="1" stop-color="#E9EEF3"/></linearGradient><clipPath id="c${id}"><rect width="280" height="150" rx="6"/></clipPath></defs>
-<g clip-path="url(#c${id})"><path d="M0 0h280v150H0z" fill="url(#${id})"/><g fill="none" stroke="${b.o}" stroke-opacity=".17" stroke-width="1.2">${on}</g>
-<path d="M150 0h92v150h-92z" fill="#fff" fill-opacity=".28"/><g transform="translate(157 30)" fill="${b.o}">${b.puerta}</g>
-${estrellas(12,197,82,62,5,'#FFE27A')}
-<path d="M248 0h22v150h-22z" fill="url(#plata)"/><g fill="${b.o}" fill-opacity=".6" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle"><text x="259" y="32" font-size="19">€</text><text x="259" y="82" font-size="${n>9?15:19}">${n}</text><text x="259" y="132" font-size="19">€</text></g>
-<rect x="10" y="10" width="36" height="24" rx="2" fill="#1B3F94"/>${estrellas(12,28,22,8,2.1,'#FFD94A')}
-<text x="54" y="29" font-family="system-ui,sans-serif" font-size="19" font-weight="800" letter-spacing="1.5" fill="${b.o}">EURO</text>
-<text x="${n>9?74:72}" y="122" text-anchor="middle" font-family="system-ui,sans-serif" font-size="98" font-weight="800" letter-spacing="-4" fill="${b.o}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${n}</text>
-<rect x="1" y="1" width="278" height="148" rx="5.500" fill="none" stroke="${b.o}" stroke-opacity=".65" stroke-width="2"/></g></svg>`;}
-function monedaSvg(c){
-  const euro=c>=100,n=euro?c/100:c,oro=['#F6DE92','#D9AE45','#9A7420'],pl=['#F7F8F9','#C9CED4','#8A929C'],fuera=c===200?pl:oro,dentro=c===100?pl:oro,id='m'+c;
-  const g=(k,p)=>`<radialGradient id="${id}${k}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${p[0]}"/><stop offset=".6" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></radialGradient>`;
-  let canto='';if(!euro)for(let k=0;k<(c===20?7:36);k++){const a=k*2*Math.PI/(c===20?7:36);canto+=`<circle cx="${(50+48.5*Math.sin(a)).toFixed(1)}" cy="${(50-48.5*Math.cos(a)).toFixed(1)}" r="${c===20?3:1.6}" fill="#8A6618" fill-opacity=".75"/>`;}
-  return`<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${g('f',fuera)}${g('d',dentro)}</defs><circle cx="50" cy="50" r="49" fill="url(#${id}f)" stroke="${fuera[2]}" stroke-width="1.500"/>${canto}
-${euro?`<circle cx="50" cy="50" r="35" fill="url(#${id}d)" stroke="${dentro[2]}" stroke-width="1.200"/>`:`<circle cx="50" cy="50" r="42" fill="none" stroke="#8A6618" stroke-opacity=".5" stroke-width="1.200"/>`}
-${euro?estrellas(12,50,50,42,3.6,fuera[2]):''}
-<g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" fill="#2B2208" stroke="#fff" stroke-opacity=".55" stroke-width="2.500" paint-order="stroke">${euro?`<text x="50" y="65" font-size="42">${n}<tspan font-size="26" dx="2">€</tspan></text>`:`<text x="50" y="59" font-size="46" letter-spacing="-1">${n}</text><text x="50" y="80" font-size="19">cts</text>`}</g></svg>`;}
-function dinero(c,u){
-  const bil=c>=500,b=el('div',bil?'billete':'moneda',bil?billeteSvg(c):monedaSvg(c)),w=bil?u*BILLETE[c].w:u*{200:1,100:.92,50:.95,20:.88,10:.8}[c];
-  b.setAttribute('role','img');b.setAttribute('aria-label',bil?'Billete de '+c/100+' euros':c>=100?'Moneda de '+c/100+(c===100?' euro':' euros'):'Moneda de '+c+' céntimos');
-  b.style.cssText=`width:${w}px;height:${bil?w*150/280:w}px`;return b;
+// Imágenes del BCE (billetes con «SPECIMEN», como exige su norma). Tamaños reales en mm.
+const MM={5000:140,2000:133,1000:127,500:120,200:25.75,100:23.25,50:24.25,20:22.25,10:19.75};
+const NOMBRE_DIN={5000:'Billete de 50 euros',2000:'Billete de 20 euros',1000:'Billete de 10 euros',500:'Billete de 5 euros',200:'2 euros',100:'1 euro',50:'50 céntimos',20:'20 céntimos',10:'10 céntimos'};
+// u = ancho del billete de 50. Las monedas van algo más grandes que en la realidad, para que se lean.
+function dinero(c,u){const b=c>=500,i=el('img',b?'billete':'moneda');i.src=ruta('e-'+c);i.alt=NOMBRE_DIN[c];i.draggable=false;i._c=c;i.style.width=(b?u*MM[c]/140:u*MM[c]/25.75*.44)+'px';if(b)i.style.height=u*MM[c]/140*({500:62,1000:67,2000:72,5000:77}[c]/MM[c])+'px';else i.style.height=i.style.width;return i;}
+// La mesa con el dinero: un recuadro aparte de las respuestas, con los billetes arriba y las monedas debajo
+function mesa(l,antes){
+  stage.classList.add('conMesa');const m=el('div','mesa');stage.appendChild(m);if(antes)m.appendChild(antes);
+  const fb=el('div','dinero'),fm=el('div','dinero');m.append(fb,fm);const llena=u=>{fb.innerHTML=fm.innerHTML='';l.forEach(c=>(c>=500?fb:fm).appendChild(dinero(c,u)));fb.style.display=fb.firstChild?'':'none';fm.style.display=fm.firstChild?'':'none';};
+  stage.appendChild(el('div','tuResp','Toca la respuesta'));
+  return()=>{let u=movil()?190:330;llena(u);while(u>(innerHeight<481?56:90)&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1)){u-=8;llena(u);}};
 }
+const cobro=(v,ls,bien,mal)=>respuestas(ls.sort((a,b)=>a-b).map(x=>({h:euros(x),ok:x===v})),{prop:2.2,tope:movil()?68:104,max:movil()?32:48,bien,mal});
 // Experto: pagar algo y calcular la vuelta
 function vueltas(){
   const cosa=elige('compra',[...COMIDA,...FRUTA,...ROPA]),ropa=ROPA.includes(cosa),paga=ropa?E([2000],[2000,5000]):E([500],[500,1000]),paso=ropa?E([100],[100,50,50,10]):E([50],[50,20,10,10]),cuesta=elige('vuelta',[...Array(Math.floor(paga*.8/paso)).keys()].map(i=>paga*.1+i*paso),x=>x),v=paga-cuesta;
   preguntar('¿Cuánto te devuelven?','Compras '+cosa.a+' por '+eurosVoz(cuesta)+' y pagas con '+eurosVoz(paga)+'. ¿Cuánto te devuelven?');
-  const caja=el('div','dinero'),u=Math.floor(movil()?Math.min(76,innerHeight*.11):Math.min(140,innerHeight*.16));stage.appendChild(caja);
-  const f=el('div','emo',pic(cosa.e));f.style.fontSize=u*1.1+'px';caja.append(f,el('div','cartel','Cuesta '+euros(cuesta)));
-  const p=el('div','dinero');stage.appendChild(p);p.append(el('span','','Pagas con'),dinero(paga,u));p.firstChild.style.fontSize=movil()?'22px':'32px';
-  respuestas(cercanos(v,4,[paso,100,ropa?1000:200].filter(x=>x<paga),10).sort((a,b)=>a-b).map(x=>({h:euros(x),ok:x===v})),{prop:2.2,tope:120,max:52,bien:'¡Muy bien! Te devuelven '+eurosVoz(v)+'.',mal:'Casi. Cuenta desde '+euros(cuesta)+' hasta '+euros(paga)+'.'});
+  const c=el('div','compra');c.append(el('div','emo',pic(cosa.e)),el('div','cartel','Cuesta '+euros(cuesta)),el('span','','Pagas con'));
+  const cabe=mesa([paga],c);
+  cobro(v,cercanos(v,4,[paso,100,ropa?1000:200].filter(x=>x<paga),10),'¡Muy bien! Te devuelven '+eurosVoz(v)+'.','Casi. Cuenta desde '+euros(cuesta)+' hasta '+euros(paga)+'.');cabe();
 }
 JUEGOS.monedas={titulo:'Dinero',ronda(){
   const tipos=E([[100,200],[100,200],[100,200,500],[100,200,500],[100,200,500,1000],[100,200,500,1000,2000],[50,100,200,500,1000],[50,100,200,500,1000,2000],[20,50,100,200,500,1000,2000],[10,20,50,100,200,500,1000,2000,5000]]);
@@ -138,10 +117,9 @@ JUEGOS.monedas={titulo:'Dinero',ronda(){
   let intentos=0;do l=[...Array(n)].map(()=>tipos[rnd(tipos.length)]);while((VISTO.din||[]).includes(l.reduce((a,b)=>a+b))&&intentos++<20);
   const v=l.reduce((a,b)=>a+b);VISTO.din=[...(VISTO.din||[]).slice(-3),v];
   preguntar('¿Cuánto dinero hay?');
-  const caja=el('div','dinero');stage.appendChild(caja);const u=Math.floor(movil()?Math.min(92,innerHeight*.12):Math.min(150,innerHeight*.17));
-  l.sort((a,b)=>b-a).forEach(c=>caja.appendChild(dinero(c,n>4?u*.85:u)));
+  const cabe=mesa(l.sort((a,b)=>b-a));
   const paso=v%100?[50,100,v%50?10:200]:v>2000?[100,500,1000]:[100,200,300];
-  respuestas(cercanos(v,nOps(),paso,10).sort((a,b)=>a-b).map(x=>({h:euros(x),ok:x===v})),{prop:2.2,tope:120,max:52,bien:'¡Muy bien! Hay '+eurosVoz(v)+'.',mal:'Casi. Cuéntalo otra vez, despacio.'});
+  cobro(v,cercanos(v,nOps(),paso,10),'¡Muy bien! Hay '+eurosVoz(v)+'.','Casi. Cuéntalo otra vez, despacio.');cabe();
 }};
 
 /* La hora */
