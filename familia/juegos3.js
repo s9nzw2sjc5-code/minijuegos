@@ -3,6 +3,16 @@
    Cada escenario (escenas.js) es una foto vacía (img/s-X.webp) y un atlas con sus cosas recortadas (img/s-X-a.webp):
    así se puede quitar, poner o cambiar cualquier cosa. m = dónde está, p = parche en su sitio, v = parche cambiado, i = recorte para la lista. */
 const EW=1200,EH=800;
+// Elige n cosas repartidas por toda la imagen: sus zonas de toque no se pisan y quedan lo más lejos posible. caja(id) = [x1,y1,x2,y2] en pantalla
+function reparte(ids,n,caja,aire=8){
+  const B={};ids.forEach(id=>B[id]=caja(id));
+  const pisa=(a,b)=>a[0]<b[2]+aire&&b[0]<a[2]+aire&&a[1]<b[3]+aire&&b[1]<a[3]+aire,lejos=(a,b)=>Math.hypot((a[0]+a[2]-b[0]-b[2])/2,(a[1]+a[3]-b[1]-b[3])/2);
+  let mejor=[],nota=-1;
+  for(let t=0;t<40;t++){const s=[ids[rnd(ids.length)]];
+    while(s.length<n){const o=ids.filter(i=>!s.includes(i)&&!s.some(j=>pisa(B[i],B[j]))).map(i=>({i,d:Math.min(...s.map(j=>lejos(B[i],B[j])))*(.7+Math.random()*.3)})).sort((a,b)=>b.d-a.d);if(!o.length)break;s.push(o[0].i);}
+    let m=1e4;s.forEach((a,i)=>s.slice(i+1).forEach(b=>m=Math.min(m,lejos(B[a],B[b]))));const q=s.length*1e4+m*(.75+Math.random()*.25);if(q>nota){nota=q;mejor=s;}}
+  return mejor;
+}
 const cargaEscena=k=>Promise.all([foto('s-'+k),foto('s-'+k+'-a')]);
 const area=c=>(c.m[2]-c.m[0])*(c.m[3]-c.m[1]);
 // Un cuadro con el escenario dentro. estado(id): 1 está, 0 no está, 2 cambiado
@@ -13,7 +23,9 @@ function cuadroEscena(k,im,w,estado){
   // zona que se toca: la cosa con un margen, y nunca más pequeña que un dedo
   c.zona=(id,cls,arriba)=>{const o=D.c[id],m=o.m2?[Math.min(o.m[0],o.m2[0]),Math.min(o.m[1],o.m2[1]),Math.max(o.m[2],o.m2[2]),Math.max(o.m[3],o.m2[3])]:o.m,e=w/EW,min=movil()?46:56,W=Math.max(min,(m[2]-m[0])*e+10),H=Math.max(min,(m[3]-m[1])*e+10),b=el('button','zona '+(cls||''));
     let X=(m[0]+m[2])/2*e-W/2,Y=(m[1]+m[3])/2*e-H/2;X=Math.max(0,Math.min(w-W,X));Y=Math.max(0,Math.min(h-H,Y));
-    b.style.cssText=`left:${X}px;top:${Y}px;width:${W}px;height:${H}px;z-index:${(arriba?1000:0)+Math.max(1,900-Math.round(Math.sqrt(area(o))))}`;b._id=id;b.setAttribute('aria-label','sitio');c.appendChild(b);return b;};
+    b.style.cssText=`left:${X}px;top:${Y}px;width:${W}px;height:${H}px;z-index:${(arriba?1000:0)+Math.max(1,900-Math.round(Math.sqrt(area(o))))}`;b._id=id;b.setAttribute('aria-label','sitio');
+    // el círculo de acierto: fino y ajustado a la cosa, sin taparla
+    const tope=movil()?46:72,mw=Math.max(26,Math.min(tope,(m[2]-m[0])*e+10)),mh=Math.max(26,Math.min(tope,(m[3]-m[1])*e+10));b.style.setProperty('--mw',mw+'px');b.style.setProperty('--mh',mh+'px');b.style.setProperty('--mx',(m[0]+m[2])/2*e-X+'px');b.style.setProperty('--my',(m[1]+m[3])/2*e-Y+'px');c.appendChild(b);return b;};
   // si el dedo cae donde se juntan varias cosas, cuenta la que se está buscando
   c.addEventListener('click',ev=>{if(!ev.clientX&&!ev.clientY)return;const l=[...c.querySelectorAll('.zona')].filter(z=>{const q=z.getBoundingClientRect();return ev.clientX>=q.left&&ev.clientX<=q.right&&ev.clientY>=q.top&&ev.clientY<=q.bottom;}),z=l.find(z=>z._es&&z._es());
     if(z&&!z.contains(ev.target)){ev.stopPropagation();z.onclick();}},true);
@@ -27,26 +39,29 @@ const escena=()=>elige('escena',Object.keys(ESCENARIOS),x=>x);
 
 /* Las diferencias */
 JUEGOS.difer={titulo:'Las diferencias',rondas:3,async ronda(){
-  const k=escena(),g0=gen,D=ESCENARIOS[k];preguntar('Busca las diferencias','Hay dos imágenes de '+D.n+'. Toca lo que sea distinto.');
+  const k=escena(),g0=gen,D=ESCENARIOS[k];preguntar('Busca las diferencias','Hay dos imágenes de '+D.n+'. Toca en la de '+(horizontal()?'la derecha':'abajo')+' lo que sea distinto.');
   const im=await cargaEscena(k);if(g0!==gen||K!=='difer')return;if(!im[0]||!im[1]){sinFoto();return;}
-  const horiz=horizontal(),W=stage.clientWidth,H=stage.clientHeight,ancho=Math.floor(horiz?Math.min((W-18)/2,(H-50)*1.5):Math.min(W-8,(H-52)/2*1.5)),e=ancho/EW;
+  const horiz=horizontal(),W=stage.clientWidth,H=stage.clientHeight,FR=movil()?48:68,ancho=Math.floor(horiz?Math.min((W-(movil()?28:44))/2,(H-FR-14)*1.5):Math.min(W-12,(H-FR-22)/2*1.5)),e=ancho/EW;
   // nada que se vea demasiado pequeño en esta pantalla; en los niveles bajos, solo cosas grandes
   const min=movil()?15:20,vale=id=>{const m=D.c[id].m;return Math.max(m[2]-m[0],m[3]-m[1])*e>=min*1.6&&Math.min(m[2]-m[0],m[3]-m[1])*e>=min*.6;};
   let l=Object.keys(D.c).filter(vale).sort((a,b)=>area(D.c[b])-area(D.c[a]));
-  const n=Math.min(l.length-1,E([2,2,3,3,4,4,5,5,6,6],[5,6,7,8,9])),que=dif()<.6?l.slice(0,Math.max(n+2,Math.ceil(l.length*.7))):l,dis=pick(que,n);
+  const pide=Math.min(l.length-1,E([2,2,3,3,4,4,5,5,6,6],[5,6,7,8,9])),que=dif()<.6?l.slice(0,Math.max(pide+2,Math.ceil(l.length*.7))):l;
+  const dedo=movil()?46:56,dis=reparte(que,pide,id=>{const o=D.c[id],m=o.m2?[Math.min(o.m[0],o.m2[0]),Math.min(o.m[1],o.m2[1]),Math.max(o.m[2],o.m2[2]),Math.max(o.m[3],o.m2[3])]:o.m,a=Math.max(dedo,(m[2]-m[0])*e+10),b=Math.max(dedo,(m[3]-m[1])*e+10),x=Math.max(0,Math.min(ancho-a,(m[0]+m[2])/2*e-a/2)),y=Math.max(0,Math.min(ancho/1.5-b,(m[1]+m[3])/2*e-b/2));return[x,y,x+a,y+b];}),n=dis.length;
   const E1={},E2={};Object.keys(D.c).forEach(id=>{E1[id]=E2[id]=1;});
   dis.forEach(id=>{const o=Math.random()<.5?E1:E2;o[id]=D.c[id].v&&Math.random()<.6?2:0;});
   // de vez en cuando, algo falta en las dos: así la habitación no es siempre igual
   l.filter(id=>!dis.includes(id)).forEach(id=>{if(l.length-n>3&&Math.random()<.18)E1[id]=E2[id]=0;});
-  const caja=el('div','dos');caja.style.flexDirection=horiz?'row':'column';const A=cuadroEscena(k,im,ancho,id=>E1[id]),B=cuadroEscena(k,im,ancho,id=>E2[id]);caja.append(A,B);
-  const cont=el('div','quedan');stage.append(caja,cont);let quedan=n;const pon=()=>{cont.textContent=quedan===1?'Queda 1 diferencia':'Quedan '+quedan+' diferencias';};pon();
+  const caja=el('div','dos'+(horiz?' alado':''));const A=cuadroEscena(k,im,ancho,id=>E1[id]),B=cuadroEscena(k,im,ancho,id=>E2[id]);B.classList.add('toca');
+  // la franja separa las dos imágenes y dice dónde tocar (si toca en la otra, también vale)
+  const cont=el('div','franja');if(horiz){caja.append(A,B);stage.append(cont,caja);}else{caja.append(A,cont,B);stage.append(caja);}let quedan=n;
+  const pon=()=>{cont.innerHTML=(horiz?'<span>Toca en la derecha</span>':'<i></i><span>Toca aquí abajo</span>')+`<b>${quedan===1?'Queda 1':'Quedan '+quedan}</b>`;};pon();
   const zs={};Object.keys(D.c).forEach(id=>{const es=dis.includes(id);if(!es&&!E1[id])return;zs[id]=[A,B].map(c=>{const b=c.zona(id,'',es);b._es=()=>es&&!b.classList.contains('bien');b.onclick=()=>{
     if(ocupado||b.classList.contains('bien'))return;const a=D.c[id].a;
     if(!es){fallo(c,mayus(a)+(plural(a)?' son iguales':' es igual')+' en las dos.');return;}
     zs[id].forEach(z=>z.classList.add('bien'));quitarPista();quedan--;pon();const falta=!E1[id]||!E2[id];
     if(!quedan){cont.textContent='¡Las has encontrado todas!';rondaHecha('¡Muy bien! Has encontrado todas las diferencias.');return;}
     sBien();const t='¡Sí! '+(falta?(plural(a)?'Faltan ':'Falta ')+a+'.':mayus(a)+(plural(a)?' son distint':' es distint')+(fem(a)?'a':'o')+(plural(a)?'s.':'.'));msg(t,true);decir(t,false);armarPista();};return b;});});
-  pistaFn=()=>{const id=dis.find(d=>!zs[d][0].classList.contains('bien'));return id&&zs[id][E1[id]===1?0:1];};armarPista();
+  pistaFn=()=>{const id=dis.find(d=>!zs[d][0].classList.contains('bien'));return id&&zs[id][1];};armarPista();
 }};
 function sinFoto(){msg('Hace falta internet la primera vez.');ocupado=true;luego(()=>{rSeg++;ronda++;siguiente();},2500);}
 
