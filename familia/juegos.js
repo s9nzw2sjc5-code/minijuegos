@@ -132,12 +132,7 @@ JUEGOS.busca={titulo:'Busca',ronda(){
 }};
 
 /* Puzzle */
-function imagenPuzzle(i,fondo){
-  const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');
-  const d=x.createLinearGradient(0,0,0,600);d.addColorStop(0,'#fff');d.addColorStop(1,fondo);x.fillStyle=d;x.fillRect(0,0,600,600);x.globalCompositeOperation='multiply';
-  if(i){const m=Math.min(570/i.width,570/i.height);x.drawImage(i,300-i.width*m/2,300-i.height*m/2,i.width*m,i.height*m);}
-  return c;
-}
+function imagenPuzzle(i){const c=document.createElement('canvas');c.width=900;c.height=600;if(i)c.getContext('2d').drawImage(i,0,0,900,600);return c;}
 // Dos trozos que se ven iguales (solo fondo) valen el uno por el otro: no es un error ponerlos cambiados
 function piezasIguales(lz,cx,cy){
   const q=8,c=document.createElement('canvas');c.width=cx*q;c.height=cy*q;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(lz,0,0,cx*q,cy*q);
@@ -145,23 +140,25 @@ function piezasIguales(lz,cx,cy){
   return(a,b)=>t[a].every((v,k)=>Math.abs(v-t[b][k])<14);
 }
 JUEGOS.puzzle={titulo:'Puzzle',rondas:3,async ronda(){
-  const pz=elige('puzzle',PUZZLES,p=>p[0]),g0=gen;preguntar('Toca una pieza y después su sitio');
-  let [cx,cy]=E([[2,1],[2,2],[2,2],[3,2],[3,2],[3,3],[4,3],[4,3],[4,4],[5,4]],[[5,4],[5,5],[6,5],[6,6],[7,6]]);if(movil()&&cx*cy>9)cx=cy=3; // en el móvil, piezas que se puedan tocar bien
-  const N=cx*cy,im=await foto(pz[0]);if(g0!==gen||K!=='puzzle')return;
-  const lz=imagenPuzzle(im,pz[1]),img=lz.toDataURL('image/jpeg',.9),igual=piezasIguales(lz,cx,cy),horiz=horizontal();
+  const pz=elige('puzzle',PUZZLES,p=>p[0]),g0=gen;preguntar(movil()?'Haz el puzzle':'Toca una pieza y después su sitio','Toca una pieza y después su sitio');
+  let [cx,cy]=E([[2,2],[2,2],[2,2],[2,2],[2,2],[3,2],[3,2],[3,2],[4,2],[4,2]],[[4,2],[3,3],[4,3],[4,3],[5,3]]);if(movil()&&cx>3){cx=3;cy=Math.min(cy,3);} // en el móvil, piezas que se puedan tocar bien
+  const N=cx*cy,im=await foto(pz[0]);if(g0!==gen||K!=='puzzle')return;if(!im){sinFoto();return;}
+  const lz=imagenPuzzle(im),img=lz.toDataURL('image/jpeg',.9),igual=piezasIguales(lz,cx,cy),horiz=horizontal();
   const wrap=el('div','pz');wrap.style.flexDirection=horiz?'row':'column';stage.appendChild(wrap);
-  const disp=stage.clientHeight-24,dw=stage.clientWidth;let B=Math.floor(horiz?Math.min(disp,dw*.5):Math.min(dw-20,disp*.5));
-  const board=el('div','board');board.style.width=board.style.height=B+'px';
+  const disp=stage.clientHeight-24,dw=stage.clientWidth;const mw=Math.floor(horiz?Math.min(dw*.24,disp*.4):Math.min(dw*.3,disp*.2)),mh=Math.round(mw/1.5),B=Math.floor(horiz?Math.min(disp*1.5,dw*.56):Math.min(dw-10,(disp-mh-14)*.48*1.5)),A=Math.round(B/1.5);
+  const board=el('div','board');board.style.width=B+'px';board.style.height=A+'px';
   board.style.gridTemplateColumns=`repeat(${cx},1fr)`;board.style.gridTemplateRows=`repeat(${cy},1fr)`;
-  const g=el('div','ghost');g.style.opacity=E([.4,.34,.3,.26,.24,.22,.18,.16,.13,.1],[.09,.08,.07,.06,.05]);g.style.backgroundImage=`url(${img})`;board.appendChild(g);wrap.appendChild(board);
-  const cw=(B-8-4*(cx-1))/cx,ch=(B-8-4*(cy-1))/cy;
+  const g=el('div','ghost');g.style.opacity=E([.45,.45,.45,.42,.4,.38,.36,.34,.32,.3],[.28,.25,.22,.2,.18]);g.style.backgroundImage=`url(${img})`;board.appendChild(g);wrap.appendChild(board);
+  const cw=(B-8-4*(cx-1))/cx,ch=(A-8-4*(cy-1))/cy;
   const bg=(e,i,w,h)=>{e.style.backgroundImage=`url(${img})`;e.style.backgroundSize=`${w*cx}px ${h*cy}px`;e.style.backgroundPosition=`${-(i%cx)*w}px ${-Math.floor(i/cx)*h}px`;};
   const holes=[...Array(N).keys()].map(i=>{const h=el('div','hole');h._i=i;h.style.cursor='pointer';board.appendChild(h);return h;});
   // piezas: se elige el reparto en columnas que las deja más grandes
-  const rw=horiz?dw-B-40:dw-10,rh=horiz?disp:disp-B-26;let mj={s:0};
+  const rw=horiz?dw-B-40:dw-10,rh=horiz?disp-mh-14:disp-A-mh-40;let mj={s:0};
   for(let c=1;c<=N;c++){const f=Math.ceil(N/c),s=Math.min(1.05,(rw-10*(c-1))/c/cw,(rh-10*(f-1)-6)/f/ch);if(s>mj.s)mj={s,c};}
   const pw=Math.floor(cw*mj.s),ph=Math.floor(ch*mj.s);
-  const pieces=el('div','pieces');pieces.style.gridTemplateColumns=`repeat(${mj.c},${pw}px)`;wrap.appendChild(pieces);
+  const pieces=el('div','pieces');pieces.style.gridTemplateColumns=`repeat(${mj.c},${pw}px)`;
+  // la foto entera, siempre a la vista, para copiarla
+  const der=el('div','der'),mo=el('div','modelo');mo.style.cssText=`width:${mw}px;height:${mh}px;background-image:url(${img})`;der.append(mo,pieces);wrap.appendChild(der);if(!horiz)wrap.insertBefore(mo,board);
   let sel=null,puestas=0;
   const pcs=shuffle([...Array(N).keys()]).map(i=>{const b=el('button','pc');b._i=i;b.style.width=pw+'px';b.style.height=ph+'px';bg(b,i,pw-8,ph-8);pieces.appendChild(b);return b;});
   pcs.forEach(b=>b.onclick=()=>{if(ocupado)return;pcs.forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel');tono([[520,.08]]);
@@ -171,7 +168,7 @@ JUEGOS.puzzle={titulo:'Puzzle',rondas:3,async ronda(){
     if(!sel){msg('Primero toca una pieza');decir('Primero toca una pieza',false);return;}
     if(sel._i!==h._i&&igual(sel._i,h._i)){const o=pcs.find(b=>b._i===h._i);if(o){o._i=sel._i;sel._i=h._i;}}
     if(sel._i===h._i){h.classList.add('full','pop');bg(h,h._i,cw,ch);sel.classList.add('gone');sel.classList.remove('sel');sel=null;puestas++;quitarPista();
-      if(puestas===N){g.style.opacity='1';rondaHecha('¡Muy bien! Es '+pz[2]+'.');}
+      if(puestas===N){g.style.opacity='1';rondaHecha('¡Muy bien! Es '+pz[1]+'.');}
       else{tono([[660,.15]]);msg('¡Muy bien! Otra pieza',true);armarPista();}}
     else{err++;sNo();sacudir(sel);msg('Ahí no va. Prueba en otro sitio.');decir('Ahí no va. Prueba en otro sitio.',false);}
   });

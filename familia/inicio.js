@@ -20,9 +20,11 @@ const ICONO={
   hora:svg('<circle cx="24" cy="24" r="19" fill="#fff"/><path d="M24 24V12M24 24l8 5"/>'),
   despues:svg('<rect x="5" y="8" width="38" height="35" rx="5" fill="#fff"/><path d="M5 18h38" /><path d="M14 4v8M34 4v8"/><path d="M16 31h15M26 25l6 6-6 6"/>'),
 };
+Object.assign(ICONO,{
+  difer:`<i class="dosc dosf">${pic('z-salon')}${pic('z-salon')}</i>`,casa:`<i class="unaf">${pic('z-cocina')}</i>`});
 const SECCIONES=[
   {t:'Palabras',j:['nombres','refranes','palabra']},
-  {t:'Imágenes',j:['quees','busca','donde','intruso','puzzle']},
+  {t:'Imágenes',j:['quees','busca','donde','intruso','puzzle','difer','casa']},
   {t:'Memoria',j:['parejas','falta']},
   {t:'Números y tiempo',j:['contar','monedas','hora','despues']},
   {t:'Pensar',j:['pasos','sitio','tubos','atasco']},
@@ -49,6 +51,7 @@ $('#sReset').onclick=()=>{Object.keys(JUEGOS).forEach(k=>ponerNivel(k,1));pintar
 pintarHome();
 /* Cargar las fotos por adelantado y guardar la app para usarla sin internet */
 addEventListener('load',()=>{
+  Object.keys(ESCENARIOS).forEach(k=>{foto('s-'+k);foto('s-'+k+'-a');});PUZZLES.forEach(p=>foto(p[0]));
   [5000,2000,1000,500,200,100,50,20,10].forEach(c=>foto("e-"+c));
   [...new Set([...TODO.map(x=>x.e),...SECUENCIAS.flatMap(q=>q.p.map(p=>p.e))])].forEach(foto);
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -54,7 +54,8 @@ const CAJAS_COLOR=[
   {t:'Verde',c:'#43A047',l:deId('brocoli pepino pera arbol pimiento')},
   {t:'Azul',c:'#1E63D6',l:deId('camiseta gorra pantalon paraguas')},
 ];
-const PUZZLES='casa vaca girasol sandia coche gallo taza manzana pez arbol perro bicicleta gato caballo radio autobus oveja pajaro telefono reloj'.split(' ').map((k,i)=>[k,['#BFE3FF','#CFEFC4','#FFE2B8','#E5E1FF'][i%4],TODO.find(x=>x.e===k).a]);
+// Puzzles: escenas enteras, de 900 × 600 (una sola cosa sobre fondo liso es demasiado difícil: casi todas las piezas son iguales)
+const PUZZLES=[['z-salon','un salón'],['z-cocina','una cocina'],['z-dormitorio','un dormitorio'],['z-comedor','un comedor'],['z-taller','un taller'],['z-desvan','un desván'],['z-parque','un parque'],['z-estanque','un estanque'],['z-casa','una casa con jardín'],['z-plaza','la plaza de San Marcos, en Venecia'],['z-venecia','Venecia al amanecer'],['z-puerto','un puerto'],['z-faro','un faro'],['z-barco','un barco'],['z-playa','una playa'],['z-jardin','un jardín con estanque'],['z-rosas','un campo de rosas'],['z-fuente','una fuente'],['z-terraza','una terraza']];
 const ESCENAS=[
   {f:'linear-gradient(#BFE3FF 0 30%,#A8DB8F 30%)',l:ANIMALES},
   {f:'linear-gradient(#FFF1D6 0 55%,#E9C9A0 55%)',l:[...COCINA,...COMIDA]},
