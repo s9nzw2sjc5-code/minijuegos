@@ -36,6 +36,19 @@ De Unsplash ([licencia de Unsplash](https://unsplash.com/license)), a través de
 - `pa-pisa`: [davide ragusa](https://unsplash.com/photos/1PHDS-PFtcM)
 - `pa-salto`: [Paul Jarvis](https://unsplash.com/photos/NYDo21ssGao)
 
+## Las diferencias con fotos (`img/r-*.webp`)
+
+Fotos de Unsplash (licencia Unsplash) a través de Picsum. Los archivos `-a` son los cambios, hechos a partir de la misma foto.
+
+- `r-ladrillo`: [Brennan Ehrhardt](https://unsplash.com/photos/HALe2SmkWAI)
+- `r-amarilla`: [Padurariu Alexandru](https://unsplash.com/photos/2UE1givDiPM)
+- `r-garaje`: [Dietmar Becker](https://unsplash.com/photos/8Zt0xOOK4nI)
+- `r-taller`: [Todd Quackenbush](https://unsplash.com/photos/IClZBVw5W5A)
+- `r-cobertizo`: [Alexander Shustov](https://unsplash.com/photos/OxzhYtL-00Y)
+- `r-merienda`: [Olenka Kotyk](https://unsplash.com/photos/eqsEZNCm4-c)
+- `r-escritorio`: [Dustin Lee](https://unsplash.com/photos/jLwVAUtLOAQ)
+- `r-isla`: [Anthony DELANOIX](https://unsplash.com/photos/vNAZubsDWMg)
+
 ## Dinero (`img/e-*.webp`)
 
 Imágenes de los billetes y las monedas de euro, según la nota de `juegos2.js`: del BCE, los billetes con «SPECIMEN».

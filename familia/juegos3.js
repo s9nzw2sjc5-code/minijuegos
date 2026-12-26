@@ -37,31 +37,41 @@ const mayus=t=>t[0].toUpperCase()+t.slice(1);
 const plural=t=>/^l[oa]s /.test(t),fem=t=>/^las? |hacha$/.test(t);
 const escena=()=>elige('escena',Object.keys(ESCENARIOS),x=>x);
 
-/* Las diferencias: dos dibujos (dibujos.js), uno encima de otro. Se toca en el de abajo; si toca en el de arriba, también vale */
-JUEGOS.difer={titulo:'Las diferencias',rondas:3,partida:{facil:3,medio:2,dificil:2,experto:2},ronda(){
-  const D=DB.arma(elige('dibujo',Object.keys(DB.ESC),x=>x)),horiz=horizontal();
-  preguntar('Busca las diferencias','Hay dos dibujos de '+D.n+'. Toca en el de '+(horiz?'la derecha':'abajo')+' lo que sea distinto.');peso=.5;
+/* Las diferencias: dos dibujos (dibujos.js) o dos fotos de verdad (fotos.js), una vez de cada; uno encima de otro. Se toca en el de abajo; si toca en el de arriba, también vale */
+let turnoDifer=rnd(2);
+// Una foto y sus cambios, con la misma forma que un dibujo: pinta(i => 0 como es, 1 cambiada)
+function armaFoto(k){const F=FOTOS[k],id='img/r-'+k,c=F.c;
+  return{n:F.n,foto:true,d:c.map(x=>x.a),falta:c.map(x=>!!x.f),m:c.map(x=>x.m),z:c.map(x=>x.z||x.m),
+    pinta:f=>`<svg viewBox="0 0 ${EW} ${EH}" aria-hidden="true"><image href="${id}.webp" width="${EW}" height="${EH}"/>`+c.map((x,i)=>{const q=x.p;return f(i)?`<svg x="${q[0]}" y="${q[1]}" width="${q[4]}" height="${q[5]}" viewBox="${q[2]} ${q[3]} ${q[4]} ${q[5]}"><image href="${id}-a.webp" width="${F.t[0]}" height="${F.t[1]}"/></svg>`:'';}).join('')+'</svg>'};}
+JUEGOS.difer={titulo:'Las diferencias',rondas:3,partida:{facil:3,medio:2,dificil:2,experto:2},async ronda(){
+  let D=null;const horiz=horizontal(),g0=gen;
+  if(turnoDifer++%2===0){const k=elige('fotodif',Object.keys(FOTOS),x=>x);preguntar('Busca las diferencias','');const im=await Promise.all([foto('r-'+k),foto('r-'+k+'-a')]);if(g0!==gen||K!=='difer')return;if(im[0]&&im[1])D=armaFoto(k);}
+  if(!D)D=DB.arma(elige('dibujo',Object.keys(DB.ESC),x=>x)); // sin la foto guardada y sin internet, un dibujo
+  preguntar('Busca las diferencias',(D.foto?'Hay dos fotos de '+D.n+'. Toca en la de ':'Hay dos dibujos de '+D.n+'. Toca en el de ')+(horiz?'la derecha':'abajo')+' lo que sea distinto.');peso=.5;
   const W=stage.clientWidth,H=stage.clientHeight,FR=movil()?46:66;
   const ancho=Math.floor(horiz?Math.min((W-(movil()?28:44))/2,(H-FR-14)*1.5):Math.min(W-12,(H-FR-22)/2*1.5)),alto=Math.round(ancho/1.5);
   const cuadro=()=>{const c=el('div','esc');c.style.width=ancho+'px';c.style.height=alto+'px';return c;},A=cuadro(),B=cuadro(),caja=el('div','dos'+(horiz?' alado':'')),cont=el('div','franja');B.classList.add('toca');
   if(horiz){caja.append(A,B);stage.append(cont,caja);}else{caja.append(A,cont,B);stage.append(caja);}
   // se dibujan las dos versiones para medir dónde está cada cosa
   A.innerHTML=D.pinta(()=>0);B.innerHTML=D.pinta(()=>1);
-  const min=movil()?42:50,Z={},O={};D.d.forEach((_,i)=>{const q=[];[A,B].forEach(c=>{const o=c.getBoundingClientRect();c.querySelectorAll(`[data-d="${i}"]`).forEach(g=>{const z=g.querySelector('[data-z]')||g,b=z.getBoundingClientRect();if(b.width&&b.height)q.push([b.left-o.left,b.top-o.top,b.right-o.left,b.bottom-o.top]);});});if(!q.length)return;
+  const min=movil()?42:50,Z={},O={};D.d.forEach((_,i)=>{const q=[];if(D.foto)q.push(D.z[i].map(v=>v*ancho/EW));else [A,B].forEach(c=>{const o=c.getBoundingClientRect();c.querySelectorAll(`[data-d="${i}"]`).forEach(g=>{const z=g.querySelector('[data-z]')||g,b=z.getBoundingClientRect();if(b.width&&b.height)q.push([b.left-o.left,b.top-o.top,b.right-o.left,b.bottom-o.top]);});});if(!q.length)return;
     const m=[Math.max(0,Math.min(...q.map(x=>x[0]))),Math.max(0,Math.min(...q.map(x=>x[1]))),Math.min(ancho,Math.max(...q.map(x=>x[2]))),Math.min(alto,Math.max(...q.map(x=>x[3])))],w=Math.max(min,m[2]-m[0]+6),h=Math.max(min,m[3]-m[1]+6),x=Math.max(0,Math.min(ancho-w,(m[0]+m[2]-w)/2)),y=Math.max(0,Math.min(alto-h,(m[1]+m[3]-h)/2));
     O[i]=m;Z[i]=[x,y,x+w,y+h];});
   // lo que en esta pantalla quedaría demasiado pequeño no se usa
-  const vale=Object.keys(Z).map(Number).filter(i=>{const m=O[i];return Math.max(m[2]-m[0],m[3]-m[1])>=(movil()?13:18)&&(m[2]-m[0])<ancho*.6;});
+  const vale=Object.keys(Z).map(Number).filter(i=>{const m=O[i];return Math.max(m[2]-m[0],m[3]-m[1])>=(D.foto?movil()?16:24:movil()?13:18)&&(m[2]-m[0])<ancho*.6;});
   const dis=reparte(vale,E([5,5,6,6,7,7,8,8,9,9],[10,11,12,13,14,15]),i=>Z[i],2),n=dis.length,e1=D.d.map(()=>rnd(2)),e2=e1.map((v,i)=>dis.includes(i)?1-v:v);
   A.innerHTML=D.pinta(i=>e1[i]);B.innerHTML=D.pinta(i=>e2[i]);
-  cont.innerHTML=(horiz?'<span>Toca en el de la derecha</span>':`<i></i><span>${movil()?'Toca abajo':'Toca aquí abajo'}</span>`)+'<em>'+'<u></u>'.repeat(n)+'</em>';const us=cont.querySelectorAll('u');
+  cont.innerHTML=(horiz?`<span>Toca en ${D.foto?'la':'el'} de la derecha</span>`:`<i></i><span>${movil()?'Toca abajo':'Toca aquí abajo'}</span>`)+'<em>'+'<u></u>'.repeat(n)+'</em>';const us=cont.querySelectorAll('u');
   let quedan=n;const zs={},tope=movil()?42:70;
   dis.forEach(i=>{const m=O[i],z=Z[i],a=D.d[i];zs[i]=[A,B].map(c=>{const b=el('button','zona');b.style.cssText=`left:${z[0]}px;top:${z[1]}px;width:${z[2]-z[0]}px;height:${z[3]-z[1]}px;--mw:${Math.max(24,Math.min(tope,m[2]-m[0]+10))}px;--mh:${Math.max(24,Math.min(tope,m[3]-m[1]+10))}px;--mx:${(m[0]+m[2])/2-z[0]}px;--my:${(m[1]+m[3])/2-z[1]}px`;b.setAttribute('aria-label','sitio');c.appendChild(b);
     b._es=()=>!b.classList.contains('bien');b.onclick=ev=>{if(ev)ev.stopPropagation();if(ocupado||!b._es())return;zs[i].forEach(x=>x.classList.add('bien'));us[n-quedan].className='ok';quitarPista();quedan--;
       if(!quedan){rondaHecha('¡Muy bien! Has encontrado las '+n+' diferencias.');return;}
       sBien();const t='¡Sí! '+(D.falta[i]?(plural(a)?'Faltan ':'Falta ')+a+'.':mayus(a)+(plural(a)?' son distint':' es distint')+(fem(a)?'a':'o')+(plural(a)?'s.':'.'));msg(t,true);decir(t,false);armarPista();};return b;});});
-  [A,B].forEach(c=>c.onclick=()=>{if(ocupado)return;err+=.25;tono([[300,.1]]);msg('Ahí es igual en los dos. Sigue mirando.');});
-  pistaFn=()=>{const i=dis.find(d=>zs[d][1]._es());return i!==undefined&&zs[i][1];};
+  [A,B].forEach(c=>c.onclick=ev=>{if(ocupado)return;
+    // en las fotos hay cambios muy grandes (una puerta, un coche): vale tocar en cualquier parte
+    if(D.foto&&ev&&ev.clientX){const o=c.getBoundingClientRect(),x=(ev.clientX-o.left)*EW/ancho,y=(ev.clientY-o.top)*EW/ancho,g=dis.filter(i=>{const m=D.m[i];return zs[i][0]._es()&&x>=m[0]&&x<=m[2]&&y>=m[1]&&y<=m[3];}).sort((a,b)=>(D.m[a][2]-D.m[a][0])*(D.m[a][3]-D.m[a][1])-(D.m[b][2]-D.m[b][0])*(D.m[b][3]-D.m[b][1]))[0];if(g!==undefined){zs[g][0].onclick();return;}}
+    err+=.25;tono([[300,.1]]);msg('Ahí es igual en los dos. Sigue mirando.');});
+  pistaFn=()=>{const i=dis.find(d=>zs[d][1]._es());return i!==undefined&&zs[i][1];};armarPista();
 }};
 function sinFoto(){msg('Hace falta internet la primera vez.');ocupado=true;luego(()=>{rSeg++;ronda++;siguiente();},2500);}
 
