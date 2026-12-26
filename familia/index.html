@@ -239,9 +239,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .letra.toca{border:4px solid #E0A100;background:#FFF3C4}
 .cuenta{border:0;background:none}
 .cuenta i{position:absolute;right:2px;top:2px;min-width:34px;height:34px;border-radius:17px;background:#2E6BE6;color:#fff;font-style:normal;font-size:22px;line-height:34px;text-align:center}
-.dinero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;width:100%;max-width:900px;flex:none}
-.moneda{border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #6B5420;color:#2B2208;flex:none}
-.billete{border-radius:10px;display:flex;align-items:center;justify-content:center;border:3px solid #1E2B45;box-shadow:inset 0 0 0 7px rgba(255,255,255,.45);flex:none}
+.dinero{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:center;width:100%;flex:none}
+.moneda{border-radius:50%;box-shadow:0 3px 6px rgba(30,43,69,.45);flex:none}
+.billete{box-shadow:0 3px 8px rgba(30,43,69,.4);flex:none}
+.mesa{flex:1 1 0;min-height:0;width:100%;max-width:980px;background:#DCEBDD;border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow:hidden}
+.compra{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;font-size:clamp(20px,3vw,32px);flex:none}
+.compra .emo{font-size:min(17vw,13vh)}.compra .emo img{border-radius:14px}.compra .cartel{padding:8px 16px;font-size:clamp(24px,4vw,40px)}
+.tuResp{flex:none;font-size:clamp(20px,3vw,28px);color:#4A5873;margin:10px 0 -4px}
+.conMesa{justify-content:flex-start}.conMesa .rej{flex:none;height:126px;gap:18px 22px}
+.conMesa .opt{background:#E3EDFF}
 .reloj{flex:none;display:block}
 .bin{min-height:0}
 .queda{font-size:20px;color:#4A5873;font-weight:600}
@@ -251,7 +257,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .lvrow{flex-wrap:wrap}
 .lvrow b{font-size:19px}
 .set label{display:block;font-size:19px;margin:10px 0 6px}
-@media (max-width:560px){.dots{gap:6px}.dots i{width:14px;height:14px;flex:none}.dots b{white-space:nowrap;font-size:17px}.modos{gap:6px}.modos button{font-size:18px;padding:2px}.ask{font-size:24px;margin:2px 0 6px}.stage{gap:10px}.rej{gap:11px}.cartel{padding:10px 12px;font-size:25px}.lvrow span{flex:1 0 100%}.lvrow b{min-width:72px;flex:1}.lvrow button{width:52px}.pbtn{height:64px;padding:0 14px}}
+@media (max-width:560px){.conMesa .rej{height:166px;gap:14px 16px}.mesa{padding:8px;gap:8px}.dinero{gap:8px 10px}.conMesa{gap:6px}.dots{gap:6px}.dots i{width:14px;height:14px;flex:none}.dots b{white-space:nowrap;font-size:17px}.modos{gap:6px}.modos button{font-size:18px;padding:2px}.ask{font-size:24px;margin:2px 0 6px}.stage{gap:10px}.rej{gap:11px}.cartel{padding:10px 12px;font-size:25px}.lvrow span{flex:1 0 100%}.lvrow b{min-width:72px;flex:1}.lvrow button{width:52px}.pbtn{height:64px;padding:0 14px}}
 @media (max-height:480px){.bar .back,.bar .say{height:48px}.dots{margin:2px 0}.ask{font-size:22px;margin:0 0 4px}.msg{min-height:34px;font-size:20px}.pbtn{height:50px}.rej{gap:11px}.stage{gap:10px}.ttl{visibility:hidden}.dots{margin:-38px 0 10px}}
 .stage.lado{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px 22px;align-items:center}
 .stage.lado>.rej{align-self:stretch;height:100%}.stage.lado>.model{flex-direction:column}.stage.lado>.model .emo{font-size:26vh}

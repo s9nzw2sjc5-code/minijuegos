@@ -89,19 +89,26 @@ JUEGOS.contar={titulo:'Contar',ronda(){
 /* Monedas y billetes (en céntimos) */
 const euros=c=>c%100?`${Math.floor(c/100)},${String(c%100).padStart(2,'0')}\u00a0€`:`${c/100}\u00a0€`;
 const eurosVoz=c=>{const e=Math.floor(c/100),r=c%100,E1=e?(e===1?'un euro':e+' euros'):'';return E1+(e&&r?' con ':'')+(r?r+' céntimos':'');};
-function dinero(c,u){
-  if(c>=500){const b=el('div','billete',c/100+' €');b.style.cssText=`width:${u*1.9}px;height:${u*1.02}px;font-size:${u*.42}px;background:${{500:'#C9CDC6',1000:'#F0A79A',2000:'#9DBCE8',5000:'#F5C08A'}[c]}`;return b;}
-  const t={200:1,100:.9,50:.94,20:.86,10:.76}[c],oro='#E3BC55',pl='#D3D6DA',m=el('div','moneda',c>=100?c/100+' €':c+'<small style="font-size:max(.55em,14px)">&nbsp;cts</small>');
-  m.style.cssText=`width:${u*t}px;height:${u*t}px;font-size:${u*(c>=100?.36:.3)}px;background:${c===200?`radial-gradient(${oro} 58%,${pl} 60%)`:c===100?`radial-gradient(${pl} 58%,${oro} 60%)`:oro}`;return m;
+// Imágenes del BCE (billetes con «SPECIMEN», como exige su norma). Tamaños reales en mm.
+const MM={5000:140,2000:133,1000:127,500:120,200:25.75,100:23.25,50:24.25,20:22.25,10:19.75};
+const NOMBRE_DIN={5000:'Billete de 50 euros',2000:'Billete de 20 euros',1000:'Billete de 10 euros',500:'Billete de 5 euros',200:'2 euros',100:'1 euro',50:'50 céntimos',20:'20 céntimos',10:'10 céntimos'};
+// u = ancho del billete de 50. Las monedas van algo más grandes que en la realidad, para que se lean.
+function dinero(c,u){const b=c>=500,i=el('img',b?'billete':'moneda');i.src=ruta('e-'+c);i.alt=NOMBRE_DIN[c];i.draggable=false;i._c=c;i.style.width=(b?u*MM[c]/140:u*MM[c]/25.75*.44)+'px';if(b)i.style.height=u*MM[c]/140*({500:62,1000:67,2000:72,5000:77}[c]/MM[c])+'px';else i.style.height=i.style.width;return i;}
+// La mesa con el dinero: un recuadro aparte de las respuestas, con los billetes arriba y las monedas debajo
+function mesa(l,antes){
+  stage.classList.add('conMesa');const m=el('div','mesa');stage.appendChild(m);if(antes)m.appendChild(antes);
+  const fb=el('div','dinero'),fm=el('div','dinero');m.append(fb,fm);const llena=u=>{fb.innerHTML=fm.innerHTML='';l.forEach(c=>(c>=500?fb:fm).appendChild(dinero(c,u)));fb.style.display=fb.firstChild?'':'none';fm.style.display=fm.firstChild?'':'none';};
+  stage.appendChild(el('div','tuResp','Toca la respuesta'));
+  return()=>{let u=movil()?190:330;llena(u);while(u>90&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1)){u-=8;llena(u);}};
 }
+const cobro=(v,ls,bien,mal)=>respuestas(ls.sort((a,b)=>a-b).map(x=>({h:euros(x),ok:x===v})),{prop:2.2,tope:movil()?68:104,max:movil()?32:48,bien,mal});
 // Experto: pagar algo y calcular la vuelta
 function vueltas(){
   const cosa=elige('compra',[...COMIDA,...FRUTA,...ROPA]),ropa=ROPA.includes(cosa),paga=ropa?E([2000],[2000,5000]):E([500],[500,1000]),paso=ropa?E([100],[100,50,50,10]):E([50],[50,20,10,10]),cuesta=elige('vuelta',[...Array(Math.floor(paga*.8/paso)).keys()].map(i=>paga*.1+i*paso),x=>x),v=paga-cuesta;
   preguntar('¿Cuánto te devuelven?','Compras '+cosa.a+' por '+eurosVoz(cuesta)+' y pagas con '+eurosVoz(paga)+'. ¿Cuánto te devuelven?');
-  const caja=el('div','dinero'),u=Math.floor(movil()?Math.min(76,innerHeight*.11):Math.min(140,innerHeight*.16));stage.appendChild(caja);
-  const f=el('div','emo',pic(cosa.e));f.style.fontSize=u*1.1+'px';caja.append(f,el('div','cartel','Cuesta '+euros(cuesta)));
-  const p=el('div','dinero');stage.appendChild(p);p.append(el('span','','Pagas con'),dinero(paga,u));p.firstChild.style.fontSize=movil()?'22px':'32px';
-  respuestas(cercanos(v,4,[paso,100,ropa?1000:200].filter(x=>x<paga),10).sort((a,b)=>a-b).map(x=>({h:euros(x),ok:x===v})),{prop:2.2,tope:120,max:52,bien:'¡Muy bien! Te devuelven '+eurosVoz(v)+'.',mal:'Casi. Cuenta desde '+euros(cuesta)+' hasta '+euros(paga)+'.'});
+  const c=el('div','compra');c.append(el('div','emo',pic(cosa.e)),el('div','cartel','Cuesta '+euros(cuesta)),el('span','','Pagas con'));
+  const cabe=mesa([paga],c);
+  cobro(v,cercanos(v,4,[paso,100,ropa?1000:200].filter(x=>x<paga),10),'¡Muy bien! Te devuelven '+eurosVoz(v)+'.','Casi. Cuenta desde '+euros(cuesta)+' hasta '+euros(paga)+'.');cabe();
 }
 JUEGOS.monedas={titulo:'Dinero',ronda(){
   const tipos=E([[100,200],[100,200],[100,200,500],[100,200,500],[100,200,500,1000],[100,200,500,1000,2000],[50,100,200,500,1000],[50,100,200,500,1000,2000],[20,50,100,200,500,1000,2000],[10,20,50,100,200,500,1000,2000,5000]]);
@@ -110,10 +117,9 @@ JUEGOS.monedas={titulo:'Dinero',ronda(){
   let intentos=0;do l=[...Array(n)].map(()=>tipos[rnd(tipos.length)]);while((VISTO.din||[]).includes(l.reduce((a,b)=>a+b))&&intentos++<20);
   const v=l.reduce((a,b)=>a+b);VISTO.din=[...(VISTO.din||[]).slice(-3),v];
   preguntar('¿Cuánto dinero hay?');
-  const caja=el('div','dinero');stage.appendChild(caja);const u=Math.floor(movil()?Math.min(92,innerHeight*.12):Math.min(150,innerHeight*.17));
-  l.sort((a,b)=>b-a).forEach(c=>caja.appendChild(dinero(c,n>4?u*.85:u)));
+  const cabe=mesa(l.sort((a,b)=>b-a));
   const paso=v%100?[50,100,v%50?10:200]:v>2000?[100,500,1000]:[100,200,300];
-  respuestas(cercanos(v,nOps(),paso,10).sort((a,b)=>a-b).map(x=>({h:euros(x),ok:x===v})),{prop:2.2,tope:120,max:52,bien:'¡Muy bien! Hay '+eurosVoz(v)+'.',mal:'Casi. Cuéntalo otra vez, despacio.'});
+  cobro(v,cercanos(v,nOps(),paso,10),'¡Muy bien! Hay '+eurosVoz(v)+'.','Casi. Cuéntalo otra vez, despacio.');cabe();
 }};
 
 /* La hora */
