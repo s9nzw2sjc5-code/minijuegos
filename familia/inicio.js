@@ -8,7 +8,7 @@ $('#cab').insertAdjacentHTML('afterbegin',CIELO);
 const SECCIONES=[
   {t:'Palabras',s:'palabras',j:['nombres','refranes','palabra']},
   {t:'Imágenes',s:'imagenes',j:['quees','busca','donde','intruso','puzzle','difer','casa']},
-  {t:'Memoria',s:'memoria',j:['parejas','falta']},
+  {t:'Memoria y atención',s:'memoria',j:['parejas','falta','mueve']},
   {t:'Números y tiempo',s:'numeros',j:['contar','monedas','hora','despues']},
   {t:'Pensar',s:'pensar',j:['pasos','sitio','tubos','atasco']},
 ];
