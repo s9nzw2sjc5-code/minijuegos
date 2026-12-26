@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Juegos">
-<meta name="theme-color" content="#1F4FA3">
+<meta name="theme-color" content="#4C8CF0">
 <title>Juegos</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -35,11 +35,6 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .pbtn .emo,.say .emo{flex:none}
 .big,.item,.model .emo{background:#fff;border:3px solid var(--s);border-radius:22px;padding:.06em}
 .thing .emo{display:block;background:#fff;border-radius:16px;padding:.05em;box-shadow:0 3px 8px rgba(30,43,69,.3)}
-.dosc{display:block;position:relative;width:72px;height:62px}
-.dosc img{position:absolute;width:42px;height:50px;padding:3px;border:3px solid var(--s);border-radius:8px;background:#fff;left:0;top:0}
-.dosc img+img{left:26px;top:10px}
-.dosf img{width:52px;height:36px;padding:0;object-fit:cover}.dosf img+img{left:18px;top:24px}
-.unaf{display:block}.unaf img{width:74px;height:52px;object-fit:cover;border:3px solid #1E2B45;border-radius:8px}
 
 /* Inicio */
 #home{overflow-y:auto}
@@ -297,7 +292,6 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .tile .lv{background:none;padding:0;color:#3F4F70}
 .tile.hoy{--s:#8A5A00;background:#FFC93C;padding:12px 16px;border-radius:20px}
 .tile.hoy .emo{width:72px;height:72px;background:none}
-.tile .dosc{width:96px;height:76px}.tile .dosc img{width:54px;height:62px;border-color:var(--s);mix-blend-mode:normal}.tile .dosc img+img{left:40px;top:12px}
 /* si queda un juego suelto en la última fila, ocupa todo el ancho */
 @media (max-width:699px){.tg .tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;padding:0;text-align:left;gap:16px}.tg .tile:last-child:nth-child(odd) .emo{width:calc(50% - 7px);flex:none}.tg .tile:last-child:nth-child(odd)>span:last-child{padding:12px 10px 12px 0}}
 /* ---- Cabecera de los juegos ---- */
@@ -372,10 +366,28 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .conlista.alado{flex-direction:row}.lista.alado{height:100%;width:auto}
 .listo{flex:none;font-size:clamp(24px,3.4vw,34px);font-weight:800;padding:14px 34px;border-radius:20px;background:#2E9E4F;color:#fff;border:4px solid #1E2B45;box-shadow:0 5px 0 #1E2B45}
 @media (max-width:560px){.dos{gap:12px}.lista{gap:8px}.cosa{padding:3px 9px;min-height:42px;gap:5px;border-radius:12px}.conlista{gap:10px}}
+/* Portada «La fiesta» */
+#home{--hc:210px;--h1:38px;background:linear-gradient(#2F6BDD,#1F4FB8) fixed}
+.cab{padding:0;height:calc(var(--hc) + env(safe-area-inset-top));overflow:hidden;margin-bottom:0;background:linear-gradient(#4C8CF0,#2F6BDD)}
+.cab::after{display:none}.cab svg{position:absolute;left:0;width:100%}.cab .band{top:env(safe-area-inset-top);height:72px}.cab .abu{bottom:0;height:calc(var(--hc) - 4px)}
+#home .cab h1,#home .cab .sub{position:absolute;z-index:2;left:20px;margin:0;color:#fff}
+#home .cab h1{bottom:calc(var(--hc) - 70px - var(--h1)*var(--li,2));font-size:var(--h1);line-height:1;max-width:46%}
+#home .cab .sub{bottom:calc(var(--hc) - 112px - var(--h1)*var(--li,2));font-size:22px}
+#home .modos{border-color:#fff;margin:16px 0 14px}#home .modos button.sel{background:#FFC93C;color:var(--ink)}
+#home #tiles h2{color:#fff;font-size:27px;margin:24px 4px 10px}
+#home .tile{border:4px solid #fff;box-shadow:0 6px 0 #17387F;border-radius:24px;padding-bottom:10px}
+#home .tile .emo{height:auto;aspect-ratio:240/150;width:100%;display:block;background:none}#home .tile .emo svg{width:100%;height:100%;display:block}
+#home .tile .lv{display:block;font-size:16px;margin-top:3px}
+#home .tile.hoy{background:#FFC93C;padding:10px 14px}#home .tile.hoy .emo{width:68px;height:68px;aspect-ratio:1}#home .tile.hoy b{font-size:clamp(25px,7.2vw,38px);white-space:nowrap}
+#ajBtn{color:#fff}
+@media (max-width:379px){#home .cab .sub{font-size:19px}}
+@media (max-width:699px){.perro{display:none}#home .tg .tile:last-child:nth-child(odd){padding:0}#home .tg .tile:last-child:nth-child(odd) .emo{width:calc(50% - 7px)}}
+@media (min-width:700px){#home{--hc:300px;--h1:56px;--li:1}#home .cab h1{max-width:none}#home .cab .sub{font-size:28px}}
+@media (max-height:480px){.perro{display:block}#home{--hc:170px;--h1:38px;--li:1}#home .cab .sub{font-size:22px}}
 </style></head><body>
 
 <section id="home" class="scr on">
-  <div class="cab"><h1 id="hola">¡Hola, Papá!</h1>
+  <div class="cab" id="cab"><h1 id="hola">¡Hola, Papá!</h1>
   <p class="sub">¿A qué jugamos?</p></div>
   <div class="modos" id="modos"><button data-m="facil">Fácil</button><button data-m="medio">Medio</button><button data-m="dificil">Difícil</button><button data-m="experto">Experto</button></div>
   <div id="tiles"></div>
@@ -425,6 +437,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 <script src="juegos.js"></script>
 <script src="juegos2.js"></script>
 <script src="escenas.js"></script>
+<script src="dibujos.js"></script>
+<script src="portada.js"></script>
 <script src="juegos3.js"></script>
 <script src="inicio.js"></script>
 </body></html>
