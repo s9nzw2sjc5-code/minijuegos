@@ -83,7 +83,9 @@ const horizontal=()=>innerWidth>innerHeight;
 const baja=()=>horizontal()&&innerHeight<480; // móvil tumbado: la foto a un lado y las respuestas al otro
 function ver(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
-function msg(t,bien){const m=$('#msg');m.textContent=t||'';m.classList.toggle('good',!!bien);}
+function msg(t,bien){const m=$('#msg');m.textContent=t||'';m.classList.toggle('good',!!bien);
+  // una frase larga encoge la letra, para que no empuje el juego
+  m.style.cssText='line-height:1.15';if(!t)return;const alto=$('#pbtn').offsetHeight;let z=parseFloat(getComputedStyle(m).fontSize);while(alto&&m.offsetHeight>alto&&z>16)m.style.fontSize=--z+'px';}
 // Reparte n casillas en el hueco que haya. prop = ancho/alto deseado de cada casilla; tope = tamaño máximo de alto
 function rejilla(caja,n,prop=1,tope=240){
   const W=caja.clientWidth,H=caja.clientHeight,gap=parseFloat(getComputedStyle(caja).rowGap)||(movil()?11:18);let mejor=null;
