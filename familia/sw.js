@@ -1,5 +1,5 @@
 // Guarda los juegos en la tablet para que funcionen sin internet.
-const CACHE='juegos-familia-v3';
+const CACHE='juegos-familia-v4';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','datos.js','motor.js','juegos.js','juegos2.js','escenas.js','dibujos.js','fotos.js','portada.js','juegos3.js','juegos4.js','inicio.js','letra.woff2','manifest.webmanifest','icon-192.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('juegos-familia-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

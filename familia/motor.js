@@ -166,8 +166,8 @@ function siguiente(){
   K=plan[seg].k;G=JUEGOS[K];$('#ttl').textContent=G.titulo;document.body.dataset.s=SECCIONES.find(s=>s.j.includes(K)).s;puntos();pintarRonda();
 }
 // si se gira la tablet, la ronda se vuelve a pintar a la nueva medida
-let anchoAntes=innerWidth;
-addEventListener('resize',()=>{if(innerWidth===anchoAntes)return;anchoAntes=innerWidth;if(!G||ocupado)return;gen++;pintarRonda();});
+let anchoAntes=innerWidth,girando=false;
+addEventListener('resize',()=>{if(innerWidth===anchoAntes)return;anchoAntes=innerWidth;if(!G||ocupado)return;gen++;girando=true;pintarRonda();girando=false;});
 function rondaHecha(texto){
   ocupado=true;quitarPista();pistaFn=null;$('#pbtn').disabled=true;ronda++;rSeg++;puntos();sBien();msg(texto,true);decir(texto);
   luego(siguiente,2200+Math.min(2600,texto.length*28));

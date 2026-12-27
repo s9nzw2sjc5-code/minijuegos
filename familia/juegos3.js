@@ -73,7 +73,11 @@ JUEGOS.difer={titulo:'Las diferencias',rondas:3,partida:{facil:3,medio:2,dificil
     err+=.25;tono([[300,.1]]);msg('Ahí es igual en los dos. Sigue mirando.');});
   pistaFn=()=>{const i=dis.find(d=>zs[d][1]._es());return i!==undefined&&zs[i][1];};armarPista();
 }};
-function sinFoto(){msg('Hace falta internet la primera vez.');ocupado=true;luego(()=>{rSeg++;ronda++;siguiente();},2500);}
+// Sin la foto no se puede jugar: ni cuenta como ronda hecha ni cambia el nivel. En Juegos de hoy se pasa al siguiente
+function sinFoto(){
+  const hoy=modo==='hoy'&&plan.length>1;msg(hoy?'Este juego necesita internet la primera vez. Vamos con otro.':'Este juego necesita internet la primera vez.');ocupado=true;
+  luego(()=>{if(!hoy){volver();return;}plan.splice(seg,1);rSeg=0;err=0;siguiente();},3000);
+}
 
 /* Busca y coloca: unas veces hay que encontrar lo de la lista y otras, poner cada cosa en su sitio */
 let turnoCasa=0;
