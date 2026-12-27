@@ -53,8 +53,8 @@ const OBRA={
 const DIFI=[
  {n:'Tranquila',d:'Nadie se muere.',h:0,f:0,l:0.4,cre:1,mora:3,pasa:0,com:2,cos:1,reb:6},
  {n:'Normal',d:'El hambre y el frío matan.',h:24,f:30,l:0.4,cre:1,mora:3,pasa:0,com:2,cos:1.25,reb:8,des:40},
- {n:'Difícil',d:'Comen más y la comida se estropea.',h:32,f:48,l:0.6,cre:.7,mora:3,pasa:.1,com:3,cos:1.45,reb:8,des:32,hum:-3},
- // meta: cuánto se piden de más los capítulos · cos: coste y tiempo de obra · reb: días que tarda en rebrotar un tocón · hum: ánimo de partida · des: días que aguanta un edificio sin mantenimiento · anio: cuánto empeora cada invierno · ev: hay sucesos · todo: edificios abiertos desde el principio
+ {n:'Difícil',d:'Plagas, tormentas y ratones, e inviernos cada vez más fríos. Comen más y la comida se estropea.',h:32,f:48,l:0.7,cre:.7,mora:3,pasa:.1,com:3,cos:1.45,reb:8,des:32,hum:-3,ev:1,cad:4,anio:0.15},
+ // meta: cuánto se piden de más los capítulos · cos: coste y tiempo de obra · reb: días que tarda en rebrotar un tocón · hum: ánimo de partida · des: días que aguanta un edificio sin mantenimiento · anio: cuánto empeora cada invierno · ev: hay sucesos · cad: días entre sucesos · todo: edificios abiertos desde el principio
  {n:'Veterana',d:'Todo abierto desde el principio. Desgracias, inviernos cada vez peores y niveles más exigentes.',h:26,f:50,l:0.8,cre:0.85,mora:3,pasa:0.1,com:3,meta:1.3,anio:0.2,ev:1,todo:1,hum:-6,cos:1.5,reb:9,des:26},
  // cab: lo que cabe por almacén · pan: parte de pan y trigo que se estropea · plazo: días para cada capítulo · seg: días de respiro entre sucesos
  {n:'Leyenda',d:'La más dura. Cada nivel tiene un plazo. En la isla, si pierdes cinco en un nivel, el pueblo se rinde.',h:29,f:57,l:1,cre:0.66,mora:2.2,pasa:0.12,com:3,meta:1.25,cos:1.5,reb:11,des:22,anio:0.3,ev:1,todo:1,cab:75,pan:.08,plazo:[6,20,18,32,20,30,28,24,28,30,26,32],seg:3,hum:-8}];
