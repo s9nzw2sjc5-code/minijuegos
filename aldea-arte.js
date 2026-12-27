@@ -58,8 +58,9 @@ const PIEL=['#F2C9A5','#D9A279','#A8714C','#F6D7B8'],PELO=['#5B3E31','#C98A3E','
 // Persona vista de lejos: mov = fase del paso, act = trabajando
 function persona(g,o,mov,act,lleva,dir){const c=TUNICA[o.of]||TUNICA.libre;elip(g,0,0,6,2.6,'rgba(60,60,40,.2)');g.save();g.scale(dir,1);const s=mov?Math.sin(mov):0,b=mov?-Math.abs(Math.sin(mov))*1.4:0;
  linea(g,[-1.8,-5],[-1.8+s*2.4,-.4],'#5E4A40',2.4);linea(g,[1.8,-5],[1.8-s*2.4,-.4],'#5E4A40',2.4);g.translate(0,b);pol(g,[[-3.6,-13],[3.6,-13],[5,-4],[-5,-4]],c);pol(g,[[0,-13],[3.6,-13],[5,-4],[1,-4]],tono(c.length>6?c:'#D98A4E',-.12));
+ if(o.v&&!act){linea(g,[4,-9],[7.5,-10],PIEL[o.c%4],1.8);linea(g,[7.5,-11],[8.5,.2],'#6B4A32',1.6);linea(g,[7.5,-11],[5.6,-11.6],'#6B4A32',1.6);}
  if(act){const w=Math.sin(act)*.9;g.save();g.translate(3,-11);g.rotate(w-.6);linea(g,[0,0],[8,0],'#7A5237',1.8);g.fillStyle='#C9D0D6';g.fillRect(6.500,-3,3,5);g.restore();}
- elip(g,0,-16,3.9,3.9,PIEL[o.c%4]);g.fillStyle=PELO[o.c%5];g.beginPath();g.ellipse(-.5,-17.300,4.2,3.300,0,Math.PI,.4);g.fill();if(o.of&&o.of!=='libre'){g.fillStyle=o.of==='horno'?'#fff':tono(c,-.18);g.beginPath();g.ellipse(0,-18.500,5.2,1.6,0,0,7);g.fill();g.beginPath();g.ellipse(0,-19,3.2,3,0,Math.PI,0);g.fill();}
+ elip(g,0,-16,3.9,3.9,PIEL[o.c%4]);g.fillStyle=o.v?'#DAD6D0':PELO[o.c%5];g.beginPath();g.ellipse(-.5,-17.300,4.2,3.300,0,Math.PI,.4);g.fill();if(o.of&&o.of!=='libre'){g.fillStyle=o.of==='horno'?'#fff':tono(c,-.18);g.beginPath();g.ellipse(0,-18.500,5.2,1.6,0,0,7);g.fill();g.beginPath();g.ellipse(0,-19,3.2,3,0,Math.PI,0);g.fill();}
  if(lleva){const q={mad:'#8A5F3E',pie:'#B3AAA2',bay:'#B8455A',pez:'#BFD0D8',tri:'#E2BE55',pan:'#D9994E',hue:'#F3E4C8',har:'#E8D9B8',tab:'#D9AE78',zum:'#9A3F6B',rem:'#B5557A',azu:'#FBF9F3',car:'#D9485F',pat:'#C99F62',col:'#86B87A',zan:'#E0813A',cal:'#DB8436',mai:'#EBC04A',man:'#D2473F',uva:'#7A3F7E',arr:'#F0E8CC'}[lleva]||'#A8764C';elip(g,0,-23,6,3.2,tono(q,-.1));elip(g,0,-24.5,5,2.6,q);}
  g.restore();}
 // Retratos de los diálogos
