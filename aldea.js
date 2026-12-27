@@ -441,8 +441,10 @@ function siguiente(c){const l=c[2],o=ORIGEN[l[0]],ob=k=>E.ed.filter(b=>base(b.k)
   if(!t.some(b=>plantilla(b).length)&&!(k===o&&E.res[l[0]]>5))return['mal','No trabaja nadie en '+OBRA[k].n.toLowerCase(),'Poner a alguien','_e',t[0].id];
   if(RECETA[k]){const q=k==='lagar'&&E.res.uva>=3?{uva:3}:RECETA[k][0],m=Object.keys(q).find(x=>E.res[x]<q[x]);if(m)return['mal','Falta '+RN[m].toLowerCase()+(m===l[0]&&est()===3&&m!=='mad'?': en invierno no hay':'')];}}
  return['bien','En marcha'];}
+// Con el primero ya hecho, un botón para construir otro igual
+function otros(l){const t=l.filter(k=>OBRA[k]&&!OBRA[k].uno&&abierto(k)&&E.ed.some(b=>b.k===k));return t.length?`<div class="otros">${t.map(k=>`<button data-a="${k}" class="${!falta(k).length&&puede(coste(k))?'':'no'}"><b>+ ${OBRA[k].n}</b>${precio(coste(k))}</button>`).join('')}</div>`:'';}
 function cadena(c){const s=siguiente(c),l=c[2],paso_=k=>{if(!OBRA[k])return`<span class="gen">${img(ico(k),RN[k])}<b>${E.res[k]||0}</b><small>${RN[k]}</small></span>`;const e=E.ed.filter(b=>b.k===k),t=e.filter(bien),v=!e.length?'no':t.some(b=>plantilla(b).length&&!b.av)?'bien':'mal';return`<button class="tal ${v}" data-a="_t" data-b="${k}">${img(icoE(k))}<small>${OBRA[k].n}</small>${e.length>1?`<em>${e.length}</em>`:''}</button>`;};
- return`<div class="cadena"><p><b>${c[0]}</b></p><div class="flujo">${l.map(paso_).join('<i>›</i>')}</div><div class="sig ${s[0]}"><span>${s[1]}</span>${s[2]?`<button data-a="${s[3]}" data-b="${s[4]}">${s[2]}</button>`:''}</div></div>`;}
+ return`<div class="cadena"><p><b>${c[0]}</b></p><div class="flujo">${l.map(paso_).join('<i>›</i>')}</div><div class="sig ${s[0]}"><span>${s[1]}</span>${s[2]?`<button data-a="${s[3]}" data-b="${s[4]}">${s[2]}</button>`:''}</div>${otros(l)}</div>`;}
 function deCadena(a,x){if(a==='_c'){coloca(x);return true;}const b=a==='_t'?E.ed.filter(b=>b.k===x).sort((p,q)=>bien(q)-bien(p))[0]:E.ed.find(b=>b.id===+x);
  if(a==='_t'&&!b)return false;if(!b)return true;cierra();if(a==='_e')return elige(b),true;VER=b;ficha(b);return true;}
 function construir(){pest='ahora';fam='';hoja('Construir',pintaObras);}
