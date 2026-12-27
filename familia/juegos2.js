@@ -59,12 +59,14 @@ JUEGOS.palabra={titulo:'Forma la palabra',ronda(){
   const caja=el('div','rej');stage.appendChild(caja);
   const bs=shuffle([...huecos.map(i=>w[i]),...pick([...'AEIOULMNPRSTCDB'].filter(c=>!w.some(x=>x.normalize('NFD')[0]===c)),extra)]).map(c=>{const b=el('button','opt txt',c);b._l=c;caja.appendChild(b);return b;});
   const m=rejilla(caja,bs.length,1,100);bs.forEach(b=>b.style.fontSize=Math.floor(m.alto*.56)+'px');
+  // La A vale donde va la Á (y al revés): se escribe con su tilde y no cuenta como fallo
+  const base=l=>({Á:'A',É:'E',Í:'I',Ó:'O',Ú:'U',Ü:'U'})[l]||l,vale=b=>base(b._l)===base(w[huecos[i]]);
   let i=0;const marca=()=>cs.forEach((c,k)=>c.classList.toggle('toca',k===huecos[i]));marca();
   bs.forEach(b=>b.onclick=()=>{if(ocupado||b.classList.contains('gone'))return;
-    if(b._l===w[huecos[i]]){const c=cs[huecos[i]];c.classList.remove('vacia');c.classList.add('pop');c.textContent=b._l;b.classList.add('gone');b.style.visibility='hidden';i++;marca();quitarPista();
+    if(vale(b)){const c=cs[huecos[i]];c.classList.remove('vacia');c.classList.add('pop');c.textContent=w[huecos[i]];b.classList.add('gone');b.style.visibility='hidden';i++;marca();quitarPista();
       if(i===huecos.length)rondaHecha('¡Muy bien! '+o.n+'.');else{tono([[660,.15]]);msg('¡Bien! ¿Y la siguiente?',true);armarPista();}}
     else fallo(b,'Esa no va ahí. Prueba otra letra.');});
-  pistaFn=()=>bs.find(b=>!b.classList.contains('gone')&&b._l===w[huecos[i]]);
+  pistaFn=()=>{const l=bs.filter(b=>!b.classList.contains('gone')&&vale(b));return l.find(b=>b._l===w[huecos[i]])||l[0];};
 }};
 
 /* Opciones numéricas cercanas a la buena */

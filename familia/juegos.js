@@ -148,13 +148,15 @@ const PIEZAS={facil:[[3,3],[3,3],[3,4],[3,4],[3,4],[4,4],[4,4],[4,4],[4,5],[4,5]
   dificil:[[5,5],[5,6],[5,6],[5,6],[6,6],[6,6],[6,6],[6,7],[6,7],[6,7]],experto:[[6,6],[6,7],[6,7],[7,7],[7,7],[7,7],[7,8],[7,8],[8,8],[8,8]]};
 const GUIA={facil:[.32,.2],medio:[.18,.12],dificil:[.1,.06],experto:[.05,0]};
 const BANDEJA=12; // en el móvil salen de 12 en 12, para que se puedan ver y tocar bien
+let pzMedio=null; // el puzzle a medias: al girar la tablet sigue el mismo, con sus piezas puestas
 JUEGOS.puzzle={titulo:'Puzzle',rondas:3,partida:{facil:3,medio:2,dificil:2,experto:1},async ronda(){
-  const pz=elige('puzzle',PUZZLES,p=>p[0]),g0=gen;preguntar('Toca una pieza y después su sitio');
+  const sigue=girando?pzMedio:null,pz=sigue?sigue.pz:elige('puzzle',PUZZLES,p=>p[0]),g0=gen;preguntar('Toca una pieza y después su sitio');
   let [cx,cy]=PIEZAS[MODO][nv()-1];const horiz=horizontal(),disp=stage.clientHeight-24,dw=stage.clientWidth,peque=movil();
   const B=Math.floor(horiz?Math.min(disp,dw*.52):Math.min(dw-8,disp*(peque?.62:.56)));
-  while(B/Math.max(cx,cy)<(peque?40:52)&&cx>3){if(cy>cx)cy--;else cx--;} // que ninguna casilla quede demasiado pequeña para el dedo
-  const N=cx*cy;peso=Math.min(1,5/N);
-  const im=await foto(pz[0]);if(g0!==gen||K!=='puzzle')return;
+  if(sigue&&sigue.hechas.length)[cx,cy]=sigue.t;
+  else while(B/Math.max(cx,cy)<(peque?40:52)&&cx>3){if(cy>cx)cy--;else cx--;} // que ninguna casilla quede demasiado pequeña para el dedo
+  const N=cx*cy,hechas=sigue?sigue.hechas:[];pzMedio={pz,t:[cx,cy],hechas};peso=Math.min(1,5/N);
+  const im=await foto(pz[0]);if(g0!==gen||K!=='puzzle')return;if(!im){sinFoto();return;}
   const lz=imagenPuzzle(im),img=lz.toDataURL('image/jpeg',.9),igual=piezasIguales(lz,cx,cy);
   if(N>16)stage.classList.add('muchas');const hu=N>16?2:4;
   const wrap=el('div','pz');wrap.style.flexDirection=horiz?'row':'column';stage.appendChild(wrap);
@@ -173,8 +175,8 @@ JUEGOS.puzzle={titulo:'Puzzle',rondas:3,partida:{facil:3,medio:2,dificil:2,exper
   // «Ver la foto»: como la tapa de la caja, se enseña unos segundos (también al empezar)
   const pie=lado.appendChild(el('div','pie')),verF=pie.appendChild(el('button','opt verfoto','Ver la foto')),cuenta=N>V?pie.appendChild(el('div','queda')):null,guia=g.style.opacity;let tF=0;
   const ensena=()=>{clearTimeout(tF);g.style.opacity='1';tF=setTimeout(()=>{if(!board.classList.contains('acabado'))g.style.opacity=guia;},3500);};verF.onclick=ensena;ensena();
-  let sel=null,puestas=0;
-  const pcs=shuffle([...Array(N).keys()]).map(i=>{const b=el('button','pc');b._i=i;b.style.width=pw+'px';b.style.height=ph+'px';bg(b,i,pw-4,ph-4);return b;});
+  let sel=null,puestas=hechas.length;hechas.forEach(i=>{holes[i].classList.add('full');bg(holes[i],i,cw,ch);});
+  const pcs=shuffle([...Array(N).keys()].filter(i=>!hechas.includes(i))).map(i=>{const b=el('button','pc');b._i=i;b.style.width=pw+'px';b.style.height=ph+'px';bg(b,i,pw-4,ph-4);return b;});
   const cola=pcs.slice(V);pcs.slice(0,V).forEach(b=>pieces.appendChild(b));
   const pintaCuenta=()=>{if(cuenta)cuenta.textContent=cola.length?'Quedan '+cola.length+' más':'Ya están todas';};pintaCuenta();
   pcs.forEach(b=>b.onclick=()=>{if(ocupado)return;pcs.forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel');tono([[520,.08]]);
@@ -183,7 +185,7 @@ JUEGOS.puzzle={titulo:'Puzzle',rondas:3,partida:{facil:3,medio:2,dificil:2,exper
     if(ocupado||h.classList.contains('full'))return;
     if(!sel){msg('Primero toca una pieza');decir('Primero toca una pieza',false);return;}
     if(sel._i!==h._i&&igual(sel._i,h._i)){const o=pcs.find(b=>b._i===h._i);if(o){o._i=sel._i;sel._i=h._i;bg(o,o._i,pw-4,ph-4);}}
-    if(sel._i===h._i){h.classList.add('full','pop');bg(h,h._i,cw,ch);sel.classList.remove('sel');sel.classList.add('gone');if(cola.length){sel.replaceWith(cola[0]);cola.shift().classList.add('pop');pintaCuenta();}sel=null;puestas++;quitarPista();
+    if(sel._i===h._i){h.classList.add('full','pop');bg(h,h._i,cw,ch);sel.classList.remove('sel');sel.classList.add('gone');if(cola.length){sel.replaceWith(cola[0]);cola.shift().classList.add('pop');pintaCuenta();}sel=null;puestas++;hechas.push(h._i);quitarPista();
       if(puestas===N){board.classList.add('acabado');g.style.opacity='1';rondaHecha('¡Muy bien! Es '+pz[1]+'.');}
       else{tono([[660,.15]]);msg('¡Muy bien! Otra pieza',true);armarPista();}}
     else{err+=peso;sNo();sacudir(sel);msg('Ahí no va. Prueba en otro sitio.');decir('Ahí no va. Prueba en otro sitio.',false);}
