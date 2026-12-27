@@ -32,6 +32,20 @@ const OBRA={
  cocina:{n:'Cocina común',d:'La comida cunde un 20 % más.',req:['horno'],q:{mad:18,pie:10},cap:3,t:2,p:1,tr:10},
  carbonera:{l:[2,1],n:'Carbonera',d:'Las casas gastan un 40 % menos de leña.',q:{mad:14,pie:10},cap:3,t:2,p:1,tr:9},
  curas:{n:'Casa de curas',d:'La gente se cura antes.',req:['serreria'],q:{mad:8,pie:8,tab:6},cap:4,t:2,p:1,tr:10},
+ cabana3:{n:'Casona de piedra',d:'8 camas. No arde.',req:['cantera','serreria'],q:{mad:16,pie:40,tab:16},cap:4,t:2,p:0,tr:20},
+ cabana4:{l:[3,3],n:'Corrala',d:'12 camas y patio.',req:['serreria'],q:{mad:40,pie:40,tab:30},cap:5,t:2,p:0,tr:30},
+ taberna2:{l:[3,2],n:'Mesón',d:'Con zumo, alegra a 24 vecinos.',req:['taberna'],q:{mad:20,pie:26,tab:20},cap:5,t:2,p:2,tr:20},
+ taberna3:{n:'Chiringuito',d:'Un bar que cabe en la playa.',req:['taberna'],q:{mad:18,tab:10},cap:5,t:2,p:1,tr:9},
+ agua:{n:'Casa del agua',d:'El fuego cerca se apaga el doble de rápido.',q:{mad:12,pie:10},cap:2,t:1,p:0,tr:7},
+ torre:{n:'Torre de vigía',d:'Echa a los lobos que se acercan.',q:{mad:26,pie:12},cap:3,t:2,p:0,tr:12},
+ hoguera:{n:'Hoguera',d:'Los lobos no se acercan a ella.',q:{mad:10,pie:4},cap:2,t:1,p:0,tr:3},
+ lonja:{l:[3,2],n:'Lonja del puerto',d:'El barco pide menos y espera un día más.',req:['serreria'],q:{mad:24,pie:16,tab:12},cap:4,t:2,p:0,tr:15},
+ teatro:{l:[3,2],n:'Teatro',d:'Alegra a todo el pueblo.',q:{mad:30,pie:30,tab:24},cap:0,pl:1,t:2,p:0,tr:24,uno:1},
+ noria:{n:'Noria',d:'Los campos cercanos crecen un 30 % más.',q:{mad:40,pie:20,tab:16},cap:0,pl:2,t:2,p:0,tr:18},
+ reloj:{n:'Torre del reloj',d:'Todos trabajan un 8 % más rápido.',q:{mad:24,pie:60,tab:20},cap:0,pl:3,t:2,p:0,tr:28,uno:1},
+ tiovivo:{n:'Tiovivo',d:'Los peques, encantados.',q:{mad:40,pie:12,tab:30},cap:0,pl:4,t:2,p:0,tr:20,uno:1},
+ jardin:{n:'Jardín',d:'Un poco de ánimo.',q:{mad:8,pie:4},cap:3,t:2,p:0,tr:5,deco:1},
+ estatua:{n:'Estatua',d:'Un poco de ánimo.',req:['cantera'],q:{pie:18},cap:4,t:1,p:0,tr:6,deco:1},
  escuela:{l:[3,2],n:'Escuela',d:'Se aprende el doble de rápido.',req:['serreria'],q:{mad:8,pie:10,tab:9},cap:4,t:2,p:1,tr:11},
  mercado:{l:[3,1],n:'Mercado',d:'Un trueque al día.',req:['serreria','almacen'],q:{mad:8,tab:8},cap:4,t:2,p:1,tr:9},
  serreria:{l:[3,2],n:'Serrería',d:'3 de madera: 2 tablas.',req:['tala'],q:{mad:14,pie:6},cap:3,t:2,p:3,tr:8},
@@ -78,4 +92,4 @@ const CAPS=[
 const FINAL=[['lia','He escrito tres nombres y los he tachado todos.'],['anselma','Remedios. A secas.'],['lia','Ya está escrito.']];
 const DICHOS=['Qué bien huele la madera recién cortada.','Ayer vi una garza en la orilla.','Con caminos se llega antes a todo.','De noche, el río parece que habla.','He puesto nombre a tres árboles.','En el pueblo viejo no había estas vistas.','Doña Remedios me cae bien.','Se duerme de maravilla aquí.','¿Has visto el puente al atardecer?','Hoy ceno dos veces.'];
 const DICE={hambre:'Tengo un hambre que no veo.',frio:'¿Queda algo de leña? Estoy tiritando.',casa:'Me gustaría dormir bajo techo.'};
-const NOMB=['Marcial','Rufina','Teo','Olalla','Blas','Jacinta','Nuño','Elvira','Mateo','Casilda','Ciro','Remedios','Vito','Leonor','Isidro','Petra','Hugo','Amparo','Saúl','Tecla','Gaspar','Irene','Lino','Micaela','Bruno','Candela','Efrén','Noa','Matías','Rosaura','Simón','Violeta','Damián','Estrella','Félix','Abel','Begoña','Cosme','Dalia','Emilio','Fermín','Gala','Horacio','Inés','Julián','Lola','Marcelo','Nerea','Óscar','Paloma','Quique','Rocío','Santos','Trini','Ubaldo','Valeria','Yago','Zulema','Adela','Bernardo','Celia','Dimas','Eulalia','Fabián','Greta'];
+const NOMB=['Aitana','Bruno','Candela','Dario','Emilia','Fermín','Gala','Héctor','Iria','Jonás','Lola','Mauro','Noa','Óscar','Paz','Roque','Sira','Tadeo','Uxía','Víctor','Zoe','Abel','Berta','Curro','Dora','Elías','Flora','Gil','Irene','Joel','Lara','Milo','Marcial','Rufina','Teo','Olalla','Blas','Jacinta','Nuño','Elvira','Mateo','Casilda','Ciro','Remedios','Vito','Leonor','Isidro','Petra','Hugo','Amparo','Saúl','Tecla','Gaspar','Irene','Lino','Micaela','Bruno','Candela','Efrén','Noa','Matías','Rosaura','Simón','Violeta','Damián','Estrella','Félix','Abel','Begoña','Cosme','Dalia','Emilio','Fermín','Gala','Horacio','Inés','Julián','Lola','Marcelo','Nerea','Óscar','Paloma','Quique','Rocío','Santos','Trini','Ubaldo','Valeria','Yago','Zulema','Adela','Bernardo','Celia','Dimas','Eulalia','Fabián','Greta'];
