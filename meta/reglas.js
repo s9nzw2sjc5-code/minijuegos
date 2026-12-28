@@ -10,7 +10,7 @@ const AJUSTES={
  // Partidas premiadas por juego y día: las primeras enteras, las siguientes a la mitad y después nada
  dia:{enteras:5,mitad:5},
 };
-// Juegos que podrán dar progreso. Ninguno está conectado todavía: eso es la fase 2.
+// Juegos que dan progreso. Avisan por puente.js.
 // tipo 'nivel': se premia cada nivel nuevo. tipo 'partida': se premia al terminar, con un mínimo de juego real.
 const JUEGOS={
  tuberias:{nombre:'Tuberías',tipo:'nivel'},

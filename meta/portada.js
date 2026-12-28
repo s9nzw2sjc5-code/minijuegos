@@ -1,4 +1,4 @@
-// Progresión · portada: el botón y la pantalla de Perfil. No habla con los juegos ni con sus marcos.
+// Progresión · portada: el botón, la pantalla de Perfil y el aviso de lo ganado. A los juegos solo los oye, por el puente.
 // Si algo de aquí falla, el botón no aparece y la portada sigue como siempre.
 (function(){
 'use strict';
@@ -48,7 +48,7 @@ function pinta(){
   q.querySelector('h2').textContent=d.alias;q.querySelector('.pf-linea span').textContent='Nivel '+v.nivel;q.querySelector('.pf-mon span').textContent=cuanto(d.monedas,'moneda','monedas');const pc=Math.floor(v.parte*100);q.querySelector('.pf-barra').setAttribute('aria-valuenow',pc);q.querySelector('.pf-barra i').style.width=pc+'%';
   q.querySelector('small').textContent=v.pide?nf(v.lleva)+' de '+nf(v.pide)+' para el nivel '+(v.nivel+1):'Nivel máximo';
   const t=el('div','pf-datos'),n=Object.values(d.est.partidas);[[n.reduce((s,x)=>s+x,0),'Partidas'],[d.est.records,'Récords'],[n.length,'Juegos']].forEach(([x,y])=>{const c=el('div');c.append(el('b','',nf(x)),el('span','',y));t.append(c);});
-  con(q,t,el('p','','Los juegos todavía no dan experiencia ni monedas. Las partidas y los récords de cada juego son los mismos para todos los perfiles.'));}
+  con(q,t,el('p','','De momento dan experiencia y monedas '+Object.values(R.JUEGOS).map(j=>j.nombre).join(' y ')+'. Las partidas y los récords de cada juego son los mismos para todos los perfiles.'));}
  else if(lista==='vacio'||lista==='ok'&&!activo)con(el('h2','','Crea tu perfil'),el('p','','Cada persona puede tener el suyo, con su nivel y sus monedas. Se queda en este móvil, sin cuentas. Las partidas y los récords de cada juego son los mismos para todos.'));
  else if(lista==='bloqueado')con(el('h2','','Aquí no se puede guardar'),el('p','',ERR.bloqueado));
  else if(lista==='version'||activo&&activo.estado==='version')con(el('h2','','Hace falta la última versión'),el('p','','Estos perfiles son de una versión más nueva. Cierra Minijuegos y vuelve a abrirlo con internet. No se ha tocado nada.'));
@@ -97,5 +97,11 @@ addEventListener('popstate',()=>{if(enPerfil())muestra();else if(!caja.hidden)oc
 addEventListener('storage',e=>{if(e.key===null||e.key===A.LISTA||e.key.startsWith(A.PERFIL))motor.revisa().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pinta();});
 motor.alCambiar(pinta);
+
+// Lo ganado sale un momento en la barra de arriba, fuera del juego
+const premio=document.getElementById('premio');let relojPremio=0;
+if(X.puente&&premio)X.puente.escucha({ventana:window,motor,marco:j=>{const f=document.getElementById('f-'+j);return f&&f.contentWindow;},cuenta:r=>{
+ const t=!r.ok?(r.error==='lleno'?'No queda sitio para guardar lo ganado':''):r.xp||r.monedas?'+'+nf(r.xp)+' XP, +'+cuanto(r.monedas,'moneda','monedas')+(r.sube?'. ¡Nivel '+r.nivel+'!':''):'';
+ if(!t)return;clearTimeout(relojPremio);premio.textContent=t;relojPremio=setTimeout(()=>{premio.textContent='';},6000);}});
 if(enPerfil())muestra();else pinta();
 })();

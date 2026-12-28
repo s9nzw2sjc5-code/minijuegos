@@ -67,6 +67,7 @@ body.playing #menu,body.playing h1,body.playing .sub{display:none}
 /* Perfil: progreso de cada persona (meta/) */
 #verPerfil{position:absolute;top:calc(24px + env(safe-area-inset-top));right:14px;display:flex;align-items:center;gap:7px;font:inherit;font-size:15px;color:#4A3427;background:#FFF9EC;border:0;border-radius:16px;padding:5px 13px 5px 6px;min-height:44px;box-shadow:0 4px 0 #183482;cursor:pointer;touch-action:manipulation}#verPerfil[hidden]{display:none}#verPerfil svg{width:34px;height:34px}
 body.playing #verPerfil,body.en-perfil #verPerfil,body.en-perfil #menu,body.en-perfil h1,body.en-perfil .sub{display:none}
+#premio{flex:1;min-width:0;padding:0 10px;text-align:center;font-size:14px;line-height:1.15}
 body.en-perfil{min-height:100vh;min-height:100dvh}
 #perfil{max-width:520px;margin:0 auto;color:#4A3427}#perfil[hidden],#perfil [hidden]{display:none!important}
 #perfil button{font:inherit;font-size:15px;color:#183482;background:#FFD23F;border:0;border-radius:14px;padding:8px 14px;min-height:44px;box-shadow:0 4px 0 #C99A00;cursor:pointer;touch-action:manipulation}#perfil button:active{transform:translateY(2px)}#perfil button.b2{color:#4A3427;background:#F0E3C8;box-shadow:0 4px 0 #CDB98F}#perfil button.b3{color:#fff;background:#B8432F;box-shadow:0 4px 0 #7E2A1C}
@@ -99,7 +100,7 @@ body.en-perfil{min-height:100vh;min-height:100dvh}
 </div>
 <button id="verPerfil" hidden></button>
 <section id="perfil" aria-label="Perfil" hidden></section>
-<div id="bar"><button id="back">← Menú</button><button id="son" aria-label="Sonido"></button></div>
+<div id="bar"><button id="back">← Menú</button><span id="premio" role="status"></span><button id="son" aria-label="Sonido"></button></div>
 <iframe id="f-aldea" class="gf" title="Aldea" data-src="aldea.html"></iframe>
 <iframe id="f-granjita" class="gf" title="Granjita" data-src="granjita.html"></iframe>
 <iframe id="f-bloques" class="gf" title="Bloques" data-src="bloques.html"></iframe>
@@ -136,5 +137,6 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().ca
 <script src="meta/reglas.js"></script>
 <script src="meta/almacen.js"></script>
 <script src="meta/motor.js"></script>
+<script src="meta/puente.js"></script>
 <script src="meta/portada.js"></script>
 </body></html>
