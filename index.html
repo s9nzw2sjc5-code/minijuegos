@@ -64,6 +64,23 @@ body.playing #menu,body.playing h1,body.playing .sub{display:none}
 .card[data-g="hilos"]{background-image:url(mini-hilos.webp);box-shadow:0 6px 0 #A9764E}
 .card[data-g="tuberias"]{background-image:url(mini-tuberias.webp);box-shadow:0 6px 0 #5A8F4B}
 .card[data-g="atasco"]{background-image:url(mini-atasco.webp);box-shadow:0 6px 0 #2F3850}
+/* Perfil: progreso de cada persona (meta/) */
+#verPerfil{position:absolute;top:calc(24px + env(safe-area-inset-top));right:14px;display:flex;align-items:center;gap:7px;font:inherit;font-size:15px;color:#4A3427;background:#FFF9EC;border:0;border-radius:16px;padding:5px 13px 5px 6px;min-height:44px;box-shadow:0 4px 0 #183482;cursor:pointer;touch-action:manipulation}#verPerfil[hidden]{display:none}#verPerfil svg{width:34px;height:34px}
+body.playing #verPerfil,body.en-perfil #verPerfil,body.en-perfil #menu,body.en-perfil h1,body.en-perfil .sub{display:none}
+body.en-perfil{min-height:100vh;min-height:100dvh}
+#perfil{max-width:520px;margin:0 auto;color:#4A3427}#perfil[hidden],#perfil [hidden]{display:none!important}
+#perfil button{font:inherit;font-size:15px;color:#183482;background:#FFD23F;border:0;border-radius:14px;padding:8px 14px;min-height:44px;box-shadow:0 4px 0 #C99A00;cursor:pointer;touch-action:manipulation}#perfil button:active{transform:translateY(2px)}#perfil button.b2{color:#4A3427;background:#F0E3C8;box-shadow:0 4px 0 #CDB98F}#perfil button.b3{color:#fff;background:#B8432F;box-shadow:0 4px 0 #7E2A1C}
+#perfil button:focus-visible,#verPerfil:focus-visible,#perfil input:focus-visible{outline:3px solid #183482;outline-offset:2px}#pf-volver:focus-visible,#verPerfil:focus-visible{outline-color:#fff!important}
+.pf{background:#FFF9EC;border-radius:22px;padding:16px;margin:16px 0 0;box-shadow:0 6px 0 #183482}.pf h2{font-size:19px;margin:0 0 10px;overflow-wrap:anywhere}.pf p{margin:0 0 10px;font-size:14px;line-height:1.4;font-weight:700;color:#75492F}.pf p:last-child{margin-bottom:0}
+.pf-quien{display:flex;align-items:center;gap:14px}.pf-quien>svg{width:84px;height:84px;flex:none}.pf-quien>div{flex:1;min-width:0}.pf-quien h2{font-size:24px;margin:0 0 4px}
+.pf-linea{display:flex;justify-content:space-between;gap:10px;font-size:15px;align-items:center}.pf-mon{display:inline-flex;align-items:center;gap:5px}.pf-mon svg{width:20px;height:20px}
+.pf-barra{height:14px;border-radius:7px;background:#E6D6B4;overflow:hidden;margin:7px 0 5px}.pf-barra i{display:block;height:100%;border-radius:7px;background:#4F9A3E}.pf small{font-size:13px;font-weight:700;color:#75492F}
+.pf-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}.pf-datos div{background:#F6EBD2;border-radius:14px;padding:9px 4px;text-align:center}.pf-datos b{display:block;font-size:21px}.pf-datos span{font-size:12px;font-weight:700;color:#75492F}
+.pf-lista{display:grid;gap:10px;margin-bottom:14px}#perfil .pf-lista button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:6px 12px 6px 8px}.pf-lista svg{width:40px;height:40px;flex:none}.pf-lista span{flex:1;min-width:0;overflow-wrap:anywhere}#perfil .pf-lista button[aria-pressed=true]{background:#B9E3A5;box-shadow:0 4px 0 #82B56B}
+.pf-avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 14px;border:0;padding:0;min-width:0}.pf-avs legend,.pf label.t{font-size:15px;padding:0;margin:0 0 6px;display:block}.pf-avs label{position:relative;cursor:pointer}.pf-avs input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.pf-avs svg{display:block;width:100%;border-radius:14px;padding:3px;background:#F0E3C8}.pf-avs input:checked+svg{background:#B9E3A5;box-shadow:0 0 0 3px #4F9A3E}.pf-avs input:focus-visible+svg{outline:3px solid #183482;outline-offset:3px}
+#pf-alias{font:inherit;font-size:17px;width:100%;min-height:46px;border:2px solid #CDB98F;border-radius:14px;padding:8px 12px;background:#fff;color:#4A3427;margin:0 0 14px;-webkit-user-select:text;user-select:text}
+.pf-bot{display:flex;flex-wrap:wrap;gap:10px}#pf-aviso{position:sticky;bottom:12px;z-index:2;background:#183482;color:#fff;border-radius:14px;padding:12px 14px;margin:16px 0 0;font-size:15px;line-height:1.35}#pf-aviso:empty{display:none}
+.pf-copia{border-top:2px solid #E6D6B4;padding-top:12px;margin-top:14px}.pf-copia h3{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
 </style></head><body>
 <h1>Minijuegos</h1>
 <p class="sub">Para desconectar un rato</p>
@@ -80,6 +97,8 @@ body.playing #menu,body.playing h1,body.playing .sub{display:none}
 <button class="card" data-g="2048"><span class="pie"><span class="nm">2048</span><span class="rec" id="r-2048"></span></span></button>
 <button class="card" data-g="tetris"><span class="pie"><span class="nm">Tetris</span><span class="rec" id="r-tetris"></span></span></button>
 </div>
+<button id="verPerfil" hidden></button>
+<section id="perfil" aria-label="Perfil" hidden></section>
 <div id="bar"><button id="back">← Menú</button><button id="son" aria-label="Sonido"></button></div>
 <iframe id="f-aldea" class="gf" title="Aldea" data-src="aldea.html"></iframe>
 <iframe id="f-granjita" class="gf" title="Granjita" data-src="granjita.html"></iframe>
@@ -113,4 +132,9 @@ records();
 // Guarda la app en el móvil para jugar sin internet
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(_){}
-</script></body></html>
+</script>
+<script src="meta/reglas.js"></script>
+<script src="meta/almacen.js"></script>
+<script src="meta/motor.js"></script>
+<script src="meta/portada.js"></script>
+</body></html>

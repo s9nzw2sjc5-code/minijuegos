@@ -1,0 +1,101 @@
+// Progresión · portada: el botón y la pantalla de Perfil. No habla con los juegos ni con sus marcos.
+// Si algo de aquí falla, el botón no aparece y la portada sigue como siempre.
+(function(){
+'use strict';
+const X=window.MetaJuegos||{},R=X.reglas,A=X.almacen,caja=document.getElementById('perfil'),boton=document.getElementById('verPerfil');
+if(!R||!A||!X.motor||!caja||!boton)return;
+const motor=X.motor.crea({almacen:A.crea(()=>window.localStorage)});
+
+// ---------- Dibujos ----------
+const ojos='<circle cx="23" cy="34" r="3" fill="#3A2A22"/><circle cx="41" cy="34" r="3" fill="#3A2A22"/>',cara=(c,r=20)=>'<circle cx="32" cy="36" r="'+r+'" fill="'+c+'"/>',hocico='<path d="M29 40h6l-3 3.500z" fill="#3A2A22"/><path d="M32 43.500q-3 4-6 1.500M32 43.500q3 4 6 1.500" fill="none" stroke="#3A2A22" stroke-width="2" stroke-linecap="round"/>';
+const AVATAR={
+ gato:['Gato','<path d="M14 32L15 11 29 19zM50 32L49 11 35 19z" fill="#E9A35B"/><path d="M18 22l.5-6 5 3.500zM46 22l-.5-6-5 3.500z" fill="#F6CFA4"/>'+cara('#E9A35B')+'<path d="M32 17v7M25 18.500l1.500 6M39 18.500l-1.500 6" stroke="#B9722F" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="43" rx="9" ry="6.500" fill="#FBE6CC"/>'+ojos+hocico],
+ zorro:['Zorro','<path d="M11 30L13 8 30 20zM53 30L51 8 34 20z" fill="#D9623A"/><path d="M12.500 17L13 8l7 5zM51.500 17L51 8l-7 5z" fill="#4A2A20"/><path d="M12 32q8-14 20-14t20 14q-4 18-20 24-16-6-20-24z" fill="#D9623A"/><path d="M13 36q9 0 19 12 10-12 19-12-5 14-19 20-14-6-19-20z" fill="#FFF3E2"/>'+ojos+'<circle cx="32" cy="48" r="3.500" fill="#3A2A22"/>'],
+ oso:['Oso','<circle cx="16" cy="20" r="8" fill="#8A5F42"/><circle cx="48" cy="20" r="8" fill="#8A5F42"/><circle cx="16" cy="20" r="4" fill="#D9B08C"/><circle cx="48" cy="20" r="4" fill="#D9B08C"/>'+cara('#8A5F42')+'<ellipse cx="32" cy="43" rx="10" ry="8" fill="#E8CBAA"/>'+ojos+hocico],
+ conejo:['Conejo','<ellipse cx="23" cy="15" rx="6" ry="13" fill="#F4EFEA"/><ellipse cx="41" cy="15" rx="6" ry="13" fill="#F4EFEA"/><ellipse cx="23" cy="16" rx="2.800" ry="9" fill="#F2B6BE"/><ellipse cx="41" cy="16" rx="2.800" ry="9" fill="#F2B6BE"/>'+cara('#F4EFEA',19)+'<circle cx="19" cy="42" r="3.500" fill="#F9D2D6"/><circle cx="45" cy="42" r="3.500" fill="#F9D2D6"/>'+ojos+hocico],
+ rana:['Rana','<circle cx="20" cy="22" r="9" fill="#6FAE4E"/><circle cx="44" cy="22" r="9" fill="#6FAE4E"/><ellipse cx="32" cy="38" rx="22" ry="17" fill="#6FAE4E"/><ellipse cx="32" cy="45" rx="15" ry="8" fill="#CFE8AE"/><circle cx="20" cy="21" r="5.500" fill="#fff"/><circle cx="44" cy="21" r="5.500" fill="#fff"/><circle cx="21" cy="22" r="3" fill="#3A2A22"/><circle cx="43" cy="22" r="3" fill="#3A2A22"/><path d="M22 40q10 8 20 0" fill="none" stroke="#33592A" stroke-width="2.500" stroke-linecap="round"/>'],
+ pollito:['Pollito','<path d="M28 18q-2-8 3-10 0 4 2 5 2-4 6-3-1 5-5 8z" fill="#E8A62C"/>'+cara('#FFD65C')+'<path d="M12 38q-6 1-5 8 6 1 9-3zM52 38q6 1 5 8-6 1-9-3z" fill="#F1BE3C"/>'+ojos+'<path d="M26 40h12l-6 7z" fill="#E8792C"/>'],
+};
+const dibujo=a=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+(R.tiene(AVATAR,a)?AVATAR[a]:AVATAR.gato)[1]+'</svg>';
+const MONEDA='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#C98A12"/><circle cx="12" cy="11" r="9.500" fill="#FFCB3D"/><path d="M12 6l1.500 3.300 3.500.4-2.600 2.400.7 3.500L12 13.900l-3.100 1.700.7-3.500L7 9.700l3.500-.4z" fill="#C98A12"/></svg>';
+
+// ---------- Pantalla ----------
+caja.innerHTML='<button id="pf-volver" type="button">← Menú</button><div class="pf" id="pf-activo"></div>'
++'<div class="pf" id="pf-perfiles"><h2>Perfiles</h2><div class="pf-lista"></div><button type="button" id="pf-otro">Crear perfil</button></div>'
++'<form class="pf" id="pf-form" autocomplete="off" hidden><h2>Crear perfil</h2><label class="t" for="pf-alias">Nombre o mote</label><input id="pf-alias" maxlength="40" enterkeyhint="done" autocapitalize="words" spellcheck="false"><fieldset class="pf-avs"><legend>Dibujo</legend>'
++Object.keys(AVATAR).map((a,i)=>'<label><input type="radio" name="av" value="'+a+'" aria-label="'+AVATAR[a][0]+'"'+(i?'':' checked')+'>'+dibujo(a)+'</label>').join('')
++'</fieldset><div class="pf-bot"><button type="submit">Crear</button><button type="button" class="b2" id="pf-no">Cancelar</button></div></form>'
++'<div class="pf" id="pf-copias"><h2>Copia de seguridad</h2><p>Guarda en un archivo los perfiles con su nivel y sus monedas. No incluye las partidas de los juegos.</p><div class="pf-bot"><button type="button" id="pf-guardar">Guardar copia</button><button type="button" class="b2" id="pf-abrir">Abrir una copia</button></div><input type="file" id="pf-archivo" accept=".json,application/json" hidden><div id="pf-vista"></div></div>'
++'<div id="pf-aviso" role="status"></div>';
+const $=s=>caja.querySelector(s),nf=n=>n.toLocaleString('es-ES');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const bot=(x,f,c)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b;};
+const cuanto=(n,uno,varios)=>nf(n)+' '+(n===1?uno:varios);
+const resumen=p=>'Nivel '+R.nivelDeXp(p.xp)+', '+cuanto(p.monedas,'moneda','monedas');
+let reloj=0,ocupado=false,vista=null;
+function di(t){clearTimeout(reloj);$('#pf-aviso').textContent=t;if(t)reloj=setTimeout(()=>{$('#pf-aviso').textContent='';},7000);}
+const ERR={alias:'Escribe un nombre de 1 a 20 letras.',muchos:'Ya hay 8 perfiles, que es el máximo.',lleno:'No queda sitio en el navegador. No se ha guardado nada, y lo que tenías sigue igual.',bloqueado:'Este navegador no deja guardar datos. Puedes jugar igual.',cambiado:'Ese perfil ha cambiado mientras tanto. Míralo de nuevo antes de decidir.',grande:'Ese archivo es demasiado grande para ser una copia.','no-es-copia':'Ese archivo no es una copia de Minijuegos.',version:'Está hecho con otra versión de Minijuegos y aquí no se puede abrir.',danada:'La copia está dañada. No se ha guardado nada.',nada:'Todavía no hay ningún perfil que guardar.',existe:'Ese perfil ya existe.'};
+const error=r=>di(ERR[r.error]||(/bloqueado/.test(r.error)?ERR.bloqueado:/version/.test(r.error)?ERR.version:'No se ha podido guardar. Lo que tenías sigue igual.'));
+// Un toque cada vez, y ningún fallo llega a la portada
+async function haz(f){if(ocupado)return;ocupado=true;try{await f();}catch(_){di('No se ha podido hacer. Lo que tenías sigue igual.');}ocupado=false;}
+
+function pinta(){
+ const e=motor.estado(),activo=e.perfiles.find(p=>p.id===e.activo),d=activo&&activo.datos,a=$('#pf-activo');
+ boton.innerHTML=dibujo(d?d.avatar:'gato')+'<span>Perfil</span>';boton.setAttribute('aria-label',d?'Perfil de '+d.alias:'Perfil');boton.hidden=false;
+ if(caja.hidden)return;
+ a.textContent='';const con=(...n)=>n.forEach(x=>a.append(x)),lista=e.lista;
+ if(d){const v=R.avance(d.xp),q=el('div','pf-quien');q.innerHTML=dibujo(d.avatar)+'<div><h2></h2><div class="pf-linea"><span></span><span class="pf-mon">'+MONEDA+'<span></span></span></div><div class="pf-barra" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>';
+  q.querySelector('h2').textContent=d.alias;q.querySelector('.pf-linea span').textContent='Nivel '+v.nivel;q.querySelector('.pf-mon span').textContent=cuanto(d.monedas,'moneda','monedas');const pc=Math.floor(v.parte*100);q.querySelector('.pf-barra').setAttribute('aria-valuenow',pc);q.querySelector('.pf-barra i').style.width=pc+'%';
+  q.querySelector('small').textContent=v.pide?nf(v.lleva)+' de '+nf(v.pide)+' para el nivel '+(v.nivel+1):'Nivel máximo';
+  const t=el('div','pf-datos'),n=Object.values(d.est.partidas);[[n.reduce((s,x)=>s+x,0),'Partidas'],[d.est.records,'Récords'],[n.length,'Juegos']].forEach(([x,y])=>{const c=el('div');c.append(el('b','',nf(x)),el('span','',y));t.append(c);});
+  con(q,t,el('p','','Los juegos todavía no dan experiencia ni monedas. Las partidas y los récords de cada juego son los mismos para todos los perfiles.'));}
+ else if(lista==='vacio'||lista==='ok'&&!activo)con(el('h2','','Crea tu perfil'),el('p','','Cada persona puede tener el suyo, con su nivel y sus monedas. Se queda en este móvil, sin cuentas. Las partidas y los récords de cada juego son los mismos para todos.'));
+ else if(lista==='bloqueado')con(el('h2','','Aquí no se puede guardar'),el('p','',ERR.bloqueado));
+ else if(lista==='version'||activo&&activo.estado==='version')con(el('h2','','Hace falta la última versión'),el('p','','Estos perfiles son de una versión más nueva. Cierra Minijuegos y vuelve a abrirlo con internet. No se ha tocado nada.'));
+ else{const t=lista==='ilegible'?e.texto:activo.texto,b=el('div','pf-bot');con(el('h2','',lista==='ilegible'?'La lista de perfiles está dañada':'Este perfil está dañado'),el('p','','No se ha borrado nada y puedes seguir jugando. '+(lista==='ilegible'?'Puedes recuperar los perfiles que siguen guardados.':'Elige otro perfil o abre una copia de seguridad.')),b);
+  if(lista==='ilegible')b.append(bot('Recuperar perfiles',()=>haz(async()=>{const r=await motor.repara(t);pinta();r.ok?di(r.cuantos?'Recuperados: '+cuanto(r.cuantos,'perfil','perfiles')+'.':'No quedaba ningún perfil que recuperar.'):error(r);})));
+  b.append(bot('Guardar lo dañado en un archivo',()=>baja(t||'','minijuegos-datos-danados.txt','text/plain'),'b2'));}
+ const l=$('.pf-lista'),foco=l.contains(document.activeElement);l.textContent='';
+ e.perfiles.forEach(p=>{const b=bot('',()=>haz(async()=>{const r=await motor.elige(p.id);pinta();if(!r.ok)error(r);else di(p.datos?'Perfil: '+p.datos.alias:'');}),'b2');b.innerHTML=dibujo(p.datos?p.datos.avatar:'gato');const s=el('span','',p.datos?p.datos.alias:'Perfil dañado');b.append(s);if(p.datos)b.append(el('small','','Nivel '+R.nivelDeXp(p.datos.xp)));b.setAttribute('aria-pressed',p.id===e.activo);l.append(b);if(foco&&p.id===e.activo)b.focus();});
+ const puede=lista==='vacio'||lista==='ok';if(!puede)$('#pf-form').hidden=true;$('#pf-perfiles').hidden=!puede;$('#pf-perfiles h2').hidden=l.hidden=!e.perfiles.length;$('#pf-otro').hidden=!$('#pf-form').hidden||e.perfiles.length>=A.MAX.perfiles;$('#pf-copias').hidden=!puede;$('#pf-guardar').hidden=!e.perfiles.some(p=>p.datos);
+}
+
+// ---------- Crear ----------
+const form=$('#pf-form');
+function abreForm(si){form.hidden=!si;if(si)form.reset();di('');pinta();if(si)$('#pf-alias').focus();else if(!$('#pf-otro').hidden)$('#pf-otro').focus();}
+$('#pf-otro').onclick=()=>abreForm(true);$('#pf-no').onclick=()=>abreForm(false);
+form.onsubmit=ev=>{ev.preventDefault();haz(async()=>{const r=await motor.creaPerfil($('#pf-alias').value,form.elements.av.value);if(!r.ok){error(r);if(r.error==='alias')$('#pf-alias').focus();return;}abreForm(false);scrollTo(0,0);di('Perfil creado.');});};
+
+// ---------- Copias ----------
+function baja(t,nombre,tipo){const u=URL.createObjectURL(new Blob([t],{type:tipo})),a=el('a');a.href=u;a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+$('#pf-guardar').onclick=()=>haz(async()=>{const r=motor.exporta();if(!r.ok)return error(r);const nombre='minijuegos-perfiles-'+X.motor.fecha(Date.now())+'.json',fuera=r.fuera?' Fuera de la copia: '+cuanto(r.fuera,'perfil dañado','perfiles dañados')+'.':'';
+ // En el móvil, el menú de compartir deja elegir dónde guardarlo
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File([r.texto],nombre,{type:'application/json'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});di('Copia compartida.'+fuera);return;}catch(e){if(e.name==='AbortError')return;}}}
+ baja(r.texto,nombre,'application/json');di('Copia preparada: '+cuanto(r.cuantos,'perfil','perfiles')+'.'+fuera);});
+$('#pf-abrir').onclick=()=>$('#pf-archivo').click();
+$('#pf-archivo').onchange=ev=>{const f=ev.target.files[0];if(!f)return;haz(async()=>{let t=null;if(f.size<=A.MAX.copia*4)t=await f.text();ev.target.value='';vista=t;di('');pintaVista(true);});};
+function pintaVista(avisa){const z=$('#pf-vista');z.textContent='';if(vista===null){if(avisa)error({error:'grande'});return;}
+ const q=motor.analiza(vista);if(!q.ok){vista=null;error(q);return;}
+ q.perfiles.forEach(p=>{const c=el('div','pf-copia'),b=el('div','pf-bot'),mete=(modo,t)=>()=>haz(async()=>{const r=await motor.importa(p,modo);pinta();pintaVista();r.ok?di(t):error(r);});c.append(el('h3','',p.datos.alias));
+  if(p.hay==='ok'&&p.igual&&p.enLista)c.append(el('p','',resumen(p.datos)+'. Ya lo tienes igual.'));
+  else if(p.hay==='vacio'||p.igual){c.append(el('p','',resumen(p.datos)+'.'),b);b.append(bot('Añadir',mete(p.igual?'reemplazar':'anadir','Perfil añadido.')));}
+  else{c.append(el('p','','En la copia: '+resumen(p.datos)+'. En este móvil: '+(p.actual?resumen(p.actual):p.hay==='version'?'uno de una versión más nueva':'está dañado')+'.'),b);
+   const pide=()=>{di('');b.textContent='';b.append(bot('Sí, reemplazar',mete('reemplazar','Perfil reemplazado por el de la copia.'),'b3'),bot('No',normal,'b2'));b.previousSibling.textContent='Se perderá lo que tiene ahora este perfil en el móvil'+(p.actual?' ('+resumen(p.actual)+')':'')+'. ¿Lo reemplazas por el de la copia?';b.lastChild.focus();},normal=()=>pintaVista();
+   b.append(bot('Guardar como otro perfil',mete('nuevo','Guardado como otro perfil.')));if(p.hay!=='version')b.append(bot('Reemplazar',pide,'b2'));}
+  z.append(c);});
+ z.append(el('p'));z.lastChild.append(bot('Cerrar la copia',()=>{vista=null;pintaVista();$('#pf-abrir').focus();},'b2'));}
+
+// ---------- Entrar y salir (el gesto de volver también vale) ----------
+function muestra(){caja.hidden=false;document.body.classList.add('en-perfil');pinta();scrollTo(0,0);$('#pf-volver').focus({preventScroll:true});}
+function oculta(){caja.hidden=true;document.body.classList.remove('en-perfil');form.hidden=true;vista=null;$('#pf-vista').textContent='';di('');pinta();scrollTo(0,0);boton.focus({preventScroll:true});}
+const enPerfil=()=>!!(history.state&&history.state.perfil);
+boton.onclick=()=>{if(!enPerfil())history.pushState({perfil:1},'');muestra();};
+$('#pf-volver').onclick=()=>{if(enPerfil())history.back();else oculta();};
+addEventListener('popstate',()=>{if(enPerfil())muestra();else if(!caja.hidden)oculta();});
+
+// Otra pestaña ha guardado algo: se comprueba que no haya pisado lo nuestro y se repinta
+addEventListener('storage',e=>{if(e.key===null||e.key===A.LISTA||e.key.startsWith(A.PERFIL))motor.revisa().catch(()=>{});});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pinta();});
+motor.alCambiar(pinta);
+if(enPerfil())muestra();else pinta();
+})();
