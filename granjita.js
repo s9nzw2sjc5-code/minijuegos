@@ -186,7 +186,7 @@ function toque(x,y){if(colo){colo.x=Math.round(x/6)*6;colo.y=Math.round(y/6)*6;r
  if(tocable(x,y)){mimoT=1.6;if(valle()&&E.mim!==E.dia){E.mim=E.dia;E.en=Math.min(enMax(),E.en+5);}ama(ma.x,ma.y-34);SON.toca('mimo');cuenta('mimo');guarda();return pop(E.mas.n+(E.mas.k==='perro'?' mueve la cola':' ronronea'));}
  if(tocaVida(x,y))return;
  const b=bich.filter(b=>{const G=b.a.k==='gallina',l=aLista(b.a);return Math.abs(x-b.x)<(G?18:30)&&y<b.y+4&&y>b.y-(G?34:50)-(l?34:0);}).sort((p,q)=>aLista(q.a)-aLista(p.a)||q.y-p.y)[0];
- if(b){b.s=1.2;const A=ANI[b.a.k];if(aLista(b.a)){b.a.h=ahora();a.t=valle()?E.dia:a.h;E.inv[A.d]=(E.inv[A.d]||0)+1;vuela(A.d,b.x,b.y-24,1);SON.toca('coger');cuenta(A.d);xp(PRO[A.d].x);}else{SON.toca('mimo');pop(A.n+': '+PRO[A.d].n.toLowerCase()+' en '+tiempo(Math.max(1,Math.ceil(A.t-(ahora()-(valle()?b.a.h??0:b.a.t))))));}ama(b.x,b.y-40);return guarda();}
+ if(b){b.s=1.2;const A=ANI[b.a.k];if(aLista(b.a)){b.a.h=ahora();b.a.t=valle()?E.dia:b.a.h;E.inv[A.d]=(E.inv[A.d]||0)+1;vuela(A.d,b.x,b.y-24,1);SON.toca('coger');cuenta(A.d);xp(PRO[A.d].x);}else{SON.toca('mimo');pop(A.n+': '+PRO[A.d].n.toLowerCase()+' en '+tiempo(Math.max(1,Math.ceil(A.t-(ahora()-(valle()?b.a.h??0:b.a.t))))));}ama(b.x,b.y-40);return guarda();}
  if(Math.abs(x-yo.x)<16&&y<yo.y&&y>yo.y-56){ama(yo.x,yo.y-58);return SON.toca('mimo');}
  let m=-1,my=-1;E.deco.forEach((o,i)=>{const D=DECO[o.k],al=D.arb?76:/farol|arco|globo|columpio|casita|espanta/.test(o.k)?62:30;if(Math.abs(x-o.x)<Math.max(D.r+3,15)&&y<o.y+9&&y>o.y-al&&o.y>my){m=i;my=o.y;}});
  const f=k=>{const r=EDI[k].r;return x>r[0]&&x<r[1]&&y>r[2]&&y<r[3];};
