@@ -163,7 +163,7 @@ function siguiente(){
   quitarPista();pistaFn=null;
   if(rSeg>=plan[seg].r){cerrarSeg();seg++;rSeg=0;err=0;}
   if(seg>=plan.length){fin();return;}
-  K=plan[seg].k;G=JUEGOS[K];$('#ttl').textContent=G.titulo;document.body.dataset.s=SECCIONES.find(s=>s.j.includes(K)).s;puntos();pintarRonda();
+  K=plan[seg].k;G=JUEGOS[K];$('#ttl').textContent=G.titulo;document.body.dataset.s=SECCIONES.find(s=>s.j.includes(K)).s;document.body.dataset.k=K;puntos();pintarRonda();
 }
 // si se gira la tablet, la ronda se vuelve a pintar a la nueva medida
 let anchoAntes=innerWidth,girando=false;

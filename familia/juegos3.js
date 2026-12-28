@@ -43,33 +43,43 @@ let turnoDifer=rnd(2);
 function armaFoto(k){const F=FOTOS[k],id='img/r-'+k,c=F.c;
   return{n:F.n,foto:true,d:c.map(x=>x.a),falta:c.map(x=>!!x.f),m:c.map(x=>x.m),z:c.map(x=>x.z||x.m),
     pinta:f=>`<svg viewBox="0 0 ${EW} ${EH}" aria-hidden="true"><image href="${id}.webp" width="${EW}" height="${EH}"/>`+c.map((x,i)=>{const q=x.p;return f(i)?`<svg x="${q[0]}" y="${q[1]}" width="${q[4]}" height="${q[5]}" viewBox="${q[2]} ${q[3]} ${q[4]} ${q[5]}"><image href="${id}-a.webp" width="${F.t[0]}" height="${F.t[1]}"/></svg>`:'';}).join('')+'</svg>'};}
-JUEGOS.difer={titulo:'Las diferencias',rondas:3,partida:{facil:3,medio:2,dificil:2,experto:2},async ronda(){
+JUEGOS.difer={titulo:'Las diferencias',rondas:3,partida:{facil:3,medio:3,dificil:4,experto:4},async ronda(){
   let D=null;const horiz=horizontal(),g0=gen;
   if(turnoDifer++%2===0){const k=elige('fotodif',Object.keys(FOTOS),x=>x);preguntar('Busca las diferencias','');const im=await Promise.all([foto('r-'+k),foto('r-'+k+'-a')]);if(g0!==gen||K!=='difer')return;if(im[0]&&im[1])D=armaFoto(k);}
   if(!D)D=DB.arma(elige('dibujo',Object.keys(DB.ESC),x=>x)); // sin la foto guardada y sin internet, un dibujo
   preguntar('Busca las diferencias',(D.foto?'Hay dos fotos de '+D.n+'. Toca en la de ':'Hay dos dibujos de '+D.n+'. Toca en el de ')+(horiz?'la derecha':'abajo')+' lo que sea distinto.');peso=.5;
-  const W=stage.clientWidth,H=stage.clientHeight,FR=movil()?46:66;
-  const ancho=Math.floor(horiz?Math.min((W-(movil()?28:44))/2,(H-FR-14)*1.5):Math.min(W-12,(H-FR-22)/2*1.5)),alto=Math.round(ancho/1.5);
+  // cada cuadro ocupa todo lo que da la pantalla y enseña un trozo ampliado de la escena, no la escena entera en pequeño
+  const W=stage.clientWidth-12,H=stage.clientHeight-10,FR=baja()?44:movil()?44:60;
+  const ancho=Math.floor(horiz?(W-24)/2:W),alto=Math.floor(horiz?Math.min(H-FR-10,ancho*1.15):Math.min((H-FR-14)/2,ancho/1.2));
   const cuadro=()=>{const c=el('div','esc');c.style.width=ancho+'px';c.style.height=alto+'px';return c;},A=cuadro(),B=cuadro(),caja=el('div','dos'+(horiz?' alado':'')),cont=el('div','franja');B.classList.add('toca');
   if(horiz){caja.append(A,B);stage.append(cont,caja);}else{caja.append(A,cont,B);stage.append(caja);}
-  // se dibujan las dos versiones para medir dónde está cada cosa
-  A.innerHTML=D.pinta(()=>0);B.innerHTML=D.pinta(()=>1);
-  const min=movil()?42:50,Z={},O={};D.d.forEach((_,i)=>{const q=[];if(D.foto)q.push(D.z[i].map(v=>v*ancho/EW));else [A,B].forEach(c=>{const o=c.getBoundingClientRect();c.querySelectorAll(`[data-d="${i}"]`).forEach(g=>{const z=g.querySelector('[data-z]')||g,b=z.getBoundingClientRect();if(b.width&&b.height)q.push([b.left-o.left,b.top-o.top,b.right-o.left,b.bottom-o.top]);});});if(!q.length)return;
-    const m=[Math.max(0,Math.min(...q.map(x=>x[0]))),Math.max(0,Math.min(...q.map(x=>x[1]))),Math.min(ancho,Math.max(...q.map(x=>x[2]))),Math.min(alto,Math.max(...q.map(x=>x[3])))],w=Math.max(min,m[2]-m[0]+6),h=Math.max(min,m[3]-m[1]+6),x=Math.max(0,Math.min(ancho-w,(m[0]+m[2]-w)/2)),y=Math.max(0,Math.min(alto-h,(m[1]+m[3]-h)/2));
-    O[i]=m;Z[i]=[x,y,x+w,y+h];});
-  // lo que en esta pantalla quedaría demasiado pequeño no se usa
-  const vale=Object.keys(Z).map(Number).filter(i=>{const m=O[i];return Math.max(m[2]-m[0],m[3]-m[1])>=(D.foto?movil()?16:24:movil()?13:18)&&(m[2]-m[0])<ancho*.6;});
-  const dis=reparte(vale,E([5,5,6,6,7,7,8,8,9,9],[10,11,12,13,14,15]),i=>Z[i],2),n=dis.length,e1=D.d.map(()=>rnd(2)),e2=e1.map((v,i)=>dis.includes(i)?1-v:v);
-  A.innerHTML=D.pinta(i=>e1[i]);B.innerHTML=D.pinta(i=>e2[i]);
+  // se dibujan enteras las dos versiones, a su tamaño, para medir dónde está cada cosa
+  const Q=[];if(D.foto)D.d.forEach((_,i)=>Q[i]=D.z[i]);
+  else{[A,B].forEach((c,v)=>{c.innerHTML=D.pinta(()=>v);const s=c.querySelector('svg');s.style.cssText=`position:absolute;left:0;top:0;width:${EW}px;height:${EH}px;max-width:none`;const o=s.getBoundingClientRect();
+    D.d.forEach((_,i)=>c.querySelectorAll(`[data-d="${i}"]`).forEach(g=>{const z=g.querySelector('[data-z]')||g,b=z.getBoundingClientRect();if(!b.width||!b.height)return;const q=[b.left-o.left,b.top-o.top,b.right-o.left,b.bottom-o.top],p=Q[i];Q[i]=p?[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[2],q[2]),Math.max(p[3],q[3])]:q;}));});}
+  // qué se vería en un trozo: x, y y lo que mide de ancho
+  const min=movil()?46:60,Z={},O={},ve=movil()?24:38,pon=(vx,vy,vw)=>{const e=ancho/vw,vh=alto/e,r=[];Q.forEach((q,i)=>{if(!q)return;
+    const c=[Math.max(q[0],vx),Math.max(q[1],vy),Math.min(q[2],vx+vw),Math.min(q[3],vy+vh)],w0=c[2]-c[0],h0=c[3]-c[1];if(w0<=0||h0<=0||w0*h0<(q[2]-q[0])*(q[3]-q[1])*.75)return;
+    if(Math.max(w0,h0)*e<ve||Math.min(w0,h0)*e<ve*.3||w0>vw*.6)return;
+    const m=[(c[0]-vx)*e,(c[1]-vy)*e,(c[2]-vx)*e,(c[3]-vy)*e],w=Math.max(min,m[2]-m[0]+6),h=Math.max(min,m[3]-m[1]+6),x=Math.max(0,Math.min(ancho-w,(m[0]+m[2]-w)/2)),y=Math.max(0,Math.min(alto-h,(m[1]+m[3]-h)/2));O[i]=m;Z[i]=[x,y,x+w,y+h];r.push(i);});return r;};
+  // el trozo más ampliado en el que caben bastantes diferencias
+  const entera=Math.min(EW,EH*ancho/alto),pide=E([4,4,4,5,5,5],[5,6,6,7]),tope0=E([4,4,5,5,6,6],[6,7,7,8]);let V=null,dis=[];
+  for(const zoom of [1.8,1.6,1.45,1.3,1.15,1]){const vw=entera/zoom,vh=vw*alto/ancho;let ops=[];
+    for(let a=0;a<=6;a++)for(let b=0;b<=6;b++){const v=[(EW-vw)*a/6,(EH-vh)*b/6,vw],r=pon(...v);if(r.length>=3)ops.push([r.length+Math.random(),v]);}
+    ops.sort((a,b)=>b[0]-a[0]);for(const o of ops.slice(0,6)){const r=reparte(pon(...o[1]),tope0,i=>Z[i],4);if(r.length>dis.length){dis=r;V=o[1];}if(dis.length>=tope0)break;}
+    if(dis.length>=pide)break;}
+  if(!V){V=[(EW-entera)/2,(EH-entera*alto/ancho)/2,entera];dis=reparte(pon(...V),tope0,i=>Z[i],2);}
+  pon(...V);const n=dis.length,esc=ancho/V[2],e1=D.d.map(()=>rnd(2)),e2=e1.map((v,i)=>dis.includes(i)?1-v:v);
+  [[A,e1],[B,e2]].forEach(([c,q])=>{c.innerHTML=D.pinta(i=>q[i]);const s=c.querySelector('svg');s.setAttribute('viewBox',`${V[0]} ${V[1]} ${V[2]} ${alto/esc}`);s.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';});
   cont.innerHTML=(horiz?`<span>Toca en ${D.foto?'la':'el'} de la derecha</span>`:`<i></i><span>${movil()?'Toca abajo':'Toca aquí abajo'}</span>`)+'<em>'+'<u></u>'.repeat(n)+'</em>';const us=cont.querySelectorAll('u');
-  let quedan=n;const zs={},tope=movil()?42:70;
+  let quedan=n;const zs={},tope=movil()?56:100;
   dis.forEach(i=>{const m=O[i],z=Z[i],a=D.d[i];zs[i]=[A,B].map(c=>{const b=el('button','zona');b.style.cssText=`left:${z[0]}px;top:${z[1]}px;width:${z[2]-z[0]}px;height:${z[3]-z[1]}px;--mw:${Math.max(24,Math.min(tope,m[2]-m[0]+10))}px;--mh:${Math.max(24,Math.min(tope,m[3]-m[1]+10))}px;--mx:${(m[0]+m[2])/2-z[0]}px;--my:${(m[1]+m[3])/2-z[1]}px`;b.setAttribute('aria-label','sitio');c.appendChild(b);
     b._es=()=>!b.classList.contains('bien');b.onclick=ev=>{if(ev)ev.stopPropagation();if(ocupado||!b._es())return;zs[i].forEach(x=>x.classList.add('bien'));us[n-quedan].className='ok';quitarPista();quedan--;
       if(!quedan){rondaHecha('¡Muy bien! Has encontrado las '+n+' diferencias.');return;}
       sBien();const t='¡Sí! '+(D.falta[i]?(plural(a)?'Faltan ':'Falta ')+a+'.':mayus(a)+(plural(a)?' son distint':' es distint')+(fem(a)?'a':'o')+(plural(a)?'s.':'.'));msg(t,true);decir(t,false);armarPista();};return b;});});
   [A,B].forEach(c=>c.onclick=ev=>{if(ocupado)return;
     // en las fotos hay cambios muy grandes (una puerta, un coche): vale tocar en cualquier parte
-    if(D.foto&&ev&&ev.clientX){const o=c.getBoundingClientRect(),x=(ev.clientX-o.left)*EW/ancho,y=(ev.clientY-o.top)*EW/ancho,g=dis.filter(i=>{const m=D.m[i];return zs[i][0]._es()&&x>=m[0]&&x<=m[2]&&y>=m[1]&&y<=m[3];}).sort((a,b)=>(D.m[a][2]-D.m[a][0])*(D.m[a][3]-D.m[a][1])-(D.m[b][2]-D.m[b][0])*(D.m[b][3]-D.m[b][1]))[0];if(g!==undefined){zs[g][0].onclick();return;}}
+    if(D.foto&&ev&&ev.clientX){const o=c.getBoundingClientRect(),x=V[0]+(ev.clientX-o.left)/esc,y=V[1]+(ev.clientY-o.top)/esc,g=dis.filter(i=>{const m=D.m[i];return zs[i][0]._es()&&x>=m[0]&&x<=m[2]&&y>=m[1]&&y<=m[3];}).sort((a,b)=>(D.m[a][2]-D.m[a][0])*(D.m[a][3]-D.m[a][1])-(D.m[b][2]-D.m[b][0])*(D.m[b][3]-D.m[b][1]))[0];if(g!==undefined){zs[g][0].onclick();return;}}
     err+=.25;tono([[300,.1]]);msg('Ahí es igual en los dos. Sigue mirando.');});
   pistaFn=()=>{const i=dis.find(d=>zs[d][1]._es());return i!==undefined&&zs[i][1];};armarPista();
 }};
