@@ -3,12 +3,13 @@
 'use strict';
 const test=require('node:test'),as=require('node:assert/strict');
 const{servidor,chrome,espera}=require('./chrome.cjs'),A=require('../meta/almacen.js'),M=require('../meta/motor.js');
-const{W,ev,limpia,abre,vuelve,crea,elige,doc,saldo,ventana,riega,cae,partida}=require('./juegos.cjs');
+const{W,ev,limpia,abre,vuelve,crea,elige,doc,jugado,saldo,ventana,riega,cae,partida}=require('./juegos.cjs');
 
 // ---------- El motor, sin navegador ----------
 function memoria(ini={}){const d=new Map(Object.entries(ini)),m={d,falla:null,leidas:new Set(),getItem:k=>{m.leidas.add(k);return d.has(k)?d.get(k):null;},setItem:(k,v)=>{if(m.falla&&m.falla(k))throw Object.assign(new Error('no'),{name:'QuotaExceededError'});d.set(k,String(v));}};return m;}
 const cola=()=>{let c=Promise.resolve();return f=>{const r=c.then(f);c=r.catch(()=>{});return r;};};
-const monta=(m=memoria(),cerrojo=cola())=>({m,motor:M.crea({almacen:A.crea(()=>m),reloj:()=>new Date(2026,11,28,12).getTime(),cerrojo})});
+// Sin logros (logros:{}): aquí se comprueban los premios de los juegos. Los logros tienen su archivo, fase3.test.cjs
+const monta=(m=memoria(),cerrojo=cola())=>({m,motor:M.crea({almacen:A.crea(()=>m),reloj:()=>new Date(2026,11,28,12).getTime(),cerrojo,logros:{}})});
 let n=0;const T=(puntos,lineas=12,id='tetris:n'+(++n))=>({id,juego:'tetris',tipo:'partida',puntos,lineas}),N=(nivel,id='tuberias:'+nivel)=>({id,juego:'tuberias',tipo:'nivel',nivel});
 const glob=m=>JSON.parse(m.d.get(A.GLOBAL)),cobra=(r,xp,mo,q)=>as.deepEqual([r.ok,r.xp,r.monedas],[true,xp,mo],q);
 const dos=async m=>{const x=monta(m);x.a=(await x.motor.creaPerfil('Lola','gato')).id;x.b=(await x.motor.creaPerfil('Ana','oso')).id;x.va=(id,e)=>x.motor.registra(id,e);x.de=id=>x.motor.estado().perfiles.find(p=>p.id===id).datos;return x;};
@@ -51,7 +52,7 @@ test('dos pestañas, cambio de perfil a medias: cobra el activo al terminar, una
  const y=await nav.pagina(sv.url);await abre(y,'tetris');as.equal(await ev(y,'tetris','lines'),9);const z=await nav.pagina(sv.url);await elige(z,'Ana'); // la empezó Lola; ahora está Ana
  await sigue(x);await ev(x,'tetris','score+=5000;1');await cae(x);await saldo(x,b,30,7,'Ana cobra partida y récord');await saldo(x,a,0,0);
  await elige(z,'Lola');await sigue(y);await ev(y,'tetris','score+=9000;1');await cae(y);await espera(300);await saldo(y,a,0,0,'la misma partida en la otra pestaña ya no cuenta');await saldo(y,b,30,7);
- await Promise.all([partida(x,{lineas:5,puntos:30000}),partida(y,{lineas:5,puntos:30000})]);await espera(300);const d=await doc(x,a);as.equal(d.est.partidas.tetris,2,'dos partidas distintas sí cuentan');as.ok(d.xp===40||d.xp===60);
+ await Promise.all([partida(x,{lineas:5,puntos:30000}),partida(y,{lineas:5,puntos:30000})]);await espera(300);const d=await doc(x,a);as.equal(d.est.partidas.tetris,2,'dos partidas distintas sí cuentan');as.ok([40,60].includes(jugado(d)[0]));
  // Cada pestaña de Tetris recuerda su propio récord y gana la última que guarda: bsTetris puede quedar por debajo (ya pasaba antes). El global se queda con el mejor
  as.equal((await G(x)).marcas.tetris,Math.max(await ev(x,'tetris','score'),await ev(y,'tetris','score')));as.deepEqual([...x.errores,...y.errores,...z.errores],[]);for(const p of[x,y,z])await p.cierra();});
 

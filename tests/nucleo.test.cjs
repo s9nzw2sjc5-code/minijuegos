@@ -12,7 +12,8 @@ function memoria(ini={}){const d=new Map(Object.entries(ini)),m={d,escritas:[],f
  Object.defineProperty(m,'length',{get(){throw new Error('nadie debe recorrer la memoria');}});m.key=()=>{throw new Error('nadie debe recorrer la memoria');};return m;}
 const cola=()=>{let c=Promise.resolve();return f=>{const r=c.then(f);c=r.catch(()=>{});return r;};};
 let semilla=1;const azar=()=>(semilla=(semilla*16807)%2147483647)/2147483647;
-function monta(m=memoria(),cerrojo=cola()){const h={t:T0};return{m,h,motor:M.crea({almacen:A.crea(()=>m),reloj:()=>h.t,azar,cerrojo})};}
+// Sin logros (logros:{}): aquí se comprueban los premios de los juegos. Los logros tienen su archivo, fase3.test.cjs
+function monta(m=memoria(),cerrojo=cola()){const h={t:T0};return{m,h,motor:M.crea({almacen:A.crea(()=>m),reloj:()=>h.t,azar,cerrojo,logros:{}})};}
 const act=x=>{const e=x.motor.estado();return e.perfiles.find(p=>p.id===e.activo);};
 const nivel=(n,id='tub:'+n+':aa')=>({id,juego:'tuberias',tipo:'nivel',nivel:n});
 const tetris=(id,puntos=500,lineas=12)=>({id,juego:'tetris',tipo:'partida',puntos,lineas});

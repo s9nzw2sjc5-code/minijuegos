@@ -6,7 +6,7 @@ const{servidor,chrome,espera}=require('./chrome.cjs'),A=require('../meta/almacen
 const JUEGOS=['aldea','granjita','bloques','colores','lineas','caminos','hilos','tuberias','atasco','2048','tetris'],PRE=A.PRE;
 const TODO="Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))";
 const PERF="JSON.parse(localStorage.getItem('"+A.LISTA+"')||'null')",ACT="JSON.parse(localStorage.getItem('"+A.PERFIL+"'+"+PERF+".activo))";
-const MOTOR="window.__m=window.__m||MetaJuegos.motor.crea({almacen:MetaJuegos.almacen.crea(()=>localStorage)});";
+const MOTOR="window.__m=window.__m||MetaJuegos.motor.crea({almacen:MetaJuegos.almacen.crea(()=>localStorage),logros:{}});";
 const foto=(p,n)=>process.env.CAPTURAS?p.foto(path.join(process.env.CAPTURAS,n+'.png')):null;
 const viejas=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.startsWith(PRE)));
 async function crea(p,alias,av){await p.toca('#pf-otro');await p.escribe(alias);if(av)await p.js("document.querySelector('#pf-form input[value="+av+"]').click()");await p.toca('#pf-form button','Crear');await p.hasta("document.querySelector('#pf-activo h2').textContent==="+JSON.stringify(alias));}
