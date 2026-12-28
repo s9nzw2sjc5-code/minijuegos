@@ -40,6 +40,7 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #1F429E}
 </div>
 <div id="hint">También puedes jugar con el dedo sobre el tablero</div>
 <script src="fx.js"></script>
+<script src="meta/puente.js"></script>
 <script>
 const W=10,H=20,COL={I:'#30D5C8',O:'#FFC53D',T:'#C77DFF',S:'#34C759',Z:'#FF6B5E',J:'#5AA2FF',L:'#FF9F1C'};
 const SH={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]};
@@ -53,6 +54,8 @@ const board=$('board');const cells=[];
 for(let i=0;i<W*H;i++){const d=document.createElement('div');d.className='b';board.insertBefore(d,$('lvlup'));cells.push(d);}
 const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 let B,cur,nxt,score,lines,over=true,timer=null,paused=false,busy=false,best=+(LS.get('bsTetris')||0);
+// Para el Perfil: cada partida lleva un nombre, y al terminar se avisa. Sin meta/ no hace nada
+let pid;const meta=f=>{try{return f(MetaJuegos.puente)}catch(_){}};
 let hold=null,usado=false,lockT=null,lockResets=0,queue=[];
 const LOCK_MS=500,MAX_RESETS=15;
 const level=()=>Math.floor(lines/10)+1;
@@ -107,14 +110,14 @@ function draw(noPiece){
  drawNext();
 }
 function drawNext(){for(const[id,n]of[['next',nxt],['nx2',bag[bag.length-1]],['nx3',bag[bag.length-2]],['hold',hold]]){const e=$(id);if(e._n===n)continue;e._n=n;const m=n?SH[n]:[[0]];e.style.gridTemplateColumns=`repeat(${m[0].length},var(--q))`;e.innerHTML=m.map(r=>r.map(v=>`<i style="${v?'background:'+COL[n]:'box-shadow:none'}"></i>`).join('')).join('');}$('holdBox').classList.toggle('no',usado);}
-function save(){if(busy)return;LS.set('saveTetris',over?'':JSON.stringify({B,cur,nxt,score,lines,bag,hold,usado}));}
+function save(){if(busy)return;LS.set('saveTetris',over?'':JSON.stringify({B,cur,nxt,score,lines,bag,hold,usado,id:pid}));}
 function showOver(t,s,b){$('ovt').textContent=t;$('ovs').innerHTML=s;$('start').textContent=b;$('over').classList.add('show');}
-function endGame(){over=true;FX.s('fin');clearLock();queue=[];LS.set('saveTetris','');clearInterval(timer);draw(true);showOver('Fin de partida','Puntos '+score+' · Nivel '+level()+(score>=best&&score>0?'<br>¡Nuevo récord! 🎉':''),'Jugar de nuevo');}
+function endGame(){over=true;FX.s('fin');clearLock();queue=[];LS.set('saveTetris','');clearInterval(timer);draw(true);showOver('Fin de partida','Puntos '+score+' · Nivel '+level()+(score>=best&&score>0?'<br>¡Nuevo récord! 🎉':''),'Jugar de nuevo');meta(p=>p.avisa('partida',{ref:pid,puntos:score,lineas:lines}));}
 function pause(){if(over||paused)return;paused=true;clearLock();queue=[];g=null;save();clearInterval(timer);showOver('En pausa','','Seguir');}
 function resume(){paused=false;$('over').classList.remove('show');draw();tick();if(grounded())armLock();}
 addEventListener('message',e=>{if(e.data==='pause')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-function start(){B=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;over=false;paused=false;busy=false;queue=[];bag=[];hold=null;usado=false;nxt=pick();spawn();
+function start(){pid=meta(p=>p.partida());B=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;over=false;paused=false;busy=false;queue=[];bag=[];hold=null;usado=false;nxt=pick();spawn();
  $('over').classList.remove('show');draw();save();tick();}
 const ACT={L:()=>act(()=>move(-1,0)),R:()=>act(()=>move(1,0)),D:()=>act(()=>move(0,1,true)),rot:()=>act(rotate),drop:()=>act(drop),hold:()=>act(guarda)};
 $('holdBox').onclick=()=>ACT.hold();
@@ -147,7 +150,7 @@ function gEnd(e){if(!g||e.pointerId!==g.id)return;const dt=performance.now()-g.t
 board.addEventListener('pointerup',gEnd);board.addEventListener('pointercancel',()=>{g=null;});
 $('start').onclick=()=>paused?resume():start();
 B=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;nxt=pick();cur={n:'O',m:[[0]],x:0,y:0};draw(true);$('over').classList.add('show');
-try{const s=JSON.parse(LS.get('saveTetris')||'null');if(s&&s.B&&s.cur){B=s.B;cur=s.cur;nxt=s.nxt;score=s.score;lines=s.lines;bag=s.bag||[];llena();hold=s.hold||null;usado=!!s.usado;over=false;paused=true;draw();showOver('Partida guardada','Nivel '+level()+' · '+score+' puntos','Seguir');}}catch(_){}
+try{const s=JSON.parse(LS.get('saveTetris')||'null');if(s&&s.B&&s.cur){pid=s.id||meta(p=>p.partida(LS.get('saveTetris')));B=s.B;cur=s.cur;nxt=s.nxt;score=s.score;lines=s.lines;bag=s.bag||[];llena();hold=s.hold||null;usado=!!s.usado;over=false;paused=true;draw();showOver('Partida guardada','Nivel '+level()+' · '+score+' puntos','Seguir');}}catch(_){}
 addEventListener('pagehide',()=>{if(!over)save();});
 window.dbg={get:()=>({B,cur,score,lines,level:level(),speed:speed(),over,lockT:lockT!==null}),setLines:n=>{lines=n;tick();draw();}};
 </script></body></html>
