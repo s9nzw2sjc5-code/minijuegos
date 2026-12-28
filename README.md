@@ -17,12 +17,12 @@ Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 Cada persona puede tener un perfil en el móvil, con nivel, monedas y estadísticas. No hay cuentas ni nada en la nube. Las partidas y los récords de los juegos son comunes a todos los perfiles. Dan progreso **Tuberías** (cada nivel nuevo) y **Tetris** (cada partida de 5 líneas o más); los demás juegos no saben que existe.
 
 - `reglas.js`: solo cálculos (curva de niveles, premios, límite diario, topes y juegos que podrán dar progreso). Se ajusta en `AJUSTES` y `JUEGOS`.
-- `almacen.js`: lee, valida y guarda; también el formato de las copias. Solo puede escribir en sus dos tipos de clave y nunca borra.
+- `almacen.js`: lee, valida y guarda; también el formato de las copias. Solo puede escribir en sus tres tipos de clave y nunca borra.
 - `motor.js`: la única puerta para cambiar un perfil. Cada operación relee, comprueba y guarda de una vez, con un cerrojo entre pestañas (`navigator.locks`); si no lo hay, vuelve a poner lo que otra pestaña haya pisado.
 - `puente.js`: lo único que carga un juego. En el juego, `avisa()` cuenta a la portada qué ha pasado; en la portada, `escucha()` comprueba de qué marco viene y qué dice, y se lo pasa al motor. Un aviso con campos de más (por ejemplo, XP o monedas) se rechaza. Si falta o falla, el juego sigue igual.
 - `portada.js`: el botón y la pantalla de Perfil. Si algo de `meta/` falla, el botón no aparece y la portada sigue igual.
 
-Avisos: `{app, v, tipo:'nivel', nivel}` y `{app, v, tipo:'partida', ref, puntos, lineas}`. El premio es para el perfil activo al terminar. `ref` es el nombre de la partida: Tetris lo guarda como `id` dentro de `saveTetris`, para que la misma partida abierta en dos pestañas cuente una vez. El récord que se premia es el del perfil (`marcas`), no el del móvil (`bsTetris`).
+Avisos: `{app, v, tipo:'nivel', nivel}` y `{app, v, tipo:'partida', ref, puntos, lineas}`. El premio es para el perfil activo al terminar. `ref` es el nombre de la partida: Tetris lo guarda como `id` dentro de `saveTetris`, para que la misma partida abierta en dos pestañas cuente una vez. El récord que se premia es el del juego, único para todos los perfiles, y cada nivel de Tuberías se premia una sola vez entre todos.
 
 Para conectar otro juego: añadirlo a `JUEGOS` en `reglas.js`, cargar `meta/puente.js` y llamar a `avisa()` en su único final, siempre dentro de un `try`.
 
@@ -38,7 +38,9 @@ Claves: `minijuegos:meta:v1:perfiles` (`{v, activo, ids}`) y `minijuegos:meta:v1
 | `mov` | últimos 200 movimientos; los anteriores se suman en `base` |
 | `ids` | últimos 600 avisos aplicados, para no contar ninguno dos veces |
 
-Lo dañado o de una versión más nueva no se pisa nunca solo. La primera partida de un perfil solo pone la marca: los récords antiguos no se premian.
+Lo dañado o de una versión más nueva no se pisa nunca solo. El primer récord registrado y los empates no se premian; los récords antiguos, tampoco.
+
+Lo común a todos los perfiles va en `minijuegos:meta:v1:global`: `{v, marcas:{tetris}, hechos:{tuberias}}`, el récord de cada juego y el nivel más alto premiado. Al estrenarse parte del récord que ya tuviera el juego (`bsTetris`), que se lee una vez y nunca se escribe. Manda lo más alto entre esta clave y lo que consta en los perfiles, así que un corte entre los dos guardados no deja cobrar dos veces. Las `marcas` de cada perfil son solo estadística.
 
 Pruebas, sin instalar nada (Node 22 y Chrome; si no lo encuentra, `CHROME=/ruta`): `node --test tests/*.test.cjs`. `node tests/intactos.cjs` comprueba que, respecto a la versión auditada, solo han cambiado los juegos conectados.
 

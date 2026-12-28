@@ -55,6 +55,8 @@ function pinta(){
  else{const t=lista==='ilegible'?e.texto:activo.texto,b=el('div','pf-bot');con(el('h2','',lista==='ilegible'?'La lista de perfiles está dañada':'Este perfil está dañado'),el('p','','No se ha borrado nada y puedes seguir jugando. '+(lista==='ilegible'?'Puedes recuperar los perfiles que siguen guardados.':'Elige otro perfil o abre una copia de seguridad.')),b);
   if(lista==='ilegible')b.append(bot('Recuperar perfiles',()=>haz(async()=>{const r=await motor.repara(t);pinta();r.ok?di(r.cuantos?'Recuperados: '+cuanto(r.cuantos,'perfil','perfiles')+'.':'No quedaba ningún perfil que recuperar.'):error(r);})));
   b.append(bot('Guardar lo dañado en un archivo',()=>baja(t||'','minijuegos-datos-danados.txt','text/plain'),'b2'));}
+ if(d&&e.global.estado==='ilegible'){const b=el('div','pf-bot');con(el('h2','','El registro de récords está dañado'),el('p','','Las partidas siguen premiando, pero los récords no, hasta repararlo. Se rehace con tus perfiles y el récord del juego.'),b);
+  b.append(bot('Reparar',()=>haz(async()=>{const r=await motor.reparaGlobal(e.global.texto);pinta();r.ok?di('Registro reparado.'):error(r);})),bot('Guardar lo dañado en un archivo',()=>baja(e.global.texto||'','minijuegos-records-danados.txt','text/plain'),'b2'));}
  const l=$('.pf-lista'),foco=l.contains(document.activeElement);l.textContent='';
  e.perfiles.forEach(p=>{const b=bot('',()=>haz(async()=>{const r=await motor.elige(p.id);pinta();if(!r.ok)error(r);else di(p.datos?'Perfil: '+p.datos.alias:'');}),'b2');b.innerHTML=dibujo(p.datos?p.datos.avatar:'gato');const s=el('span','',p.datos?p.datos.alias:'Perfil dañado');b.append(s);if(p.datos)b.append(el('small','','Nivel '+R.nivelDeXp(p.datos.xp)));b.setAttribute('aria-pressed',p.id===e.activo);l.append(b);if(foco&&p.id===e.activo)b.focus();});
  const puede=lista==='vacio'||lista==='ok';if(!puede)$('#pf-form').hidden=true;$('#pf-perfiles').hidden=!puede;$('#pf-perfiles h2').hidden=l.hidden=!e.perfiles.length;$('#pf-otro').hidden=!$('#pf-form').hidden||e.perfiles.length>=A.MAX.perfiles;$('#pf-copias').hidden=!puede;$('#pf-guardar').hidden=!e.perfiles.some(p=>p.datos);
@@ -97,6 +99,7 @@ addEventListener('popstate',()=>{if(enPerfil())muestra();else if(!caja.hidden)oc
 addEventListener('storage',e=>{if(e.key===null||e.key===A.LISTA||e.key.startsWith(A.PERFIL))motor.revisa().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pinta();});
 motor.alCambiar(pinta);
+motor.prepara().catch(()=>{}); // antes de abrir ningún juego, anota el récord que ya hubiera
 
 // Lo ganado sale un momento en la barra de arriba, fuera del juego
 const premio=document.getElementById('premio');let relojPremio=0;

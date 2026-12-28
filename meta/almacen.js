@@ -1,8 +1,8 @@
-// Progresión · almacén: leer, validar y guardar. Solo puede escribir en sus dos tipos de clave;
+// Progresión · almacén: leer, validar y guardar. Solo puede escribir en sus tres tipos de clave;
 // las partidas y los récords de los juegos no pasan por aquí. Nunca borra nada.
 (function(raiz,fab){const nodo=typeof module==='object'&&module.exports,M=nodo?null:(raiz.MetaJuegos=raiz.MetaJuegos||{}),m=fab(nodo?require('./reglas.js'):M.reglas);if(nodo)module.exports=m;else M.almacen=m;})(typeof self!=='undefined'?self:globalThis,function(R){
 'use strict';
-const V=1,PRE='minijuegos:meta:v1:',LISTA=PRE+'perfiles',PERFIL=PRE+'perfil:';
+const V=1,PRE='minijuegos:meta:v1:',LISTA=PRE+'perfiles',PERFIL=PRE+'perfil:',GLOBAL=PRE+'global';
 const MAX={movimientos:200,ids:600,perfiles:8,alias:20,texto:150000,copia:1500000};
 const ID=/^p[a-z0-9]{12,20}$/,NOMBRE=/^[a-z0-9]{2,20}$/,EV=/^[A-Za-z0-9:._-]{4,40}$/,DIA=/^\d{4}-\d\d-\d\d$/;
 const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),nat=(v,max=Number.MAX_SAFE_INTEGER)=>R.entero(v,0,max),mapa=(o,max)=>obj(o)&&Object.keys(o).length<=100&&Object.keys(o).every(k=>NOMBRE.test(k)&&nat(o[k],max));
@@ -32,6 +32,8 @@ function falloLista(l){
  if(!Array.isArray(l.ids)||l.ids.length>MAX.perfiles||!l.ids.every(i=>typeof i==='string'&&ID.test(i))||new Set(l.ids).size!==l.ids.length)return'ids';
  return l.activo===null&&!l.ids.length||l.ids.includes(l.activo)?null:'activo';
 }
+// Lo común a todos los perfiles: récord de cada juego (0 si aún no hay) y nivel más alto premiado
+const falloGlobal=g=>!obj(g)?'no es un registro':g.v!==V?'version':mapa(g.marcas,1e9)&&mapa(g.hechos,100000)?null:'marcas';
 // Los movimientos más antiguos se suman a la base: se pierde el detalle, no el saldo
 function compacta(p){const m=p.mov;while(m.ultimos.length>MAX.movimientos){const o=m.ultimos.shift();m.base.n++;m.base.xp+=o.xp;m.base.monedas+=o.monedas;}if(p.ids.length>MAX.ids)p.ids.splice(0,p.ids.length-MAX.ids);return p;}
 
@@ -45,13 +47,15 @@ function crea(dame){
  const leeLista=()=>lee(LISTA,falloLista),leePerfil=id=>lee(PERFIL+id,p=>falloPerfil(p,id));
  // antes: el texto que se espera encontrar. Si hay otra cosa, no se escribe.
  function escribe(clave,datos,fallo,antes){
-  if(clave!==LISTA&&!(clave.startsWith(PERFIL)&&ID.test(clave.slice(PERFIL.length))))return{ok:false,error:'clave'};
+  if(clave!==LISTA&&clave!==GLOBAL&&!(clave.startsWith(PERFIL)&&ID.test(clave.slice(PERFIL.length))))return{ok:false,error:'clave'};
   if(fallo(datos))return{ok:false,error:'invalido'};
   const t=JSON.stringify(datos);if(t.length>MAX.texto)return{ok:false,error:'grande'};
   let s;try{s=dame();if(s.getItem(clave)!==antes)return{ok:false,error:'cambiado'};}catch(_){return{ok:false,error:'bloqueado'};}
   try{s.setItem(clave,t);return s.getItem(clave)===t?{ok:true,texto:t}:{ok:false,error:'no-guardado'};}
   catch(e){return{ok:false,error:e&&(e.name==='SecurityError'||e.name==='InvalidStateError')?'bloqueado':'lleno'};}}
- return{leeLista,leePerfil,
+ // Récord que ya tenía un juego antes de los perfiles. Solo lectura, y solo de las claves que nombran las reglas
+ function leeRecord(k){const j=R.juego(k);if(!j||!j.record)return 0;try{const n=Number(dame().getItem(j.record));return nat(n,1e9)?n:0;}catch(_){return 0;}}
+ return{leeLista,leePerfil,leeRecord,leeGlobal:()=>lee(GLOBAL,falloGlobal),guardaGlobal:(g,antes)=>escribe(GLOBAL,g,falloGlobal,antes),
   guardaLista:(l,antes)=>escribe(LISTA,l,falloLista,antes),
   guardaPerfil:(p,antes)=>escribe(PERFIL+p.id,p,q=>falloPerfil(q,p.id),antes)};
 }
@@ -73,5 +77,5 @@ function leeCopia(texto){
  if(new Set(c.perfiles.map(p=>p.id)).size!==c.perfiles.length)return{ok:false,error:'danada'};
  return{ok:true,perfiles:c.perfiles.map(limpia)};
 }
-return{V,PRE,LISTA,PERFIL,MAX,ID,aliasBien,perfilNuevo,falloPerfil,falloLista,compacta,crea,hazCopia,leeCopia};
+return{V,PRE,LISTA,PERFIL,GLOBAL,MAX,ID,aliasBien,perfilNuevo,falloPerfil,falloLista,falloGlobal,compacta,crea,hazCopia,leeCopia};
 });

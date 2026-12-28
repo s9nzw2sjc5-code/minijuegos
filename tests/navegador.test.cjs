@@ -32,7 +32,7 @@ test('perfiles, recarga, copia y datos antiguos intactos',async()=>{const p=awai
  await p.toca('.pf-copia button','Reemplazar');await p.toca('.pf-copia button','Sí, reemplazar');await p.hasta("localStorage.getItem('"+A.PERFIL+dos+"')==="+JSON.stringify(doc));
  fs.writeFileSync(path.join(dir,'mala.json'),JSON.stringify({...copia,perfiles:[{...copia.perfiles[0],monedas:999}]}));const t=await p.js(TODO);await p.archivo('#pf-archivo',path.join(dir,'mala.json'));await p.hasta("document.getElementById('pf-aviso').textContent.includes('dañada')");as.deepEqual(await p.js(TODO),t);
  await p.js('history.back()');await p.hasta("document.getElementById('perfil').hidden&&document.getElementById('menu').offsetParent");
- as.deepEqual(viejas(await p.js(TODO)),antes,'todas las claves de los juegos, letra por letra');const metas=p.escrituras.filter(e=>/index\.html$|\/$/.test(e.d));as.ok(metas.length>5);as.ok(metas.every(e=>e.f==='setItem'&&(e.k===A.LISTA||e.k.startsWith(A.PERFIL))),JSON.stringify(metas.filter(e=>!e.k||!e.k.startsWith(PRE))));
+ as.deepEqual(viejas(await p.js(TODO)),antes,'todas las claves de los juegos, letra por letra');const metas=p.escrituras.filter(e=>/index\.html$|\/$/.test(e.d));as.ok(metas.length>5);as.ok(metas.every(e=>e.f==='setItem'&&(e.k===A.LISTA||e.k===A.GLOBAL||e.k.startsWith(A.PERFIL))),JSON.stringify(metas.filter(e=>!e.k||!e.k.startsWith(PRE))));
  as.deepEqual(p.errores,[]);fs.rmSync(dir,{recursive:true,force:true});await p.cierra();});
 
 test('volver atrás y los juegos siguen igual, sin dar progreso',async()=>{const p=await nav.pagina(sv.url);await vacia(p);await p.toca('#verPerfil');await crea(p,'Lola');await p.toca('#pf-volver');await p.hasta("document.getElementById('menu').offsetParent");

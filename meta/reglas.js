@@ -14,7 +14,7 @@ const AJUSTES={
 // tipo 'nivel': se premia cada nivel nuevo. tipo 'partida': se premia al terminar, con un mínimo de juego real.
 const JUEGOS={
  tuberias:{nombre:'Tuberías',tipo:'nivel'},
- tetris:{nombre:'Tetris',tipo:'partida',minLineas:5},
+ tetris:{nombre:'Tetris',tipo:'partida',minLineas:5,record:'bsTetris'}, // record: dónde guarda el juego el suyo; solo se lee, y una vez
 };
 const tiene=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const entero=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -35,15 +35,16 @@ function revisaEvento(e){
  return entero(e.puntos,0,1e9)&&entero(e.lineas,0,1e6)?null:'puntos';
 }
 const factor=n=>n<AJUSTES.dia.enteras?1:n<AJUSTES.dia.enteras+AJUSTES.dia.mitad?.5:0;
-// Decide el premio mirando solo el perfil y lo ocurrido. Si el aviso trae XP o monedas, ni se miran.
+// Decide el premio mirando el perfil, lo ocurrido y lo común a todos los perfiles: {hechos, marcas}. Si el aviso trae XP o monedas, ni se miran.
 // Devuelve {repetido}, {corta} o {xp,monedas,motivo,record}
-function premio(e,p,dia){
+function premio(e,p,dia,comun){
  const j=JUEGOS[e.juego],P=AJUSTES.premios;
- if(j.tipo==='nivel'){if(tiene(p.hechos,e.juego)&&e.nivel<=p.hechos[e.juego])return{repetido:true};
+ if(j.tipo==='nivel'){if(tiene(comun.hechos,e.juego)&&e.nivel<=comun.hechos[e.juego])return{repetido:true}; // ya premiado, a este perfil o a otro
+ 
   return{xp:P.terminar.xp+P.ganar.xp,monedas:P.terminar.monedas+P.ganar.monedas,motivo:'nivel',record:false};}
  if(e.lineas<j.minLineas)return{corta:true};
- // La primera partida solo pone la marca: no se premian récords de antes de tener perfil
- const f=factor(p.hoy.dia===dia&&tiene(p.hoy.partidas,e.juego)?p.hoy.partidas[e.juego]:0),record=tiene(p.marcas,e.juego)&&e.puntos>p.marcas[e.juego];
+ // Solo es récord si supera el que ya tenía el juego, sea de quien sea. El primero (antes 0) y los empates no cuentan
+ const f=factor(p.hoy.dia===dia&&tiene(p.hoy.partidas,e.juego)?p.hoy.partidas[e.juego]:0),antes=tiene(comun.marcas,e.juego)?comun.marcas[e.juego]:0,record=antes>0&&e.puntos>antes;
  return{xp:Math.floor((P.terminar.xp+(record?P.record.xp:0))*f),monedas:Math.floor((P.terminar.monedas+(record?P.record.monedas:0))*f),motivo:record?'record':'partida',record};
 }
 return{AJUSTES,JUEGOS,juego,entero,tiene,xpDeNivel,nivelDeXp,avance,revisaEvento,factor,premio};

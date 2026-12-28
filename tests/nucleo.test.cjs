@@ -27,7 +27,7 @@ test('niveles: la curva sube siempre y los bordes son exactos',()=>{
 test('catálogo: solo Tuberías y Tetris',()=>{as.deepEqual(Object.keys(R.JUEGOS).sort(),['tetris','tuberias']);for(const j of['aldea','granjita','familia','bloques','__proto__','constructor'])as.equal(R.juego(j),null);});
 
 test('primer perfil: hasta crearlo no se escribe nada',async()=>{const x=monta();as.equal(x.motor.estado().lista,'vacio');as.equal(x.m.escritas.length,0);
- const r=await x.motor.creaPerfil('  Lola  ','gato');as.ok(r.ok);const p=act(x);as.equal(p.datos.alias,'Lola');as.equal(p.datos.xp,0);as.equal(p.datos.monedas,0);as.deepEqual(x.m.escritas,[A.PERFIL+r.id,A.LISTA]);});
+ const r=await x.motor.creaPerfil('  Lola  ','gato');as.ok(r.ok);const p=act(x);as.equal(p.datos.alias,'Lola');as.equal(p.datos.xp,0);as.equal(p.datos.monedas,0);as.deepEqual(x.m.escritas,[A.PERFIL+r.id,A.LISTA,A.GLOBAL]);});
 
 test('alias raros se rechazan sin escribir',async()=>{const x=monta();for(const a of['','   ','x'.repeat(21),'a\u202eb',null])as.equal((await x.motor.creaPerfil(a,'gato')).error,'alias');as.equal((await x.motor.creaPerfil('Ana','<b>')).error,'invalido');as.equal(x.m.escritas.length,0);});
 
@@ -41,9 +41,9 @@ test('persistencia: otro motor sobre la misma memoria ve lo mismo',async()=>{con
 
 test('XP y monedas: nivel, partida, récord y límite diario',async()=>{const x=monta(),{id}=await x.motor.creaPerfil('Lola','gato');
  let r=await x.motor.registra(id,nivel(5));as.deepEqual([r.xp,r.monedas],[15,3]);as.ok((await x.motor.registra(id,nivel(4))).repetido);as.ok((await x.motor.registra(id,nivel(5,'otro:id'))).repetido);
- as.ok((await x.motor.registra(id,tetris('t:corta',50,4))).corta);
- r=await x.motor.registra(id,tetris('t:001',900));as.deepEqual([r.xp,r.monedas,r.motivo],[10,2,'partida'],'la primera marca no cuenta como récord');
+  r=await x.motor.registra(id,tetris('t:001',900));as.deepEqual([r.xp,r.monedas,r.motivo],[10,2,'partida'],'la primera marca no cuenta como récord');
  r=await x.motor.registra(id,tetris('t:002',901));as.deepEqual([r.xp,r.monedas,r.motivo],[30,7,'record']);
+ as.ok((await x.motor.registra(id,tetris('t:corta',50,4))).corta);
  for(let i=3;i<=5;i++)as.equal((await x.motor.registra(id,tetris('t:00'+i))).xp,10);
  for(let i=6;i<=10;i++){r=await x.motor.registra(id,tetris('t:0'+(10+i)));as.deepEqual([r.xp,r.monedas],[5,1]);}
  r=await x.motor.registra(id,tetris('t:099',5000));as.deepEqual([r.xp,r.monedas],[0,0]);let p=act(x).datos;as.equal(p.est.partidas.tetris,11);as.equal(p.est.records,2);as.equal(p.marcas.tetris,5000);cuadra(p);
@@ -116,9 +116,9 @@ test('copia: archivos falsos, rotos o de otra versión se rechazan enteros',asyn
  for(const e in malos)for(const s of malos[e])as.equal(x.motor.analiza(s).error,e,s.slice(0,60));as.equal(x.m.escritas.length,0);
  const extra=x.motor.analiza(t({...c,perfiles:[{...p,bsTetris:'9999',aldeaCap1:'x'}]}));as.ok(extra.ok);as.equal('bsTetris'in extra.perfiles[0].datos,false);});
 
-test('claves: el almacén solo acepta las dos suyas y no toca las de los juegos',async()=>{const viejas={bsTetris:'1234',bsTuberias:'8',aldeaCap1:'{"x":1}',granjitaSave:'{"d":9}',granjitaValle:'{"d":2}',sonido:'0',ajena:'z'},x=monta(memoria(viejas)),{id}=await x.motor.creaPerfil('Lola','gato');
+test('claves: el almacén solo acepta las suyas y no toca las de los juegos',async()=>{const viejas={bsTetris:'1234',bsTuberias:'8',aldeaCap1:'{"x":1}',granjitaSave:'{"d":9}',granjitaValle:'{"d":2}',sonido:'0',ajena:'z'},x=monta(memoria(viejas)),{id}=await x.motor.creaPerfil('Lola','gato');
  await x.motor.creaPerfil('Dos','zorro');await x.motor.elige(id);await x.motor.registra(id,tetris('t:001'));const c=x.motor.exporta().texto;await x.motor.importa(x.motor.analiza(c).perfiles[0],'nuevo');await x.motor.revisa();
- for(const k in viejas){as.equal(x.m.d.get(k),viejas[k]);as.ok(!c.includes(k));}as.ok(x.m.escritas.every(k=>k===A.LISTA||/^minijuegos:meta:v1:perfil:p[a-z0-9]{17}$/.test(k)));as.equal(act(x).datos.marcas.tetris,500,'no hereda el récord antiguo');
+ for(const k in viejas){as.equal(x.m.d.get(k),viejas[k]);as.ok(!c.includes(k));}as.ok(x.m.escritas.every(k=>k===A.LISTA||k===A.GLOBAL||/^minijuegos:meta:v1:perfil:p[a-z0-9]{17}$/.test(k)));as.equal(act(x).datos.marcas.tetris,500,'la marca del perfil es solo suya');
  const al=A.crea(()=>x.m);as.equal(al.guardaPerfil({...act(x).datos,id:'../bsTetris'},null).error,'clave');});
 
 test('el código no borra, no recorre la memoria y no carga nada de fuera',()=>{for(const f of['reglas','almacen','motor','portada']){const p=path.join(__dirname,'../meta/'+f+'.js');if(!fs.existsSync(p))continue;const s=fs.readFileSync(p,'utf8');
