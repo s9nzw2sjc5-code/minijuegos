@@ -7,7 +7,7 @@
 <div id="top"><h1>Tuberías</h1><div id="info">Nivel <b id="lv">1</b> · <b id="mv">0</b> toques<br>Flores <b id="fl">0</b></div></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="win" class="ov"></div></div>
 <div id="bar"><button id="undo">Deshacer</button><button id="reset">Reiniciar</button><button id="hint" class="oro">Pista (3)</button></div>
-<script src="fx.js"></script><script src="comun.js"></script>
+<script src="fx.js"></script><script src="comun.js"></script><script src="meta/puente.js"></script>
 <script>
 {
 // Cada casilla guarda sus salidas en 4 bits: 1 arriba, 2 derecha, 4 abajo, 8 izquierda
@@ -36,7 +36,8 @@ function cambia(i,k){cur[i]=gira(cur[i],k);giro[i]-=k*Math.PI/2;const antes=dist
  dist.forEach((d,j)=>{if(d>=0&&antes[j]<0)mojTs[j]=t+160+(d-base)*45;});}
 function tocar(i){if(ganado)return;if(fijas.includes(i)){pop('Esta ya está en su sitio');FX.s('no');return;}const fl=()=>cur.filter((m,j)=>j!==src&&bits(m)===1&&dist[j]>=0).length,f0=fl();cambia(i,1);{const f1=fl();f1>f0?FX.s('sube',f1):FX.s('gira');FX.vibra(8);}hist.push(i);toques++;ui();guardar();comprobar();}
 function comprobar(){if(ganado||dist.some(d=>d<0))return;ganado=true;const usadas=3-pistas,e=Math.min(usadas?2:3,toques<=par*1.6+3?3:toques<=par*2.6+3?2:1),h=nivel;nivel++;LS.set('tubosNivel',nivel);LS.set('saveTubos','');ui();$('lv').textContent=h;
- setTimeout(()=>premio('¡Jardín regado!','Nivel '+h+' en '+toques+' toques'+(usadas?', con '+usadas+(usadas===1?' pista.':' pistas.'):'.'),e,'Siguiente nivel',nuevo),700);}
+ setTimeout(()=>premio('¡Jardín regado!','Nivel '+h+' en '+toques+' toques'+(usadas?', con '+usadas+(usadas===1?' pista.':' pistas.'):'.'),e,'Siguiente nivel',nuevo),700);
+ try{MetaJuegos.puente.avisa('nivel',{nivel:h})}catch(_){}} // para el Perfil; sin meta/ no hace nada
 
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),c=Math.floor((e.clientX-r.left-ox)/cell),f=Math.floor((e.clientY-r.top-oy)/cell);if(c>=0&&f>=0&&c<C&&f<R)tocar(f*C+c);});
 $('undo').onclick=()=>{if(ganado||!hist.length)return;const i=hist.pop();cambia(i,3);giro[i]+=2*Math.PI;toques=Math.max(0,toques-1);ui();guardar();};
