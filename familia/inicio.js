@@ -6,7 +6,7 @@ const letras=(t,s)=>`<text x="24" y="${s>16?31:29}" text-anchor="middle" font-si
 const ICONO={...VINETAS,hoy:'<svg viewBox="-50 -50 100 100" aria-hidden="true">'+VINETAS.hoy+'</svg>'};
 $('#cab').insertAdjacentHTML('afterbegin',CIELO);
 const SECCIONES=[
-  {t:'Palabras',s:'palabras',j:['nombres','refranes','palabra']},
+  {t:'Palabras',s:'palabras',j:['nombres','refranes','palabra','sopa']},
   {t:'Imágenes',s:'imagenes',j:['quees','busca','donde','intruso','puzzle','difer','casa']},
   {t:'Memoria y atención',s:'memoria',j:['parejas','falta','mueve']},
   {t:'Números y tiempo',s:'numeros',j:['contar','monedas','hora','despues']},

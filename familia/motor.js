@@ -128,7 +128,7 @@ function puntos(){
   d.appendChild(el('b','',hoy?'Juego '+(Math.min(seg,plan.length-1)+1)+' de '+plan.length+', nivel '+nv():MODOS[MODO].n+', nivel '+nv()));for(let i=0;i<n;i++)d.appendChild(el('i',i<h?'ok':''));}
 function quitarPista(){clearTimeout(pistaT);document.querySelectorAll('.pista').forEach(e=>e.classList.remove('pista'));}
 function mostrarPista(){const e=pistaFn&&pistaFn();if(!e)return false;quitarPista();e.classList.add('pista');decir('Mira aquí.',false);return true;}
-function armarPista(){quitarPista();$('#pbtn').disabled=!pistaFn;if(!pistaFn)return;if(MODOS[MODO].pista)pistaT=setTimeout(mostrarPista,MODOS[MODO].pista);}
+function armarPista(){quitarPista();$('#pbtn').disabled=!pistaFn;if(!pistaFn)return;if(MODOS[MODO].pista)pistaT=setTimeout(mostrarPista,MODOS[MODO].pista*(G&&G.calma||1));}
 $('#pbtn').onclick=()=>{if(ocupado)return;if(mostrarPista())err+=2*peso;};
 function sacudir(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');}
 document.addEventListener('pointerdown',ev=>{if(G&&!ev.target.closest('#pbtn'))armarPista();},true);
