@@ -327,7 +327,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .pc.sel{box-shadow:0 0 0 5px #FFC93C,0 3px 0 var(--ink);border-color:var(--ink)}
 .pz .lado{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
 .pz .pie{display:flex;align-items:center;gap:14px;margin-top:2px}.verfoto{height:56px;padding:0 20px;font-size:22px;border-radius:16px}.board .ghost{transition:opacity .5s}
-@media (max-width:560px),(max-height:480px){.verfoto{height:42px;font-size:19px;padding:0 14px;box-shadow:0 3px 0 var(--s)}}
+.pz .lado.fila{flex-direction:row;gap:12px}.lado.fila .pieces{justify-content:center}.lado.fila .pie{flex-direction:column;gap:4px;margin:0;width:132px}.lado.fila .verfoto{height:auto;padding:10px 6px;width:100%;line-height:1.1}
+@media (max-width:560px),(max-height:480px){.pz{gap:10px}.pz .lado.fila{gap:8px}.lado.fila .pie{width:92px}.queda{font-size:17px}.lado.fila .verfoto{height:auto;padding:7px 4px}}
+@media (max-width:560px),(max-height:480px){.lado:not(.fila) .verfoto{height:42px;font-size:19px;padding:0 14px;box-shadow:0 3px 0 var(--s)}}
 .pc.pista{box-shadow:0 0 0 5px #FFC93C;z-index:1;animation:pista 1s ease-in-out infinite}.hole.pista{box-shadow:0 0 0 5px #FFC93C;background-color:#FFF3C4;z-index:2}
 .board.acabado .hole{visibility:hidden}.board.acabado .ghost{transition:opacity .4s}
 /* ---- Final y ajustes ---- */
@@ -344,8 +346,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .back{white-space:nowrap}
 /* Escenarios: diferencias, y busca y coloca */
 /* en las diferencias la foto manda: sin la pregunta (ya lo dice la franja) y casi hasta los bordes */
-[data-k="difer"] .ask{display:none}[data-k="difer"] .game .dots,[data-k="difer"] #dots{margin-top:6px;margin-bottom:2px}[data-k="difer"] #stage{margin:0 -12px;padding-bottom:4px}
-@media (max-height:480px){[data-k="difer"] #dots{margin:-46px 0 24px}}
+[data-k="difer"] .ask,[data-k="puzzle"] .ask{display:none}[data-k="difer"] #dots,[data-k="puzzle"] #dots{margin-top:6px;margin-bottom:2px}[data-k="difer"] #stage,[data-k="puzzle"] #stage{margin:0 -12px;padding-bottom:4px}
+@media (max-height:480px){[data-k="difer"] #dots,[data-k="puzzle"] #dots{margin:-46px 0 24px}}
 .esc{position:relative;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 0 0 4px #1E2B45}
 .esc>canvas,.esc>svg{width:100%;height:100%;display:block}
 .franja em{display:flex;gap:6px}.franja u{width:24px;height:24px;border-radius:50%;border:3px solid var(--s);background:#fff}.franja u.ok{background:#2E9E4F;border-color:#1F7A3B}
@@ -370,6 +372,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 /* Movimiento suave de la portada */
 .band{animation:brisa 7s ease-in-out infinite;transform-origin:50% 0}@keyframes brisa{0%,100%{transform:skewX(-2.5deg) scaleY(1)}50%{transform:skewX(2.5deg) scaleY(1.06)}}
 .perro{animation:brinco 5s ease-in-out infinite}@keyframes brinco{0%,78%,100%{transform:none}84%{transform:translateY(-12px)}90%{transform:none}95%{transform:translateY(-7px)}}
+/* ¿Qué es?: la foto manda */
+.que{position:relative;flex:none;border:4px solid var(--s);border-radius:24px;background:#fff;overflow:hidden}.que .dentro{position:absolute;inset:0}
+.que img,.que .sombra{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .6s,opacity .6s}
+.tapas{position:absolute;inset:0;display:grid}.tapa{background:#3E7C80;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);transition:opacity .5s}.tapa:nth-child(3n+1){background:#377074}.tapa.fuera{opacity:0}
+.vermas{position:absolute;right:10px;bottom:12px;height:auto;padding:9px 16px;font-size:clamp(17px,2.6vw,24px);border-radius:14px;opacity:.96}
 /* Sopa de letras */
 .sopa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;height:100%}.sopa.alado{flex-direction:row;gap:24px}
 .letrero{position:relative;flex:none;background:#fff;border-radius:16px;box-shadow:0 0 0 4px var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -378,7 +385,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .let.ini{background:#FFC93C;box-shadow:inset 0 0 0 3px #14264A}.let.pista{box-shadow:inset 0 0 0 6px #FFB800,inset 0 0 0 9px #14264A;animation:pista 1s ease-in-out infinite;z-index:2}
 .pals{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px 10px;flex:none}.sopa.alado .pals{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
 .pal{border:3px solid var(--s);border-radius:12px;background:#fff;color:#14264A;font:inherit;font-weight:800;padding:.12em .5em;line-height:1.2}.pal.hecha{text-decoration:line-through;text-decoration-thickness:3px;opacity:.75}
-@media (max-width:560px),(max-height:480px){.pals{gap:5px 6px}.sopa{gap:10px}.sopa.alado{gap:14px}.pal{border-width:2px}}
+@media (max-width:560px),(max-height:480px){.vermas{padding:5px 11px;right:6px;bottom:8px}.pals{gap:5px 6px}.sopa{gap:10px}.sopa.alado{gap:14px}.pal{border-width:2px}}
 /* En movimiento */
 .mov{position:relative;overflow:hidden;width:100%;flex:none;border:4px solid var(--ink);border-radius:22px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .mov .fdo{position:absolute;inset:0;width:100%;height:100%}
