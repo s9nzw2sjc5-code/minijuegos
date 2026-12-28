@@ -17,6 +17,8 @@ Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 Cada persona puede tener un perfil en el móvil, con nivel, monedas y estadísticas. No hay cuentas ni nada en la nube. Las partidas y los récords de los juegos son comunes a todos los perfiles. Dan progreso **Tuberías** (cada nivel nuevo) y **Tetris** (cada partida de 5 líneas o más); los demás juegos no saben que existe.
 
 - `reglas.js`: solo cálculos (curva de niveles, premios, límite diario, topes y juegos que podrán dar progreso). Se ajusta en `AJUSTES` y `JUEGOS`.
+- `catalogo.js`: los logros (`LOGROS`) y lo que vende la tienda (`TIENDA`), con condiciones, premios y precios. Los nombres internos no se cambian: son lo que queda guardado.
+- `dibujos.js` y `vitrina.js`: los dibujos en SVG, y las pestañas Logros y Tienda del Perfil.
 - `almacen.js`: lee, valida y guarda; también el formato de las copias. Solo puede escribir en sus tres tipos de clave y nunca borra.
 - `motor.js`: la única puerta para cambiar un perfil. Cada operación relee, comprueba y guarda de una vez, con un cerrojo entre pestañas (`navigator.locks`); si no lo hay, vuelve a poner lo que otra pestaña haya pisado.
 - `puente.js`: lo único que carga un juego. En el juego, `avisa()` cuenta a la portada qué ha pasado; en la portada, `escucha()` comprueba de qué marco viene y qué dice, y se lo pasa al motor. Un aviso con campos de más (por ejemplo, XP o monedas) se rechaza. Si falta o falla, el juego sigue igual.
@@ -39,6 +41,8 @@ Claves: `minijuegos:meta:v1:perfiles` (`{v, activo, ids}`) y `minijuegos:meta:v1
 | `ids` | últimos 600 avisos aplicados, para no contar ninguno dos veces |
 
 Lo dañado o de una versión más nueva no se pisa nunca solo. El primer récord registrado y los empates no se premian; los récords antiguos, tampoco.
+
+Logros y tienda: `logros` y `compras` guardan `{nombre: fecha}`, y `puesto` es `{marco, fondo}`. Un perfil sin esos campos vale igual. Un logro se guarda a la vez que la partida o la compra que lo consigue, y una sola vez. Lo que un perfil ya cumplía de antes queda conseguido sin premio. Comprar comprueba saldo y propiedad en el mismo guardado, y queda como movimiento con monedas en negativo. Todo lo que se vende es adorno del Perfil.
 
 Lo común a todos los perfiles va en `minijuegos:meta:v1:global`: `{v, marcas:{tetris}, hechos:{tuberias}}`, el récord de cada juego y el nivel más alto premiado. Al estrenarse parte del récord que ya tuviera el juego (`bsTetris`), que se lee una vez y nunca se escribe. Manda lo más alto entre esta clave y lo que consta en los perfiles, así que un corte entre los dos guardados no deja cobrar dos veces. Las `marcas` de cada perfil son solo estadística.
 

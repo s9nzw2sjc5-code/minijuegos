@@ -3,52 +3,44 @@
 (function(){
 'use strict';
 const X=window.MetaJuegos||{},R=X.reglas,A=X.almacen,caja=document.getElementById('perfil'),boton=document.getElementById('verPerfil');
-if(!R||!A||!X.motor||!caja||!boton)return;
+if(!R||!A||!X.motor||!X.catalogo||!X.dibujos||!X.vitrina||!caja||!boton)return;
 const motor=X.motor.crea({almacen:A.crea(()=>window.localStorage)});
 
-// ---------- Dibujos ----------
-const ojos='<circle cx="23" cy="34" r="3" fill="#3A2A22"/><circle cx="41" cy="34" r="3" fill="#3A2A22"/>',cara=(c,r=20)=>'<circle cx="32" cy="36" r="'+r+'" fill="'+c+'"/>',hocico='<path d="M29 40h6l-3 3.500z" fill="#3A2A22"/><path d="M32 43.500q-3 4-6 1.500M32 43.500q3 4 6 1.500" fill="none" stroke="#3A2A22" stroke-width="2" stroke-linecap="round"/>';
-const AVATAR={
- gato:['Gato','<path d="M14 32L15 11 29 19zM50 32L49 11 35 19z" fill="#E9A35B"/><path d="M18 22l.5-6 5 3.500zM46 22l-.5-6-5 3.500z" fill="#F6CFA4"/>'+cara('#E9A35B')+'<path d="M32 17v7M25 18.500l1.500 6M39 18.500l-1.500 6" stroke="#B9722F" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="43" rx="9" ry="6.500" fill="#FBE6CC"/>'+ojos+hocico],
- zorro:['Zorro','<path d="M11 30L13 8 30 20zM53 30L51 8 34 20z" fill="#D9623A"/><path d="M12.500 17L13 8l7 5zM51.500 17L51 8l-7 5z" fill="#4A2A20"/><path d="M12 32q8-14 20-14t20 14q-4 18-20 24-16-6-20-24z" fill="#D9623A"/><path d="M13 36q9 0 19 12 10-12 19-12-5 14-19 20-14-6-19-20z" fill="#FFF3E2"/>'+ojos+'<circle cx="32" cy="48" r="3.500" fill="#3A2A22"/>'],
- oso:['Oso','<circle cx="16" cy="20" r="8" fill="#8A5F42"/><circle cx="48" cy="20" r="8" fill="#8A5F42"/><circle cx="16" cy="20" r="4" fill="#D9B08C"/><circle cx="48" cy="20" r="4" fill="#D9B08C"/>'+cara('#8A5F42')+'<ellipse cx="32" cy="43" rx="10" ry="8" fill="#E8CBAA"/>'+ojos+hocico],
- conejo:['Conejo','<ellipse cx="23" cy="15" rx="6" ry="13" fill="#F4EFEA"/><ellipse cx="41" cy="15" rx="6" ry="13" fill="#F4EFEA"/><ellipse cx="23" cy="16" rx="2.800" ry="9" fill="#F2B6BE"/><ellipse cx="41" cy="16" rx="2.800" ry="9" fill="#F2B6BE"/>'+cara('#F4EFEA',19)+'<circle cx="19" cy="42" r="3.500" fill="#F9D2D6"/><circle cx="45" cy="42" r="3.500" fill="#F9D2D6"/>'+ojos+hocico],
- rana:['Rana','<circle cx="20" cy="22" r="9" fill="#6FAE4E"/><circle cx="44" cy="22" r="9" fill="#6FAE4E"/><ellipse cx="32" cy="38" rx="22" ry="17" fill="#6FAE4E"/><ellipse cx="32" cy="45" rx="15" ry="8" fill="#CFE8AE"/><circle cx="20" cy="21" r="5.500" fill="#fff"/><circle cx="44" cy="21" r="5.500" fill="#fff"/><circle cx="21" cy="22" r="3" fill="#3A2A22"/><circle cx="43" cy="22" r="3" fill="#3A2A22"/><path d="M22 40q10 8 20 0" fill="none" stroke="#33592A" stroke-width="2.500" stroke-linecap="round"/>'],
- pollito:['Pollito','<path d="M28 18q-2-8 3-10 0 4 2 5 2-4 6-3-1 5-5 8z" fill="#E8A62C"/>'+cara('#FFD65C')+'<path d="M12 38q-6 1-5 8 6 1 9-3zM52 38q6 1 5 8-6 1-9-3z" fill="#F1BE3C"/>'+ojos+'<path d="M26 40h12l-6 7z" fill="#E8792C"/>'],
-};
-const dibujo=a=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+(R.tiene(AVATAR,a)?AVATAR[a]:AVATAR.gato)[1]+'</svg>';
-const MONEDA='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#C98A12"/><circle cx="12" cy="11" r="9.500" fill="#FFCB3D"/><path d="M12 6l1.500 3.300 3.500.4-2.600 2.400.7 3.500L12 13.900l-3.100 1.700.7-3.500L7 9.700l3.500-.4z" fill="#C98A12"/></svg>';
+const{AVATAR,MONEDA,dibujo,retrato}=X.dibujos;
 
 // ---------- Pantalla ----------
 caja.innerHTML='<button id="pf-volver" type="button">← Menú</button><div class="pf" id="pf-activo"></div>'
++'<div class="pf-pest" role="tablist" aria-label="Perfil"><button type="button" role="tab" id="pt-perfil" data-t="perfil" aria-controls="pf-t-perfil">Perfil</button><button type="button" role="tab" id="pt-logros" data-t="logros" aria-controls="pf-t-logros">Logros</button><button type="button" role="tab" id="pt-tienda" data-t="tienda" aria-controls="pf-t-tienda">Tienda</button></div>'
++'<div id="pf-t-logros" role="tabpanel" aria-labelledby="pt-logros" hidden></div><div id="pf-t-tienda" role="tabpanel" aria-labelledby="pt-tienda" hidden></div><div id="pf-t-perfil" role="tabpanel" aria-labelledby="pt-perfil">'
 +'<div class="pf" id="pf-perfiles"><h2>Perfiles</h2><div class="pf-lista"></div><button type="button" id="pf-otro">Crear perfil</button></div>'
 +'<form class="pf" id="pf-form" autocomplete="off" hidden><h2>Crear perfil</h2><label class="t" for="pf-alias">Nombre o mote</label><input id="pf-alias" maxlength="40" enterkeyhint="done" autocapitalize="words" spellcheck="false"><fieldset class="pf-avs"><legend>Dibujo</legend>'
-+Object.keys(AVATAR).map((a,i)=>'<label><input type="radio" name="av" value="'+a+'" aria-label="'+AVATAR[a][0]+'"'+(i?'':' checked')+'>'+dibujo(a)+'</label>').join('')
++X.catalogo.LIBRES.map((a,i)=>'<label><input type="radio" name="av" value="'+a+'" aria-label="'+AVATAR[a][0]+'"'+(i?'':' checked')+'>'+dibujo(a)+'</label>').join('')
 +'</fieldset><div class="pf-bot"><button type="submit">Crear</button><button type="button" class="b2" id="pf-no">Cancelar</button></div></form>'
-+'<div class="pf" id="pf-copias"><h2>Copia de seguridad</h2><p>Guarda en un archivo los perfiles con su nivel y sus monedas. No incluye las partidas de los juegos.</p><div class="pf-bot"><button type="button" id="pf-guardar">Guardar copia</button><button type="button" class="b2" id="pf-abrir">Abrir una copia</button></div><input type="file" id="pf-archivo" accept=".json,application/json" hidden><div id="pf-vista"></div></div>'
++'<div class="pf" id="pf-copias"><h2>Copia de seguridad</h2><p>Guarda en un archivo los perfiles con su nivel y sus monedas. No incluye las partidas de los juegos.</p><div class="pf-bot"><button type="button" id="pf-guardar">Guardar copia</button><button type="button" class="b2" id="pf-abrir">Abrir una copia</button></div><input type="file" id="pf-archivo" accept=".json,application/json" hidden><div id="pf-vista"></div></div></div>'
 +'<div id="pf-aviso" role="status"></div>';
 const $=s=>caja.querySelector(s),nf=n=>n.toLocaleString('es-ES');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const bot=(x,f,c)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b;};
 const cuanto=(n,uno,varios)=>nf(n)+' '+(n===1?uno:varios);
 const resumen=p=>'Nivel '+R.nivelDeXp(p.xp)+', '+cuanto(p.monedas,'moneda','monedas');
-let reloj=0,ocupado=false,vista=null;
+let reloj=0,ocupado=false,vista=null,pestana='perfil';
 function di(t){clearTimeout(reloj);$('#pf-aviso').textContent=t;if(t)reloj=setTimeout(()=>{$('#pf-aviso').textContent='';},7000);}
-const ERR={alias:'Escribe un nombre de 1 a 20 letras.',muchos:'Ya hay 8 perfiles, que es el máximo.',lleno:'No queda sitio en el navegador. No se ha guardado nada, y lo que tenías sigue igual.',bloqueado:'Este navegador no deja guardar datos. Puedes jugar igual.',cambiado:'Ese perfil ha cambiado mientras tanto. Míralo de nuevo antes de decidir.',grande:'Ese archivo es demasiado grande para ser una copia.','no-es-copia':'Ese archivo no es una copia de Minijuegos.',version:'Está hecho con otra versión de Minijuegos y aquí no se puede abrir.',danada:'La copia está dañada. No se ha guardado nada.',nada:'Todavía no hay ningún perfil que guardar.',existe:'Ese perfil ya existe.'};
+const ERR={alias:'Escribe un nombre de 1 a 20 letras.',muchos:'Ya hay 8 perfiles, que es el máximo.',lleno:'No queda sitio en el navegador. No se ha guardado nada, y lo que tenías sigue igual.',bloqueado:'Este navegador no deja guardar datos. Puedes jugar igual.',cambiado:'Ese perfil ha cambiado mientras tanto. Míralo de nuevo antes de decidir.',grande:'Ese archivo es demasiado grande para ser una copia.','no-es-copia':'Ese archivo no es una copia de Minijuegos.',version:'Está hecho con otra versión de Minijuegos y aquí no se puede abrir.',danada:'La copia está dañada. No se ha guardado nada.',nada:'Todavía no hay ningún perfil que guardar.',existe:'Ese perfil ya existe.','sin-saldo':'No te llegan las monedas. No se ha cobrado nada.','no-es-tuyo':'Eso todavía no es de este perfil.'};
 const error=r=>di(ERR[r.error]||(/bloqueado/.test(r.error)?ERR.bloqueado:/version/.test(r.error)?ERR.version:'No se ha podido guardar. Lo que tenías sigue igual.'));
 // Un toque cada vez, y ningún fallo llega a la portada
 async function haz(f){if(ocupado)return;ocupado=true;try{await f();}catch(_){di('No se ha podido hacer. Lo que tenías sigue igual.');}ocupado=false;}
 
 function pinta(){
  const e=motor.estado(),activo=e.perfiles.find(p=>p.id===e.activo),d=activo&&activo.datos,a=$('#pf-activo');
- boton.innerHTML=dibujo(d?d.avatar:'gato')+'<span>Perfil</span>';boton.setAttribute('aria-label',d?'Perfil de '+d.alias:'Perfil');boton.hidden=false;
+ boton.innerHTML=d?retrato(d.avatar,d.puesto&&{fondo:d.puesto.fondo}):dibujo('gato')+'<span>Perfil</span>';boton.setAttribute('aria-label',d?'Perfil de '+d.alias:'Perfil');boton.hidden=false;
  if(caja.hidden)return;
  a.textContent='';const con=(...n)=>n.forEach(x=>a.append(x)),lista=e.lista;
- if(d){const v=R.avance(d.xp),q=el('div','pf-quien');q.innerHTML=dibujo(d.avatar)+'<div><h2></h2><div class="pf-linea"><span></span><span class="pf-mon">'+MONEDA+'<span></span></span></div><div class="pf-barra" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>';
+ if(d){const v=R.avance(d.xp),q=el('div','pf-quien');q.innerHTML=retrato(d.avatar,d.puesto)+'<div><h2></h2><div class="pf-linea"><span></span><span class="pf-mon">'+MONEDA+'<span></span></span></div><div class="pf-barra" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>';
   q.querySelector('h2').textContent=d.alias;q.querySelector('.pf-linea span').textContent='Nivel '+v.nivel;q.querySelector('.pf-mon span').textContent=cuanto(d.monedas,'moneda','monedas');const pc=Math.floor(v.parte*100);q.querySelector('.pf-barra').setAttribute('aria-valuenow',pc);q.querySelector('.pf-barra i').style.width=pc+'%';
   q.querySelector('small').textContent=v.pide?nf(v.lleva)+' de '+nf(v.pide)+' para el nivel '+(v.nivel+1):'Nivel máximo';
   const t=el('div','pf-datos'),n=Object.values(d.est.partidas);[[n.reduce((s,x)=>s+x,0),'Partidas'],[d.est.records,'Récords'],[n.length,'Juegos']].forEach(([x,y])=>{const c=el('div');c.append(el('b','',nf(x)),el('span','',y));t.append(c);});
-  con(q,t,el('p','','De momento dan experiencia y monedas '+Object.values(R.JUEGOS).map(j=>j.nombre).join(' y ')+'. Las partidas y los récords de cada juego son los mismos para todos los perfiles.'));}
+  const pj=Object.keys(R.JUEGOS).filter(j=>d.est.partidas[j]).map(j=>R.JUEGOS[j].nombre+': '+cuanto(d.est.partidas[j],...(R.JUEGOS[j].tipo==='nivel'?['nivel','niveles']:['partida','partidas'])));
+  con(q,t,el('p','',pj.length?pj.join(' · '):'De momento dan experiencia y monedas '+Object.values(R.JUEGOS).map(j=>j.nombre).join(' y ')+'.'));if(pestana==='perfil')con(el('p','','Las partidas y los récords de cada juego son los mismos para todos los perfiles.'));}
  else if(lista==='vacio'||lista==='ok'&&!activo)con(el('h2','','Crea tu perfil'),el('p','','Cada persona puede tener el suyo, con su nivel y sus monedas. Se queda en este móvil, sin cuentas. Las partidas y los récords de cada juego son los mismos para todos.'));
  else if(lista==='bloqueado')con(el('h2','','Aquí no se puede guardar'),el('p','',ERR.bloqueado));
  else if(lista==='version'||activo&&activo.estado==='version')con(el('h2','','Hace falta la última versión'),el('p','','Estos perfiles son de una versión más nueva. Cierra Minijuegos y vuelve a abrirlo con internet. No se ha tocado nada.'));
@@ -58,9 +50,16 @@ function pinta(){
  if(d&&e.global.estado==='ilegible'){const b=el('div','pf-bot');con(el('h2','','El registro de récords está dañado'),el('p','','Las partidas siguen premiando, pero los récords no, hasta repararlo. Se rehace con tus perfiles y el récord del juego.'),b);
   b.append(bot('Reparar',()=>haz(async()=>{const r=await motor.reparaGlobal(e.global.texto);pinta();r.ok?di('Registro reparado.'):error(r);})),bot('Guardar lo dañado en un archivo',()=>baja(e.global.texto||'','minijuegos-records-danados.txt','text/plain'),'b2'));}
  const l=$('.pf-lista'),foco=l.contains(document.activeElement);l.textContent='';
- e.perfiles.forEach(p=>{const b=bot('',()=>haz(async()=>{const r=await motor.elige(p.id);pinta();if(!r.ok)error(r);else di(p.datos?'Perfil: '+p.datos.alias:'');}),'b2');b.innerHTML=dibujo(p.datos?p.datos.avatar:'gato');const s=el('span','',p.datos?p.datos.alias:'Perfil dañado');b.append(s);if(p.datos)b.append(el('small','','Nivel '+R.nivelDeXp(p.datos.xp)));b.setAttribute('aria-pressed',p.id===e.activo);l.append(b);if(foco&&p.id===e.activo)b.focus();});
+ e.perfiles.forEach(p=>{const b=bot('',()=>haz(async()=>{const r=await motor.elige(p.id);pinta();if(!r.ok)error(r);else di(p.datos?'Perfil: '+p.datos.alias:'');}),'b2');b.innerHTML=p.datos?retrato(p.datos.avatar,p.datos.puesto):dibujo('gato');const s=el('span','',p.datos?p.datos.alias:'Perfil dañado');b.append(s);if(p.datos)b.append(el('small','','Nivel '+R.nivelDeXp(p.datos.xp)));b.setAttribute('aria-pressed',p.id===e.activo);l.append(b);if(foco&&p.id===e.activo)b.focus();});
  const puede=lista==='vacio'||lista==='ok';if(!puede)$('#pf-form').hidden=true;$('#pf-perfiles').hidden=!puede;$('#pf-perfiles h2').hidden=l.hidden=!e.perfiles.length;$('#pf-otro').hidden=!$('#pf-form').hidden||e.perfiles.length>=A.MAX.perfiles;$('#pf-copias').hidden=!puede;$('#pf-guardar').hidden=!e.perfiles.some(p=>p.datos);
+ pintaTabs(d);
 }
+
+// ---------- Pestañas ----------
+const TABS=['perfil','logros','tienda'],vitrina=X.vitrina.crea({motor,el,bot,nf,cuanto,di,error,haz,pinta:()=>pinta(),logros:$('#pf-t-logros'),tienda:$('#pf-t-tienda')});
+function pintaTabs(d){if(!d)pestana='perfil';$('.pf-pest').hidden=!d;TABS.forEach(t=>{const b=$('#pt-'+t),si=t===pestana;b.setAttribute('aria-selected',si);b.tabIndex=si?0:-1;$('#pf-t-'+t).hidden=!si;});if(d)vitrina.pinta(pestana,d);}
+const ve=t=>{pestana=t;vitrina.limpia();di('');pinta();};
+TABS.forEach((t,i)=>{const b=$('#pt-'+t);b.onclick=()=>ve(t);b.onkeydown=e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(!s)return;e.preventDefault();const q=TABS[(i+s+TABS.length)%TABS.length];ve(q);$('#pt-'+q).focus();};});
 
 // ---------- Crear ----------
 const form=$('#pf-form');
@@ -89,7 +88,7 @@ function pintaVista(avisa){const z=$('#pf-vista');z.textContent='';if(vista===nu
 
 // ---------- Entrar y salir (el gesto de volver también vale) ----------
 function muestra(){caja.hidden=false;document.body.classList.add('en-perfil');pinta();scrollTo(0,0);$('#pf-volver').focus({preventScroll:true});}
-function oculta(){caja.hidden=true;document.body.classList.remove('en-perfil');form.hidden=true;vista=null;$('#pf-vista').textContent='';di('');pinta();scrollTo(0,0);boton.focus({preventScroll:true});}
+function oculta(){caja.hidden=true;document.body.classList.remove('en-perfil');form.hidden=true;vista=null;pestana='perfil';vitrina.limpia();$('#pf-vista').textContent='';di('');pinta();scrollTo(0,0);boton.focus({preventScroll:true});}
 const enPerfil=()=>!!(history.state&&history.state.perfil);
 boton.onclick=()=>{if(!enPerfil())history.pushState({perfil:1},'');muestra();};
 $('#pf-volver').onclick=()=>{if(enPerfil())history.back();else oculta();};
@@ -104,7 +103,10 @@ motor.prepara().catch(()=>{}); // antes de abrir ningún juego, anota el récord
 // Lo ganado sale un momento en la barra de arriba, fuera del juego
 const premio=document.getElementById('premio');let relojPremio=0;
 if(X.puente&&premio)X.puente.escucha({ventana:window,motor,marco:j=>{const f=document.getElementById('f-'+j);return f&&f.contentWindow;},cuenta:r=>{
+ // El premio de los logros se suma al de la partida
+ if(r.ok&&r.logros)for(const k of r.logros){r.xp+=X.catalogo.LOGROS[k].xp;r.monedas+=X.catalogo.LOGROS[k].monedas;}
  const t=!r.ok?(r.error==='lleno'?'No queda sitio para guardar lo ganado':''):r.xp||r.monedas?'+'+nf(r.xp)+' XP, +'+cuanto(r.monedas,'moneda','monedas')+(r.sube?'. ¡Nivel '+r.nivel+'!':''):'';
- if(!t)return;clearTimeout(relojPremio);premio.textContent=t;relojPremio=setTimeout(()=>{premio.textContent='';},6000);}});
+ const g=r.ok&&r.logros&&r.logros.length?r.logros.map(k=>X.catalogo.LOGROS[k]):[],tt=[t,g.length?(g.length>1?g.length+' logros nuevos':'Logro: '+g[0].nombre):''].filter(Boolean).join('. ');
+ if(!tt)return;clearTimeout(relojPremio);premio.textContent=tt;relojPremio=setTimeout(()=>{premio.textContent='';},g.length?9000:6000);}});
 if(enPerfil())muestra();else pinta();
 })();
