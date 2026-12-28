@@ -1,5 +1,5 @@
 // Progresión · motor: la única puerta para cambiar un perfil. Cada operación relee, comprueba y guarda de una vez.
-(function(raiz,fab){const nodo=typeof module==='object'&&module.exports,M=nodo?null:(raiz.MetaJuegos=raiz.MetaJuegos||{}),m=nodo?fab(require('./reglas.js'),require('./almacen.js')):fab(M.reglas,M.almacen);if(nodo)module.exports=m;else M.motor=m;})(typeof self!=='undefined'?self:globalThis,function(R,A){
+(function(raiz,fab){const nodo=typeof module==='object'&&module.exports,M=nodo?null:(raiz.MetaJuegos=raiz.MetaJuegos||{}),m=nodo?fab(require('./reglas.js'),require('./almacen.js'),require('./catalogo.js')):fab(M.reglas,M.almacen,M.catalogo);if(nodo)module.exports=m;else M.motor=m;})(typeof self!=='undefined'?self:globalThis,function(R,A,C){
 'use strict';
 const VUELTA=8000; // ms durante los que se vigila que otra pestaña no haya pisado lo recién guardado
 const copia=o=>JSON.parse(JSON.stringify(o));
@@ -8,7 +8,7 @@ const fecha=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getF
 function cerrojoDelNavegador(){const L=typeof navigator!=='undefined'&&navigator.locks;
  return async f=>{if(!L)return f();let hecho=false;try{return await L.request('minijuegos:meta:v1',()=>{hecho=true;return f();});}catch(e){if(hecho)throw e;return f();}};}
 
-function crea({almacen,reloj=()=>Date.now(),azar=Math.random,cerrojo=cerrojoDelNavegador()}){
+function crea({almacen,reloj=()=>Date.now(),azar=Math.random,cerrojo=cerrojoDelNavegador(),logros=C.LOGROS}){
  const recientes=new Map(),creados=new Map(),oyentes=[];
  const avisa=()=>oyentes.forEach(f=>{try{f();}catch(_){}});
  const nuevoId=()=>{let s='p'+reloj().toString(36);while(s.length<18)s+=Math.floor(azar()*36).toString(36);return s.slice(0,18);};
@@ -56,22 +56,51 @@ function crea({almacen,reloj=()=>Date.now(),azar=Math.random,cerrojo=cerrojoDelN
   return r;}
  function premia(id,e,c,antes){
   const l=almacen.leePerfil(id);if(l.estado!=='ok')return no('perfil-'+l.estado);
-  const p=copia(l.datos);if(c.ids.has(e.id))return{ok:true,repetido:true}; // en este perfil o en cualquier otro
+  const p=A.completa(copia(l.datos)),ya=C.cumplidos(p,null,logros);if(c.ids.has(e.id))return{ok:true,repetido:true}; // en este perfil o en cualquier otro
   const t=reloj(),dia=fecha(t),r=R.premio(e,p,dia,antes);if(r.repetido||r.corta)return{ok:true,...r};
   const xp=Math.min(r.xp,R.AJUSTES.topeXp-p.xp),monedas=Math.min(r.monedas,R.AJUSTES.topeMonedas-p.monedas),suma=(o,k)=>{o[k]=(R.tiene(o,k)?o[k]:0)+1;};
   if(e.tipo==='nivel')p.hechos[e.juego]=e.nivel;
   else{if(p.hoy.dia!==dia)p.hoy={dia,partidas:{}};suma(p.hoy.partidas,e.juego);p.marcas[e.juego]=Math.max(R.tiene(p.marcas,e.juego)?p.marcas[e.juego]:0,e.puntos);}
   suma(p.est.partidas,e.juego);if(r.record)p.est.records++;
   p.xp+=xp;p.monedas+=monedas;p.ids.push(e.id);if(xp||monedas)p.mov.ultimos.push({id:e.id,t,j:e.juego,m:r.motivo,xp,monedas});
+  const nuevos=logra(p,e,ya,t);
   const g=almacen.guardaPerfil(A.compacta(p),l.texto);if(!g.ok)return g;
   recientes.set(id+' '+e.id,{id,e:copia(e),antes,hasta:t+VUELTA});
-  return{ok:true,xp,monedas,motivo:r.motivo,nivel:R.nivelDeXp(p.xp),sube:R.nivelDeXp(p.xp)>R.nivelDeXp(l.datos.xp)};}
+  return{ok:true,xp,monedas,motivo:r.motivo,logros:nuevos,nivel:R.nivelDeXp(p.xp),sube:R.nivelDeXp(p.xp)>R.nivelDeXp(l.datos.xp)};}
+ // Logros: se apuntan en el mismo guardado que lo que los consigue. ya: los que se cumplían antes de esto.
+ // Uno que ya se cumplía y no constaba (perfil anterior a los logros) queda conseguido, sin premio.
+ function logra(p,e,ya,t){const nuevos=[];
+  for(const k of ya)if(!R.tiene(p.logros,k))p.logros[k]=t;
+  for(const k of C.cumplidos(p,e,logros)){if(R.tiene(p.logros,k))continue;const o=logros[k];p.logros[k]=t;nuevos.push(k);
+   const xp=Math.min(o.xp,R.AJUSTES.topeXp-p.xp),monedas=Math.min(o.monedas,R.AJUSTES.topeMonedas-p.monedas);if(!xp&&!monedas)continue;
+   p.xp+=xp;p.monedas+=monedas;anota(p,{id:'logro:'+k,t,j:'logros',m:k,xp,monedas});}
+  return nuevos;}
+ function anota(p,o){if(!p.ids.includes(o.id))p.ids.push(o.id);p.mov.ultimos.push(o);}
+
+ // ---------- Tienda ----------
+ // Saldo, propiedad y cobro van en el mismo guardado. Pedir dos veces lo mismo no cobra dos veces.
+ function vende(id,k){const q=C.producto(k);if(!q)return no('producto');
+  const l=almacen.leePerfil(id);if(l.estado!=='ok')return no('perfil-'+l.estado);
+  const p=A.completa(copia(l.datos));if(R.tiene(p.compras,k))return{ok:true,repetido:true};
+  if(p.monedas<q.precio)return no('sin-saldo');
+  const t=reloj(),ya=C.cumplidos(p,null,logros);p.monedas-=q.precio;p.compras[k]=t;anota(p,{id:'tienda:'+k,t,j:'tienda',m:k,xp:0,monedas:-q.precio});
+  const nuevos=logra(p,null,ya,t),g=almacen.guardaPerfil(A.compacta(p),l.texto);if(!g.ok)return g;
+  recientes.set(id+' tienda:'+k,{id,compra:k,hasta:t+VUELTA});
+  return{ok:true,precio:q.precio,monedas:p.monedas,logros:nuevos};}
+ const compra=(id,k)=>paso(()=>vende(id,k));
+ // Ponerse algo: un dibujo de los de siempre o algo comprado. k vacío quita el marco o el fondo.
+ const pone=(id,tipo,k)=>paso(()=>{const l=almacen.leePerfil(id);if(l.estado!=='ok')return no('perfil-'+l.estado);const p=A.completa(copia(l.datos)),q=C.producto(k);
+  if(tipo==='avatar'){if(!C.LIBRES.includes(k)&&!(q&&q.tipo==='avatar'&&R.tiene(p.compras,k)))return no('no-es-tuyo');p.avatar=k;}
+  else if(tipo==='marco'||tipo==='fondo'){if(k!==''&&!(q&&q.tipo===tipo&&R.tiene(p.compras,k)))return no('no-es-tuyo');p.puesto[tipo]=k;}
+  else return no('tipo');
+  return almacen.guardaPerfil(p,l.texto);});
+
  // id: lo pone la portada (el perfil activo), nunca el juego
  const registra=(id,e)=>paso(()=>aplica(id,e));
 
  // Si otra pestaña guardó a la vez y pisó algo nuestro, se vuelve a poner. Repetirlo no suma dos veces.
  const revisa=()=>cerrojo(()=>{const t=reloj();let n=0;
-  for(const[k,o]of[...recientes]){if(o.hasta<t){recientes.delete(k);continue;}const r=aplica(o.id,o.e,o.antes);if(r.ok&&!r.repetido&&!r.corta)n++;}
+  for(const[k,o]of[...recientes]){if(o.hasta<t){recientes.delete(k);continue;}const r=o.compra?vende(o.id,o.compra):aplica(o.id,o.e,o.antes);if(r.ok&&!r.repetido&&!r.corta)n++;}
   for(const[id,hasta]of[...creados]){if(hasta<t){creados.delete(id);continue;}const l=almacen.leeLista(),p=almacen.leePerfil(id);if((l.estado==='ok'&&!l.datos.ids.includes(id)||l.estado==='vacio')&&p.estado==='ok'&&apunta(p.datos,false).ok)n++;}
   avisa();return{ok:true,repuestos:n};});
 
@@ -100,7 +129,7 @@ function crea({almacen,reloj=()=>Date.now(),azar=Math.random,cerrojo=cerrojoDelN
  const repara=antes=>paso(()=>{const l=almacen.leeLista();if(l.estado!=='ilegible')return no('no-hace-falta');if(l.texto!==antes)return no('cambiado');
   const ids=[...new Set(l.texto.match(/\bp[a-z0-9]{17}\b/g)||[])].filter(i=>!['vacio','bloqueado'].includes(almacen.leePerfil(i).estado)).slice(0,A.MAX.perfiles),r=almacen.guardaLista({v:A.V,activo:ids[0]||null,ids},l.texto);return r.ok?{ok:true,cuantos:ids.length}:r;});
 
- return{estado,creaPerfil,elige,registra,revisa,exporta,analiza,importa,repara,reparaGlobal,prepara,alCambiar:f=>{oyentes.push(f);}};
+ return{estado,creaPerfil,elige,registra,compra,pone,revisa,exporta,analiza,importa,repara,reparaGlobal,prepara,alCambiar:f=>{oyentes.push(f);}};
 }
 return{crea,fecha,VUELTA};
 });
