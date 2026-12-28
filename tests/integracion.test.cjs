@@ -1,8 +1,8 @@
 // Fase 2: Tuberías y Tetris conectados al Perfil. node --test tests/integracion.test.cjs
 'use strict';
 const test=require('node:test'),as=require('node:assert/strict'),path=require('node:path');
-const{servidor,chrome,espera}=require('./chrome.cjs'),A=require('../meta/almacen.js'),P=require('../meta/puente.js');
-const PRE=A.PRE,TODO="Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))",PERF="JSON.parse(localStorage.getItem('"+A.LISTA+"')||'null')";
+const{servidor,chrome,espera}=require('./chrome.cjs'),A=require('../meta/almacen.js'),P=require('../meta/puente.js'),{W,ev,limpia,abre,vuelve,crea,elige,doc,saldo,ventana,riega,filas,cae,partida}=require('./juegos.cjs');
+const PRE=A.PRE,TODO="Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))";
 const viejas=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.startsWith(PRE)));
 
 // ---------- El puente, sin navegador ----------
@@ -17,22 +17,6 @@ test('puente: el nombre de una partida guardada es siempre el mismo; los nuevos 
 
 // ---------- Los juegos de verdad ----------
 let sv,nav;test.before(async()=>{sv=await servidor();nav=await chrome();});test.after(async()=>{await nav.cierra();await sv.para().catch(()=>{});});
-const W=j=>"document.getElementById('f-"+j+"').contentWindow",ev=(p,j,c)=>p.js("return "+W(j)+".eval("+JSON.stringify(c)+")");
-const limpia=async(p,seed={})=>{await p.js("localStorage.clear();for(const[k,v]of Object.entries("+JSON.stringify(seed)+"))localStorage.setItem(k,v);return 1");await p.recarga();};
-async function abre(p,j){await p.toca('.card[data-g='+j+']');await p.hasta(W(j)+".dbg&&"+W(j)+".document.readyState==='complete'");await espera(150);}
-const vuelve=async p=>{await p.toca('#back');await p.hasta("!document.body.classList.contains('playing')");};
-async function crea(p,alias){await p.toca('#verPerfil');await p.toca('#pf-otro');await p.escribe(alias);await p.toca('#pf-form button','Crear');await p.hasta("document.querySelector('#pf-activo h2').textContent==="+JSON.stringify(alias));await p.toca('#pf-volver');await p.hasta("document.getElementById('menu').offsetParent");return p.js(PERF+'.activo');}
-async function elige(p,alias){await p.toca('#verPerfil');await p.toca('.pf-lista button',alias);await p.hasta("document.querySelector('#pf-activo h2').textContent==="+JSON.stringify(alias));await p.toca('#pf-volver');await p.hasta("document.getElementById('menu').offsetParent");}
-const doc=(p,id)=>p.js("return JSON.parse(localStorage.getItem('"+A.PERFIL+id+"'))");
-async function saldo(p,id,xp,monedas,q){for(let i=0;i<30;i++){const d=await doc(p,id);if(d.xp===xp&&d.monedas===monedas)break;await espera(50);}await espera(120);const d=await doc(p,id);as.equal(A.falloPerfil(d),null);as.deepEqual([d.xp,d.monedas],[xp,monedas],q);return d;}
-// Resuelve el jardín girando cada pieza con toques de ratón de verdad
-const ventana=async p=>{for(let i=0;i<60;i++){if(await ev(p,'tuberias',"document.getElementById('win').classList.contains('show')"))return;await espera(50);}throw new Error('No sale el premio del juego');};
-async function riega(p){await p.manda('Page.bringToFront');for(let n=0;n<400;n++){const t=await ev(p,'tuberias',"(()=>{const s=dbg.s;if(s.ganado)return null;const i=s.cur.findIndex((m,i)=>dbg.vueltas(m,s.sol[i])>0&&!s.fijas.includes(i)),r=document.getElementById('cv').getBoundingClientRect(),f=frameElement.getBoundingClientRect();return{x:f.left+r.left+s.ox+(i%s.C+.5)*s.cell,y:f.top+r.top+s.oy+(Math.floor(i/s.C)+.5)*s.cell}})()");if(!t)return;for(const type of['mousePressed','mouseReleased'])await p.manda('Input.dispatchMouseEvent',{type,x:t.x,y:t.y,button:'left',clickCount:1});}throw new Error('No se riega');}
-// Líneas de verdad: se dejan filas a falta de un hueco y se suelta la pieza larga en él
-const filas=async(p,n)=>{await ev(p,'tetris',"B=Array.from({length:H},(_,y)=>y>=H-"+n+"?Array(W).fill('#5AA2FF').map((c,x)=>x===9?0:c):Array(W).fill(0));cur={n:'I',m:[[1],[1],[1],[1]],x:9,y:0};ACT.drop();1");await espera(260);};
-const cae=async p=>{await ev(p,'tetris',"for(let i=0;i<40&&!over;i++)dispatchEvent(new KeyboardEvent('keydown',{key:' '}));1");as.equal(await ev(p,'tetris','over'),true);};
-async function partida(p,{lineas=0,puntos=0}={}){await ev(p,'tetris',"document.getElementById('start').onclick();1");if(lineas)await ev(p,'tetris',"dbg.setLines("+lineas+");1");if(puntos)await ev(p,'tetris','score+='+puntos+';1');await cae(p);await espera(60);}
-
 test('Tuberías: premia cada nivel nuevo una vez; reiniciar y repetir, no',async()=>{const p=await nav.pagina(sv.url);await limpia(p,{bsBloques:'77',granjitaSave:'{"d":1}',aldeaCap:'{"d":2}',tubosNivel:'3'});const id=await crea(p,'Lola');await abre(p,'tuberias');
  await riega(p);await saldo(p,id,15,3,'nivel 3 superado');as.equal(await p.js("document.getElementById('premio').textContent"),'+15 XP, +3 monedas');if(process.env.CAPTURAS)await p.foto(path.join(process.env.CAPTURAS,'9-premio.png'));as.equal(await p.js("localStorage.getItem('tubosNivel')"),'4');
  await ev(p,'tuberias',"document.getElementById('reset').onclick();1");await saldo(p,id,15,3,'reiniciar tras ganar');
@@ -42,15 +26,15 @@ test('Tuberías: premia cada nivel nuevo una vez; reiniciar y repetir, no',async
  await abre(p,'tuberias');await ev(p,'tuberias',"document.querySelector('#win button').click();1");await riega(p);await saldo(p,b,15,3,'el otro perfil sigue donde iba el juego');await saldo(p,id,30,6,'y el primero no cambia');await vuelve(p);await elige(p,'Lola');const f=await p.js(TODO);as.equal(f.tubosNivel,'6');
  for(const k of['bsBloques','granjitaSave','aldeaCap'])as.equal(f[k],antes[k]);as.ok(p.escrituras.filter(e=>/tuberias/.test(e.d)).every(e=>['tubosNivel','saveTubos','tubosVisto'].includes(e.k)),'el juego solo escribe lo suyo');as.deepEqual(p.errores,[]);await p.cierra();});
 
-test('Tetris: líneas, récord, repeticiones y límite de 5 + 5',async()=>{const p=await nav.pagina(sv.url);await limpia(p,{bsTetris:'99999',granjitaValle:'{"d":1}',aldeaLib:'{"d":2}'});const id=await crea(p,'Lola');await abre(p,'tetris');
+test('Tetris: líneas, récord, repeticiones y límite de 5 + 5',async()=>{const p=await nav.pagina(sv.url);await limpia(p,{bsTetris:'8000',granjitaValle:'{"d":1}',aldeaLib:'{"d":2}'});const id=await crea(p,'Lola');await abre(p,'tetris');
  await ev(p,'tetris',"document.getElementById('start').onclick();1");await filas(p,4);as.equal(await ev(p,'tetris','lines'),4);await cae(p);await saldo(p,id,0,0,'4 líneas');as.deepEqual((await doc(p,id)).marcas,{});
- await ev(p,'tetris',"document.getElementById('start').onclick();1");await filas(p,4);await filas(p,1);as.equal(await ev(p,'tetris','lines'),5);await ev(p,'tetris','score+=5000;1');await cae(p);await saldo(p,id,10,2,'5 líneas y primera marca: sin premio de récord');as.equal(await p.js("localStorage.getItem('bsTetris')"),'99999','el récord compartido no baja');
+ await ev(p,'tetris',"document.getElementById('start').onclick();1");await filas(p,4);await filas(p,1);as.equal(await ev(p,'tetris','lines'),5);await ev(p,'tetris','score+=5000;1');await cae(p);await saldo(p,id,10,2,'5 líneas sin llegar al récord del juego');as.equal(await p.js("localStorage.getItem('bsTetris')"),'8000','el récord compartido no baja');
  await ev(p,'tetris','endGame();endGame();1');await saldo(p,id,10,2,'el mismo final repetido');
  await partida(p,{lineas:6,puntos:9000});let d=await saldo(p,id,40,9,'mejora: 10+20 y 2+5');as.equal(d.est.records,1);
  for(let i=0;i<3;i++)await partida(p,{lineas:5});await saldo(p,id,70,15,'hasta 5 enteras');
  for(let i=0;i<4;i++)await partida(p,{lineas:5});await saldo(p,id,90,19,'cuatro a la mitad');await partida(p,{lineas:5,puntos:20000});await saldo(p,id,105,22,'la décima, con récord, también a la mitad');
  for(let i=0;i<2;i++)await partida(p,{lineas:8,puntos:30000+i*9000});d=await saldo(p,id,105,22,'a partir de la undécima, nada');as.equal(d.est.partidas.tetris,12);as.equal(d.hoy.partidas.tetris,12);
- await vuelve(p);const antes=viejas(await p.js(TODO)),b=await crea(p,'Ana');as.deepEqual(viejas(await p.js(TODO)),antes);await abre(p,'tetris');await partida(p,{lineas:5,puntos:200000});await saldo(p,b,10,2,'otro perfil: límite propio y primera marca sin premio');await saldo(p,id,105,22);as.ok(+(await p.js("localStorage.getItem('bsTetris')"))>200000,'el récord del móvil sí sube');
+ await vuelve(p);const antes=viejas(await p.js(TODO)),b=await crea(p,'Ana');as.deepEqual(viejas(await p.js(TODO)),antes);await abre(p,'tetris');await partida(p,{lineas:5,puntos:200000});await saldo(p,b,30,7,'otro perfil: límite propio, y supera el récord del juego');await saldo(p,id,105,22);as.ok(+(await p.js("localStorage.getItem('bsTetris')"))>200000,'el récord del móvil sí sube');
  await vuelve(p);const r=await p.js("localStorage.getItem('bsTetris')");await elige(p,'Lola');as.equal(await p.js("localStorage.getItem('bsTetris')"),r);const f=await p.js(TODO);as.equal(f.granjitaValle,'{"d":1}');as.equal(f.aldeaLib,'{"d":2}');
  as.ok(p.escrituras.filter(e=>/tetris/.test(e.d)).every(e=>['bsTetris','saveTetris'].includes(e.k)));as.deepEqual(p.errores,[]);await p.cierra();});
 
