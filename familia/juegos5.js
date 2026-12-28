@@ -23,29 +23,35 @@ const SOPAS=[
 const DIRS=[[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,-1],[-1,1]],MARCA=['#FFD76B','#A9E3B4','#A8D4FF','#FFC0CE','#D9C4FF','#FFCB9A','#9FE6E0','#E3DF8E','#C9D3E6','#F3B8E8'];
 // que el relleno no forme palabras feas
 const FEAS='PUTA PUTO CULO COÑO TETA PEDO CACA PIS POLLA JODER MIERDA CABRON MUERTE MUERTO MORIR TONTO'.split(' ');
+// Coloca las palabras buscando que se crucen (que compartan letras) y que vayan en diagonal. Devuelve las letras, los cruces y cuántas van en diagonal
 function siembra(pal,C,R,dirs){
-  const g=Array(C*R).fill('');for(const w of pal){const op=[];for(let d=0;d<dirs;d++){const[dx,dy]=DIRS[d],n=w.length-1;for(let y=0;y<R;y++)for(let x=0;x<C;x++){const fx=x+dx*n,fy=y+dy*n;if(fx<0||fy<0||fx>=C||fy>=R)continue;let ok=true,cruza=0;for(let i=0;i<=n&&ok;i++){const q=g[(y+dy*i)*C+x+dx*i];if(q&&q!==w[i])ok=false;else if(q)cruza++;}if(ok&&cruza<w.length-1)op.push([x,y,d]);}}
-    if(!op.length)return null;const ds=[...new Set(op.map(o=>o[2]))],d=ds[rnd(ds.length)],q=op.filter(o=>o[2]===d),o=q[rnd(q.length)];for(let i=0;i<w.length;i++)g[(o[1]+DIRS[d][1]*i)*C+o[0]+DIRS[d][0]*i]=w[i];}
-  return g;
+  const g=Array(C*R).fill('');let cruces=0,diag=0;for(const w of pal){const op=[],n=w.length-1;for(let d=0;d<dirs;d++){const[dx,dy]=DIRS[d];for(let y=0;y<R;y++)for(let x=0;x<C;x++){const fx=x+dx*n,fy=y+dy*n;if(fx<0||fy<0||fx>=C||fy>=R)continue;let ok=true,cruza=0;for(let i=0;i<=n&&ok;i++){const q=g[(y+dy*i)*C+x+dx*i];if(q&&q!==w[i])ok=false;else if(q)cruza++;}if(ok&&cruza<n)op.push([x,y,d,cruza]);}}
+    if(!op.length)return null;let q=op.filter(o=>o[3]);if(!q.length||Math.random()<.1)q=op;const inc=q.filter(o=>DIRS[o[2]][0]&&DIRS[o[2]][1]);if(inc.length&&Math.random()<.65)q=inc;
+    const ds=[...new Set(q.map(o=>o[2]))],d=ds[rnd(ds.length)];q=q.filter(o=>o[2]===d);const o=q[rnd(q.length)];cruces+=o[3];if(DIRS[d][0]&&DIRS[d][1])diag++;for(let i=0;i<=n;i++)g[(o[1]+DIRS[d][1]*i)*C+o[0]+DIRS[d][0]*i]=w[i];}
+  return{g,cruces,diag};
 }
 function lineas(g,C,R){const l=[],lee=(x,y,dx,dy)=>{let s='';for(;x>=0&&y>=0&&x<C&&y<R;x+=dx,y+=dy)s+=g[y*C+x];l.push(s,[...s].reverse().join(''));};
   for(let y=0;y<R;y++){lee(0,y,1,0);lee(0,y,1,1);lee(0,y,1,-1);}for(let x=0;x<C;x++){lee(x,0,0,1);if(x){lee(x,0,1,1);lee(x,R-1,1,-1);}}return l;}
-function haceSopa(todas,n,C,R,dirs){
+// n palabras en C x R; dirs = en cuántas direcciones; engana = cuánto despista el relleno
+function haceSopa(todas,n,C,R,dirs,engana){
   const veces=(l,w)=>l.reduce((s,x)=>{let i=-1,k=0;while((i=x.indexOf(w,i+1))>=0)k++;return s+k;},0);
-  for(let t=0;t<120;t++){const lista=[];for(const w of shuffle([...todas]).filter(w=>w.length<=Math.max(C,R)))if(lista.length<n-(t>70?1:0)-(t>95?1:0)&&!lista.some(x=>x.includes(w)||w.includes(x)))lista.push(w);
-    const g=siembra([...lista].sort((a,b)=>b.length-a.length),C,R,dirs);if(!g)continue;
-    for(let r=0;r<6;r++){const h=g.map(x=>x||'AAAAEEEEOOOIIUSSRRNNLLTTDDCCMMPPBGVHFJZ'[rnd(39)]),l=lineas(h,C,R);if(FEAS.some(w=>l.some(x=>x.includes(w))))continue;if(lista.every(w=>veces(l,w)===1))return{g:h,lista};}}
-  return null;
+  // de unas cuantas sopas válidas se queda la que tiene más cruces y más diagonales
+  let mejor=null;for(let t=0,v=0;t<160&&v<14;t++){const lista=[];for(const w of shuffle([...todas]).filter(w=>w.length>3&&w.length<=Math.max(C,R)))if(lista.length<n&&!lista.some(x=>x.includes(w)||w.includes(x)))lista.push(w);
+    if(lista.length<n)return mejor;const p=siembra([...lista].sort((a,b)=>b.length-a.length),C,R,dirs);if(!p)continue;const nota=p.cruces+p.diag*1.2;if(mejor&&nota<=mejor.nota){v++;continue;}
+    // el relleno usa sobre todo letras de las propias palabras: hay muchos comienzos falsos
+    const suyas=lista.join('');for(let r=0;r<8;r++){const h=p.g.map(x=>x||(Math.random()<engana?suyas[rnd(suyas.length)]:'AAAAEEEEOOOIIUSSRRNNLLTTDDCCMMPPBGVHFJZ'[rnd(39)])),l=lineas(h,C,R);if(FEAS.some(w=>l.some(x=>x.includes(w))))continue;if(lista.every(w=>veces(l,w)===1)){mejor={g:h,lista,nota,cruces:p.cruces,diag:p.diag};break;}}v++;}
+  return mejor;
 }
 JUEGOS.sopa={titulo:'Sopa de letras',rondas:3,calma:3,partida:{facil:2,medio:2,dificil:3,experto:3},ronda(){
   const[,titulo,txt]=elige('sopa',SOPAS,x=>x[0]);preguntar(titulo,titulo+'. Toca la primera letra de la palabra y después la última.');peso=.4;
   const W=stage.clientWidth,H=stage.clientHeight,lado=horizontal(),col=lado?Math.max(150,Math.min(330,W*.3)):W,gw=lado?W-col-(movil()?14:28):W;
-  let n=E([4,4,5,5,6,6],[7,8,8,9]);if(movil())n=Math.min(n,lado?5:7);
+  let n=E([5,6,6,7,7,8],[9,9,10,11]);if(movil())n=Math.min(n,lado?6:8);
   const chico=movil()?lado?34:44:58,alta=lado?H:H-(movil()?Math.ceil(n/3)*38+16:Math.ceil(n/4)*52+24);
-  const quiere=E([7,7,8,8,9,9],[10,10,11,12]);
+  const quiere=E([8,8,9,9,10,10],[11,11,12,12]);
   const C=Math.max(6,Math.min(lado?quiere+2:quiere,Math.floor(gw/chico))),R=Math.max(lado&&movil()?5:6,Math.min(quiere+(lado?0:1),Math.floor(alta/chico),Math.max(6,Math.round(C*alta/gw))));
-  const dirs=dif()<.75?2:dif()<1.25?4:8;
-  let P=null;for(let k=n;!P&&k>1;k--)P=haceSopa(txt.split(' '),k,C,R,dirs);
+  const dirs=dif()<.6?4:dif()<.95?6:8,engana=E([.3,.4,.5,.6,.7],[.8,.9]);
+  let P=null;for(let k=n;!P&&k>1;k--)P=haceSopa(txt.split(' '),k,C,R,dirs,engana);
+  JUEGOS.sopa.ult=P;
   const caja=el('div','sopa'+(lado?' alado':'')),t=el('div','letrero'),l=el('div','pals');caja.append(t,l);stage.appendChild(caja);
   const fichas=P.lista.map(w=>{const b=el('button','pal',w);b.onclick=()=>decir('Busca '+w.toLowerCase(),false);l.appendChild(b);return b;});
   if(lado)l.style.width=col+'px';let f=movil()?21:30;const cabe=()=>lado?l.scrollHeight<=H&&fichas.every(b=>b.scrollWidth<=col):l.offsetHeight<=H-alta-8;l.style.fontSize=f+'px';while(f>16&&!cabe())l.style.fontSize=--f+'px';
