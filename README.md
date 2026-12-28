@@ -12,6 +12,31 @@ Para añadir un juego: tarjeta, iframe y récord en `index.html`, y su nombre en
 Las ciudades de Caminos están en `CIUDADES` (`caminos.html`): colores y terreno de cada una en una cuadrícula de 16x22. Bosque, montaña y agua no se quitan; un puente o un túnel cruza de lado a lado. El récord de cada ciudad va en `caminosRec_*` y el mejor de todos, en `bsCaminos`.
 Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 
+## Perfiles y progreso (`meta/`)
+
+Cada persona puede tener un perfil en el móvil, con nivel, monedas y estadísticas. No hay cuentas ni nada en la nube. Las partidas y los récords de los juegos son comunes a todos los perfiles. **Ningún juego da progreso todavía**: `registra()` existe y está probado, pero nadie lo llama.
+
+- `reglas.js`: solo cálculos (curva de niveles, premios, límite diario, topes y juegos que podrán dar progreso). Se ajusta en `AJUSTES` y `JUEGOS`.
+- `almacen.js`: lee, valida y guarda; también el formato de las copias. Solo puede escribir en sus dos tipos de clave y nunca borra.
+- `motor.js`: la única puerta para cambiar un perfil. Cada operación relee, comprueba y guarda de una vez, con un cerrojo entre pestañas (`navigator.locks`); si no lo hay, vuelve a poner lo que otra pestaña haya pisado.
+- `portada.js`: el botón y la pantalla de Perfil. Si algo de `meta/` falla, el botón no aparece y la portada sigue igual.
+
+Claves: `minijuegos:meta:v1:perfiles` (`{v, activo, ids}`) y `minijuegos:meta:v1:perfil:<id>`, un documento por perfil:
+
+| Campo | Qué es |
+| --- | --- |
+| `v`, `id`, `alias`, `avatar`, `creado` | versión del formato y datos del perfil |
+| `xp`, `monedas` | saldo; tiene que coincidir con `mov` o el perfil se da por dañado |
+| `hechos`, `marcas` | nivel más alto premiado y mejor puntuación, por juego, desde que existe el perfil |
+| `hoy` | partidas premiadas hoy por juego, para el límite diario |
+| `est` | partidas por juego y récords mejorados |
+| `mov` | últimos 200 movimientos; los anteriores se suman en `base` |
+| `ids` | últimos 600 avisos aplicados, para no contar ninguno dos veces |
+
+Lo dañado o de una versión más nueva no se pisa nunca solo. La primera partida de un perfil solo pone la marca: los récords antiguos no se premian.
+
+Pruebas, sin instalar nada (Node 22 y Chrome; si no lo encuentra, `CHROME=/ruta`): `node --test tests/*.test.cjs`. `node tests/intactos.cjs` comprueba que los juegos no han cambiado respecto a la versión auditada.
+
 En `familia/` están los juegos sencillos con fotos: 21 juegos, cuatro modos (fácil, medio, difícil y experto) y 10 niveles por modo. `datos.js` tiene el contenido (nombres, refranes, fotos…), `motor.js` lo común, `juegos.js`, `juegos2.js`, `juegos3.js` y `juegos4.js` (En movimiento) los juegos, `escenas.js` los escenarios de Busca y coloca (lo escribe un generador), `dibujos.js` las escenas dibujadas de Las diferencias, `fotos.js` sus fotos con cambios, `portada.js` los dibujos de la portada e `inicio.js` la portada y los ajustes. Los niveles de Atasco salen de `node familia/niveles-atasco.cjs`.
 Cada grupo de juegos tiene su color (`data-s` en `familia/index.html`). Los puzzles son paisajes (`img/pa-*.webp`, autores en `familia/CREDITOS.md`); las piezas de cada nivel están en `PIEZAS`, en `juegos.js`.
 Las demás fotos de `familia/img/` están hechas con IA: no hay ninguna persona real ni fotos de la familia, y no deben subirse aquí.
