@@ -17,3 +17,5 @@ Las demás fotos de `familia/img/` están hechas con IA: no hay ninguna persona 
 Si se cambia una foto ya publicada, hay que subir el número de `CACHE` en `familia/sw.js`.
 
 Los escenarios (`familia/img/s-*`, y `z-*` para sus iconos) están hechos con modelos y fotos de [Poly Haven](https://polyhaven.com) (CC0). Los billetes son las imágenes oficiales del BCE, con «SPECIMEN».
+
+En `.claude/skills/` hay guías de diseño y animación que lee Claude; los juegos no las usan. Origen, licencias y cómo quitarlas: `.claude/skills-externas/README.md`.
