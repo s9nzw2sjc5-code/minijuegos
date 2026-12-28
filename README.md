@@ -14,12 +14,17 @@ Los niveles de Atasco salen de `node tools/atasco-niveles.cjs` (unos 8 minutos).
 
 ## Perfiles y progreso (`meta/`)
 
-Cada persona puede tener un perfil en el móvil, con nivel, monedas y estadísticas. No hay cuentas ni nada en la nube. Las partidas y los récords de los juegos son comunes a todos los perfiles. **Ningún juego da progreso todavía**: `registra()` existe y está probado, pero nadie lo llama.
+Cada persona puede tener un perfil en el móvil, con nivel, monedas y estadísticas. No hay cuentas ni nada en la nube. Las partidas y los récords de los juegos son comunes a todos los perfiles. Dan progreso **Tuberías** (cada nivel nuevo) y **Tetris** (cada partida de 5 líneas o más); los demás juegos no saben que existe.
 
 - `reglas.js`: solo cálculos (curva de niveles, premios, límite diario, topes y juegos que podrán dar progreso). Se ajusta en `AJUSTES` y `JUEGOS`.
 - `almacen.js`: lee, valida y guarda; también el formato de las copias. Solo puede escribir en sus dos tipos de clave y nunca borra.
 - `motor.js`: la única puerta para cambiar un perfil. Cada operación relee, comprueba y guarda de una vez, con un cerrojo entre pestañas (`navigator.locks`); si no lo hay, vuelve a poner lo que otra pestaña haya pisado.
+- `puente.js`: lo único que carga un juego. En el juego, `avisa()` cuenta a la portada qué ha pasado; en la portada, `escucha()` comprueba de qué marco viene y qué dice, y se lo pasa al motor. Un aviso con campos de más (por ejemplo, XP o monedas) se rechaza. Si falta o falla, el juego sigue igual.
 - `portada.js`: el botón y la pantalla de Perfil. Si algo de `meta/` falla, el botón no aparece y la portada sigue igual.
+
+Avisos: `{app, v, tipo:'nivel', nivel}` y `{app, v, tipo:'partida', ref, puntos, lineas}`. El premio es para el perfil activo al terminar. `ref` es el nombre de la partida: Tetris lo guarda como `id` dentro de `saveTetris`, para que la misma partida abierta en dos pestañas cuente una vez. El récord que se premia es el del perfil (`marcas`), no el del móvil (`bsTetris`).
+
+Para conectar otro juego: añadirlo a `JUEGOS` en `reglas.js`, cargar `meta/puente.js` y llamar a `avisa()` en su único final, siempre dentro de un `try`.
 
 Claves: `minijuegos:meta:v1:perfiles` (`{v, activo, ids}`) y `minijuegos:meta:v1:perfil:<id>`, un documento por perfil:
 
@@ -35,7 +40,7 @@ Claves: `minijuegos:meta:v1:perfiles` (`{v, activo, ids}`) y `minijuegos:meta:v1
 
 Lo dañado o de una versión más nueva no se pisa nunca solo. La primera partida de un perfil solo pone la marca: los récords antiguos no se premian.
 
-Pruebas, sin instalar nada (Node 22 y Chrome; si no lo encuentra, `CHROME=/ruta`): `node --test tests/*.test.cjs`. `node tests/intactos.cjs` comprueba que los juegos no han cambiado respecto a la versión auditada.
+Pruebas, sin instalar nada (Node 22 y Chrome; si no lo encuentra, `CHROME=/ruta`): `node --test tests/*.test.cjs`. `node tests/intactos.cjs` comprueba que, respecto a la versión auditada, solo han cambiado los juegos conectados.
 
 En `familia/` están los juegos sencillos con fotos: 21 juegos, cuatro modos (fácil, medio, difícil y experto) y 10 niveles por modo. `datos.js` tiene el contenido (nombres, refranes, fotos…), `motor.js` lo común, `juegos.js`, `juegos2.js`, `juegos3.js` y `juegos4.js` (En movimiento) los juegos, `escenas.js` los escenarios de Busca y coloca (lo escribe un generador), `dibujos.js` las escenas dibujadas de Las diferencias, `fotos.js` sus fotos con cambios, `portada.js` los dibujos de la portada e `inicio.js` la portada y los ajustes. Los niveles de Atasco salen de `node familia/niveles-atasco.cjs`.
 Cada grupo de juegos tiene su color (`data-s` en `familia/index.html`). Los puzzles son paisajes (`img/pa-*.webp`, autores en `familia/CREDITOS.md`); las piezas de cada nivel están en `PIEZAS`, en `juegos.js`.
