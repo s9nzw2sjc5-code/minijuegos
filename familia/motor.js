@@ -88,6 +88,7 @@ function msg(t,bien){const m=$('#msg');m.textContent=t||'';m.classList.toggle('g
   m.style.cssText='line-height:1.15';if(!t)return;const alto=$('#pbtn').offsetHeight;let z=parseFloat(getComputedStyle(m).fontSize);while(alto&&m.offsetHeight>alto&&z>16)m.style.fontSize=--z+'px';}
 // Reparte n casillas en el hueco que haya. prop = ancho/alto deseado de cada casilla; tope = tamaño máximo de alto
 function rejilla(caja,n,prop=1,tope=240){
+  if(n>12)caja.style.gap=(movil()?7:11)+'px'; // muchas casillas: menos hueco y más foto
   const W=caja.clientWidth,H=caja.clientHeight,gap=parseFloat(getComputedStyle(caja).rowGap)||(movil()?11:18);let mejor=null;
   for(let c=1;c<=n;c++){const f=Math.ceil(n/c),w=(W-gap*(c-1))/c,h=(H-gap*(f-1))/f-6;
     const alto=Math.min(h,w/prop,tope),huecos=c*f-n,nota=alto*(1-.06*huecos);if(!mejor||nota>mejor.nota+.5)mejor={c,f,w,h,alto,nota};}
@@ -95,7 +96,7 @@ function rejilla(caja,n,prop=1,tope=240){
   // columnas de media casilla: así la última fila, si no se llena, queda centrada
   caja.style.gridTemplateColumns=`repeat(${mejor.c*2},${(ancho-gap)/2}px)`;caja.style.gridAutoRows=alto+'px';
   const enUltima=n-mejor.c*(mejor.f-1);[...caja.children].forEach((e,i)=>e.style.gridColumn=(i===n-enUltima?mejor.c-enUltima+1+' / ':'')+'span 2');
-  caja.querySelectorAll('.emo').forEach(e=>e.style.fontSize=Math.floor(Math.min(ancho,alto)*(e.dataset.p||.8))+'px');
+  caja.querySelectorAll('.emo').forEach(e=>e.style.fontSize=Math.floor(Math.min(ancho,alto)*(e.dataset.p||.88))+'px');
   return{ancho,alto};
 }
 // Mismo tamaño de letra para todos: el más grande con el que cabe el más largo
@@ -128,7 +129,7 @@ function puntos(){
   d.appendChild(el('b','',hoy?'Juego '+(Math.min(seg,plan.length-1)+1)+' de '+plan.length+', nivel '+nv():MODOS[MODO].n+', nivel '+nv()));for(let i=0;i<n;i++)d.appendChild(el('i',i<h?'ok':''));}
 function quitarPista(){clearTimeout(pistaT);document.querySelectorAll('.pista').forEach(e=>e.classList.remove('pista'));}
 function mostrarPista(){const e=pistaFn&&pistaFn();if(!e)return false;quitarPista();e.classList.add('pista');decir('Mira aquí.',false);return true;}
-function armarPista(){quitarPista();$('#pbtn').disabled=!pistaFn;if(!pistaFn)return;if(MODOS[MODO].pista)pistaT=setTimeout(mostrarPista,MODOS[MODO].pista);}
+function armarPista(){quitarPista();$('#pbtn').disabled=!pistaFn;if(!pistaFn)return;if(MODOS[MODO].pista)pistaT=setTimeout(mostrarPista,MODOS[MODO].pista*(G&&G.calma||1));}
 $('#pbtn').onclick=()=>{if(ocupado)return;if(mostrarPista())err+=2*peso;};
 function sacudir(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');}
 document.addEventListener('pointerdown',ev=>{if(G&&!ev.target.closest('#pbtn'))armarPista();},true);
@@ -163,11 +164,11 @@ function siguiente(){
   quitarPista();pistaFn=null;
   if(rSeg>=plan[seg].r){cerrarSeg();seg++;rSeg=0;err=0;}
   if(seg>=plan.length){fin();return;}
-  K=plan[seg].k;G=JUEGOS[K];$('#ttl').textContent=G.titulo;document.body.dataset.s=SECCIONES.find(s=>s.j.includes(K)).s;puntos();pintarRonda();
+  K=plan[seg].k;G=JUEGOS[K];$('#ttl').textContent=G.titulo;document.body.dataset.s=SECCIONES.find(s=>s.j.includes(K)).s;document.body.dataset.k=K;puntos();pintarRonda();
 }
 // si se gira la tablet, la ronda se vuelve a pintar a la nueva medida
-let anchoAntes=innerWidth;
-addEventListener('resize',()=>{if(innerWidth===anchoAntes)return;anchoAntes=innerWidth;if(!G||ocupado)return;gen++;pintarRonda();});
+let anchoAntes=innerWidth,girando=false;
+addEventListener('resize',()=>{if(innerWidth===anchoAntes)return;anchoAntes=innerWidth;if(!G||ocupado)return;gen++;girando=true;pintarRonda();girando=false;});
 function rondaHecha(texto){
   ocupado=true;quitarPista();pistaFn=null;$('#pbtn').disabled=true;ronda++;rSeg++;puntos();sBien();msg(texto,true);decir(texto);
   luego(siguiente,2200+Math.min(2600,texto.length*28));

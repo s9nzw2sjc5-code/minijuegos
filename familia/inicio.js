@@ -6,7 +6,7 @@ const letras=(t,s)=>`<text x="24" y="${s>16?31:29}" text-anchor="middle" font-si
 const ICONO={...VINETAS,hoy:'<svg viewBox="-50 -50 100 100" aria-hidden="true">'+VINETAS.hoy+'</svg>'};
 $('#cab').insertAdjacentHTML('afterbegin',CIELO);
 const SECCIONES=[
-  {t:'Palabras',s:'palabras',j:['nombres','refranes','palabra']},
+  {t:'Palabras',s:'palabras',j:['nombres','refranes','palabra','sopa']},
   {t:'Imágenes',s:'imagenes',j:['quees','busca','donde','intruso','puzzle','difer','casa']},
   {t:'Memoria y atención',s:'memoria',j:['parejas','falta','mueve']},
   {t:'Números y tiempo',s:'numeros',j:['contar','monedas','hora','despues']},
@@ -33,11 +33,13 @@ document.querySelectorAll('#modos button').forEach(b=>b.onclick=()=>{ponerModo(b
 $('#sReset').onclick=()=>{Object.keys(JUEGOS).forEach(k=>ponerNivel(k,1));pintarHome();};
 pintarHome();
 /* Cargar las fotos por adelantado y guardar la app para usarla sin internet */
+const FOTOS_APP=[...new Set([...Object.keys(ESCENARIOS).flatMap(k=>['s-'+k,'s-'+k+'-a']),...[5000,2000,1000,500,200,100,50,20,10].map(c=>'e-'+c),...TODO.map(x=>x.e),...SECUENCIAS.flatMap(q=>[q.e,...q.p.map(p=>p.e)])])];
+// Se piden todas para que queden guardadas, también los paisajes y las fotos de las diferencias
+const guardarFotos=()=>[...FOTOS_APP,...PUZZLES.map(p=>p[0]),...Object.keys(FOTOS).flatMap(k=>['r-'+k,'r-'+k+'-a'])].forEach(k=>fetch(ruta(k)).catch(()=>{}));
+// La primera vez, y al cambiar de versión, las fotos se han pedido antes de poder guardarlas: se piden otra vez
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',guardarFotos);
 addEventListener('load',()=>{
-  Object.keys(ESCENARIOS).forEach(k=>{foto('s-'+k);foto('s-'+k+'-a');});
-  [5000,2000,1000,500,200,100,50,20,10].forEach(c=>foto("e-"+c));
-  [...new Set([...TODO.map(x=>x.e),...SECUENCIAS.flatMap(q=>q.p.map(p=>p.e))])].forEach(foto);
-  setTimeout(()=>[...PUZZLES.map(p=>p[0]),...Object.keys(FOTOS).flatMap(k=>['r-'+k,'r-'+k+'-a'])].forEach(k=>fetch(ruta(k)).catch(()=>{})),4000); // paisajes: solo se guardan, para jugar sin internet
+  FOTOS_APP.forEach(foto);setTimeout(guardarFotos,4000);
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 });
 /* Ajustes con pulsación larga */

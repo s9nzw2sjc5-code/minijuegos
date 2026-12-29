@@ -52,19 +52,21 @@ JUEGOS.palabra={titulo:'Forma la palabra',ronda(){
   const nh=Math.min(w.length,E([1,1,1,2,2,3,99,99,99,99])),extra=E([2,2,3,2,3,2,0,1,2,4],movil()?[4]:[5,5,6,7]);
   const huecos=(nh===w.length?[...w.keys()]:pick([...w.keys()].slice(1),Math.min(nh,w.length-1))).sort((a,b)=>a-b);
   preguntar(nh===1?'¿Qué letra falta?':nh===w.length?'Escribe la palabra':'¿Qué letras faltan?');
-  const big=el('div','emo big pop',pic(o.e));big.style.fontSize=movil()?'min(28vw,16vh)':'min(26vw,22vh)';stage.appendChild(big);const tumbado=baja();if(tumbado){stage.classList.add('lado','palabra');big.style.fontSize='34vh';}
+  const big=el('div','emo big pop',pic(o.e));big.style.fontSize=movil()?'min(30vw,17vh)':'min(42vw,28vh)';stage.appendChild(big);const tumbado=baja();if(tumbado){stage.classList.add('lado','palabra');big.style.fontSize='34vh';}
   const fila=el('div','letras');stage.appendChild(fila);
   const lado=Math.floor(Math.min(tumbado?58:84,((tumbado?stage.clientWidth*.6:stage.clientWidth)-6*(w.length-1))/w.length));
   const cs=w.map((c,i)=>{const e=el('div','letra'+(huecos.includes(i)?' vacia':''),huecos.includes(i)?'':c);e.style.cssText=`width:${lado}px;height:${Math.floor(lado*1.12)}px;font-size:${Math.floor(lado*.62)}px`;fila.appendChild(e);return e;});
   const caja=el('div','rej');stage.appendChild(caja);
   const bs=shuffle([...huecos.map(i=>w[i]),...pick([...'AEIOULMNPRSTCDB'].filter(c=>!w.some(x=>x.normalize('NFD')[0]===c)),extra)]).map(c=>{const b=el('button','opt txt',c);b._l=c;caja.appendChild(b);return b;});
   const m=rejilla(caja,bs.length,1,100);bs.forEach(b=>b.style.fontSize=Math.floor(m.alto*.56)+'px');
+  // La A vale donde va la Á (y al revés): se escribe con su tilde y no cuenta como fallo
+  const base=l=>({Á:'A',É:'E',Í:'I',Ó:'O',Ú:'U',Ü:'U'})[l]||l,vale=b=>base(b._l)===base(w[huecos[i]]);
   let i=0;const marca=()=>cs.forEach((c,k)=>c.classList.toggle('toca',k===huecos[i]));marca();
   bs.forEach(b=>b.onclick=()=>{if(ocupado||b.classList.contains('gone'))return;
-    if(b._l===w[huecos[i]]){const c=cs[huecos[i]];c.classList.remove('vacia');c.classList.add('pop');c.textContent=b._l;b.classList.add('gone');b.style.visibility='hidden';i++;marca();quitarPista();
+    if(vale(b)){const c=cs[huecos[i]];c.classList.remove('vacia');c.classList.add('pop');c.textContent=w[huecos[i]];b.classList.add('gone');b.style.visibility='hidden';i++;marca();quitarPista();
       if(i===huecos.length)rondaHecha('¡Muy bien! '+o.n+'.');else{tono([[660,.15]]);msg('¡Bien! ¿Y la siguiente?',true);armarPista();}}
     else fallo(b,'Esa no va ahí. Prueba otra letra.');});
-  pistaFn=()=>bs.find(b=>!b.classList.contains('gone')&&b._l===w[huecos[i]]);
+  pistaFn=()=>{const l=bs.filter(b=>!b.classList.contains('gone')&&vale(b));return l.find(b=>b._l===w[huecos[i]])||l[0];};
 }};
 
 /* Opciones numéricas cercanas a la buena */
@@ -206,7 +208,7 @@ JUEGOS.atasco={titulo:'Atasco',rondas:2,ronda(){
   [...niv.g].forEach((c,i)=>{if(c!=='.')(o[c]=o[c]||[]).push(i);});
   const C=Object.keys(o).sort().map(k=>{const a=o[k],h=a[1]-a[0]===1;return{h,l:a.length,f:h?Math.floor(a[0]/6):a[0]%6,p:h?a[0]%6:Math.floor(a[0]/6)};}),s=C.map(c=>c.p);
   preguntar('Haz sitio para que salga el coche rojo');
-  const cel=Math.floor(Math.min((stage.clientWidth-44)/6,(stage.clientHeight-26)/6,104)),B=cel*6;
+  const cel=Math.floor(Math.min((stage.clientWidth-44)/6,(stage.clientHeight-26)/6,130)),B=cel*6;
   const box=el('div','atasco');box.style.cssText=`width:${B+16}px;height:${B+16}px;margin-right:28px`;stage.appendChild(box);
   const sal=el('div','salida','➜');sal.style.cssText=`top:${2*cel}px;height:${cel}px;width:36px;left:${B}px`;box.appendChild(sal);
   let sel=null,mov=0,metas=[];
