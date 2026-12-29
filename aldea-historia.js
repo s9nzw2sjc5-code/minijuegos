@@ -47,7 +47,7 @@ const OBRA={
  jardin:{n:'Jardín',d:'Un poco de ánimo.',q:{mad:8,pie:4},cap:3,t:2,p:0,tr:5,deco:1},
  estatua:{n:'Estatua',d:'Un poco de ánimo.',req:['cantera'],q:{pie:18},cap:4,t:1,p:0,tr:6,deco:1},
  escuela:{l:[3,2],n:'Escuela',d:'Se aprende el doble de rápido.',req:['serreria'],q:{mad:8,pie:10,tab:9},cap:4,t:2,p:1,tr:11},
- mercado:{l:[3,1],n:'Mercado',d:'Un trueque al día.',req:['serreria','almacen'],q:{mad:8,tab:8},cap:4,t:2,p:1,tr:9},
+ mercado:{l:[3,1],n:'Mercado',d:'Cambia con las aldeas de cerca.',req:['serreria','almacen'],q:{mad:8,tab:8},cap:4,t:2,p:1,tr:9},
  serreria:{l:[3,2],n:'Serrería',d:'3 de madera: 2 tablas.',req:['tala'],q:{mad:14,pie:6},cap:3,t:2,p:3,tr:8},
  lagar:{n:'Lagar',d:'3 de moras: 3 de zumo.',req:['recol'],q:{mad:12,pie:4},cap:4,t:2,p:2,tr:7},
  inver2:{l:[2,2],n:'Invernadero pequeño',d:'Lo mismo, en 4 parcelas.',req:['huerto','serreria'],q:{mad:5,pie:6,tab:7},cap:5,t:3,p:2,tr:8},
