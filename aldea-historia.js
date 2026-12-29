@@ -21,7 +21,7 @@ const OBRA={
  almacen:{l:[3,1],n:'Almacén',d:'Caben 80 más de cada cosa.',q:{mad:18},cap:2,t:2,p:0,tr:8},
  cantera:{n:'Cantera',d:'Pica las rocas de al lado.',q:{mad:8},cap:3,t:1,p:1,tr:4},
  horno:{n:'Horno de pan',d:'2 de harina: 5 panes.',req:['molino'],q:{mad:16,pie:12},cap:4,t:2,p:2,tr:10},
- vivero:{n:'Vivero de árboles',d:'Planta árboles alrededor.',q:{mad:10,pie:4},cap:3,t:1,p:1,tr:5},
+ vivero:{n:'Vivero de árboles',d:'Planta por toda la isla, el doble de rápido que a mano.',q:{mad:10,pie:4},cap:3,t:1,p:1,tr:5},
  taberna:{n:'Bar',d:'Con zumo, alegra a 12 vecinos.',req:['serreria','lagar'],q:{mad:10,pie:14,tab:8},cap:5,t:2,p:1,tr:12},
  campana:{n:'Campanario',d:'Para la campana del pueblo viejo.',q:{mad:80,pie:80},cap:6,t:2,p:0,tr:90,uno:1},
  choza:{n:'Choza',d:'2 camas, sin niños.',q:{mad:5},cap:0,t:1,p:0,tr:3},
