@@ -40,7 +40,7 @@ const factor=n=>n<AJUSTES.dia.enteras?1:n<AJUSTES.dia.enteras+AJUSTES.dia.mitad?
 function premio(e,p,dia,comun){
  const j=JUEGOS[e.juego],P=AJUSTES.premios;
  if(j.tipo==='nivel'){if(tiene(comun.hechos,e.juego)&&e.nivel<=comun.hechos[e.juego])return{repetido:true}; // ya premiado, a este perfil o a otro
- 
+
   return{xp:P.terminar.xp+P.ganar.xp,monedas:P.terminar.monedas+P.ganar.monedas,motivo:'nivel',record:false};}
  if(e.lineas<j.minLineas)return{corta:true};
  // Solo es récord si supera el que ya tenía el juego, sea de quien sea. El primero (antes 0) y los empates no cuentan
