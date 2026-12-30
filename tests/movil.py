@@ -67,6 +67,14 @@ with sync_playwright() as pw:
         card.click()
         p.frame_locator('#f-'+j).locator('body').wait_for()
         p.wait_for_function("id=>document.getElementById('f-'+id).contentWindow.memoriaJuego!==undefined",arg=j)
+        if j=='aldea':
+            aldea=p.frame_locator('#f-aldea')
+            for selector in ['[data-m=cap]','[data-l=isla]','[data-d="1"]']:
+                aldea.locator(selector).click()
+            p.evaluate("document.getElementById('f-aldea').contentWindow.copia()")
+        if j=='granjita':
+            p.frame_locator('#f-granjita').locator('[data-m=valle]').click()
+            p.evaluate("document.getElementById('f-granjita').contentWindow.guardaYa()")
         p.click('#back')
         p.wait_for_selector('#menu')
         print(j,flush=True)
@@ -83,6 +91,8 @@ with sync_playwright() as pw:
         p.click('#exportarTodo')
     data=json.loads(d.value.path().read_text())
     assert data['datos']['mjUltimo']=='tetris'
+    assert json.loads(data['datos']['aldeaCap'])['gen']
+    assert json.loads(data['datos']['granjitaValle'])['modo']=='valle'
     p.reload()
     p.click('summary')
     p.evaluate("localStorage.setItem('mjUltimo','2048')")
@@ -100,6 +110,12 @@ with sync_playwright() as pw:
     }""")
     p.click('#fallo-memoria')
     assert p.evaluate("localStorage.bs2048")=='123'
+    p.evaluate("""()=>{
+      Object.defineProperty(window,'localStorage',{get(){throw new DOMException('no','SecurityError')}});
+      memoriaJuego.set('save2048','test')
+    }""")
+    assert p.locator('#fallo-memoria').is_visible()
+    assert p.evaluate("memoriaJuego.get('save2048')")=='test'
     assert not errors,errors
     browser.close()
 server.shutdown()
