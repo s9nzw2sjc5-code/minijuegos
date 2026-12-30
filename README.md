@@ -11,7 +11,7 @@ Desde Difícil (`vej` en `DIFI`), los vecinos envejecen (`vejez()`): se hacen ma
 Para añadir un juego: tarjeta, iframe y récord en `index.html`, y su nombre en `JUEGOS` de `sw.js` (funcionar sin internet) subiendo `CACHE`.
 Las ciudades de Caminos están en `CIUDADES` (`caminos.html`): colores y terreno de cada una en una cuadrícula de 16x22. Bosque, montaña y agua no se quitan; un puente o un túnel cruza de lado a lado. El récord de cada ciudad va en `caminosRec_*` y el mejor de todos, en `bsCaminos`.
 
-[Inicio, copias, actualización y pruebas](docs/REVISION-COZY.md) · [Propuesta para Granjita](docs/FASE-4-GRANJITA.md)
+[Inicio, copias, actualización y pruebas](docs/REVISION-COZY.md)
 
 ## Perfiles y progreso (`meta/`)
 

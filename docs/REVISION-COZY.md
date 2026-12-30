@@ -1,6 +1,6 @@
 # Revisión local de Minijuegos
 
-Base 318052b, progreso incorporado de 73b836f. La portada mantiene los once juegos. Tetris conserva un récord compartido y atribuye la partida al perfil activo al terminar. Tuberías comparte niveles. Aldea y Granjita solo adoptan el adaptador de almacenamiento. Véase la propuesta separada de Fase 4.
+Base 318052b, progreso incorporado de 73b836f. La portada mantiene los once juegos. Tetris conserva un récord compartido y atribuye la partida al perfil activo al terminar. Tuberías comparte niveles. Aldea y Granjita solo adoptan el adaptador de almacenamiento.
 
 ## Uso
 
