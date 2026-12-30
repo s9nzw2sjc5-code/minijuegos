@@ -71,14 +71,14 @@ with sync_playwright() as pw:
       return new Promise(ok=>w.onstatechange=()=>ok(w.state))
     }""")
     assert estado=='installed',estado
-    assert p.evaluate("async()=>!!await (await caches.open('minijuegos-v44')).match('meta/postales.js')")
+    assert p.evaluate("async()=>!!await (await caches.open('minijuegos-v45')).match('meta/postales.js')")
     p.close()
     p=ctx.new_page()
     p.on('pageerror',lambda e: errors.append(str(e)))
     ctx.set_offline(True)
     p.goto(url+'index.html')
     assert 'minijuegos-externa' in p.evaluate('caches.keys()')
-    assert 'minijuegos-v44' in p.evaluate('caches.keys()')
+    assert 'minijuegos-v45' in p.evaluate('caches.keys()')
     assert 'minijuegos-v43' not in p.evaluate('caches.keys()')
     assert p.locator('#pf-postales').count()==1
     assert antes==p.evaluate("localStorage.getItem('minijuegos:meta:v1:perfiles')")

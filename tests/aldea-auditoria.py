@@ -29,4 +29,7 @@ with sync_playwright() as pw:
         localStorage.setItem(clave('cap'),serie());E=carga('cap');
         return [E.cap,E.fin,E.capT,quedan()]
     }"""))
+    from pathlib import Path
+    p.reload()
+    print(p.evaluate(Path("tests/aldea-ciclo.js").read_text()))
     b.close()
