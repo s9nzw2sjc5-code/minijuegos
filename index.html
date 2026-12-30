@@ -87,10 +87,12 @@ body.en-perfil{min-height:100vh;min-height:100dvh}
 .pf-pide{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;display:flex;gap:12px;align-items:center;background:#FFF8E6;border:3px solid #FFD23F;border-radius:18px;padding:12px;margin:0 0 12px;box-shadow:0 6px 20px #0006}.pf-pide>svg{width:72px;height:72px;flex:none}.pf-pide>div{flex:1;min-width:0}.pf-pide b,.pf-pide span{display:block}.pf-pide span{font-size:14px;line-height:1.35;margin:2px 0 10px}
 #pf-vista>p{margin-top:16px}.pf-copia{border-top:2px solid #E6D6B4;padding-top:12px;margin-top:14px}.pf-copia h3{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
 .inicio{max-width:520px;margin:18px auto;overflow-wrap:anywhere}.inicio :is(button,input,summary,select){min-height:44px;max-width:100%;font:bold 16px system-ui;cursor:pointer}.inicio :is(button,select){border:none;border-radius:16px;background:#fff3ce;color:#493620;padding:8px 14px}.inicio label{display:block;margin:10px 0}.playing .inicio,.en-perfil .inicio{display:none}
+#menu .card[hidden]{display:none}nav.inicio{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#favorito{font-size:22px;min-width:46px}#grupo{flex:auto}.inicio :focus-visible,.card:focus-visible{outline:4px solid #ffdf51;outline-offset:3px}
 </style></head><body>
 <script src="memoria.js"></script>
 <h1>Minijuegos</h1>
 <p class="sub">Para desconectar un rato</p>
+<nav class="inicio" aria-label="Elegir juego"><button id="seguir" hidden></button> <button id="favorito" hidden></button> <select id="grupo" aria-label="Grupo de juegos"><option value="">Todos los juegos</option><option value="fav">★ Favoritos</option><option value="mundos">Construir y cuidar</option><option value="rutas">Transporte</option><option value="puzles">Puzles</option><option value="puntos">Batir récords</option></select><p id="sinFav" role="status" hidden>Abre un juego y vuelve al menú. Toca la estrella para guardarlo aquí.</p></nav>
 <div id="menu">
 <button class="card" data-g="aldea"><span class="pie"><span class="nm">Aldea</span><span class="rec" id="r-aldea"></span></span></button>
 <button class="card" data-g="granjita"><span class="pie"><span class="nm">Granjita</span><span class="rec" id="r-granjita"></span></span></button>
@@ -146,5 +148,6 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().ca
 <script src="meta/catalogo.js"></script><script src="meta/dibujos.js"></script><script src="meta/motor.js"></script>
 <script src="meta/puente.js"></script>
 <script src="meta/vitrina.js"></script><script src="meta/portada.js"></script>
+<script src="meta/inicio.js"></script>
 <script src="meta/copias.js"></script>
 </body></html>

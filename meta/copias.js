@@ -5,6 +5,7 @@ function exigir(ok){if(!ok)throw Error('Formato, versión o datos no válidos.')
 const ciudades=['vega','sierra','bahia','canon','islas','noche'];
 const lugares=['isla','rio','archi','sierra','costa'];
 const opciones={
+ mjUltimo:"aldea granjita caminos lineas hilos atasco colores tuberias 2048 bloques tetris".split(" "),
  aldeaModo:['cap','lib'],aldeaLugar:lugares,granjitaModo:['rel','valle'],
  caminosCiudad:ciudades,speedLineas:['1','1.5','2'],speedCaminos:['1','2']
 };
@@ -25,7 +26,7 @@ for(const lugar of lugares){
   partidas[k+'Antes']=['antes'];
  }
 }
-const fijas=[...Object.keys(opciones),...numeros,...Object.keys(partidas)];
+const fijas=['mjFavoritos',...Object.keys(opciones),...numeros,...Object.keys(partidas)];
 function parse(t){
  exigir(typeof t==='string'&&t.length<=max);
  return JSON.parse(t.replace(/^\ufeff/,''),(k,v)=>{
@@ -95,6 +96,7 @@ function preparar(texto,s){
   else{
    exigir(claves.has(k));
    if(Object.hasOwn(opciones,k))exigir(opciones[k].includes(v));
+   if(k==='mjFavoritos'){const ids=parse(v);exigir(Array.isArray(ids)&&ids.length<=11&&ids.every(id=>opciones.mjUltimo.includes(id)))}
    if(numeros.includes(k))exigir(/^\d{1,12}$/.test(v));
    if(Object.hasOwn(partidas,k))partida(v,partidas[k]);
   }
