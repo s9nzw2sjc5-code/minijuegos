@@ -30,6 +30,7 @@ h1{margin:0;font-size:26px;text-shadow:0 3px 0 #183482}
 .big{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:16px;padding:12px 22px;background:#FFD23F;color:#14215A;box-shadow:0 5px 0 #C99A00;cursor:pointer}
 @media(max-width:350px){#bar button{white-space:nowrap;font-size:13.5px;padding-left:10px;padding-right:10px}}
 </style></head><body>
+<script src="memoria.js"></script>
 <div id="top"><h1>Colores</h1><div id="info">Nivel <b id="lv">1</b> · <b id="mv">0</b> mov.<br>Mejor nivel <b id="bs">1</b></div></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="tag"></div>
 <div id="win" class="ov"><div class="car"><b style="font-size:27px">¡Ordenado!</b><div id="stars"></div><p id="wp"></p><button id="next" class="big">Siguiente nivel</button></div></div></div>
@@ -37,7 +38,7 @@ h1{margin:0;font-size:26px;text-shadow:0 3px 0 #183482}
 <script src="fx.js"></script>
 <script>
 {
-const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const LS=window.memoriaJuego;
 const $=id=>document.getElementById(id);
 // Colores vivos y bien distintos entre sí (en orden de aparición)
 const PAL=['#F0474B','#3B9DF2','#FFD23E','#35BE6B','#9A5BEB','#FF8F2B','#2CCFC4','#FF6FB5','#9C5F38','#3F49D9','#B4E24A','#F2EBDD'];

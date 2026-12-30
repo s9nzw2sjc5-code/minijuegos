@@ -1,5 +1,5 @@
 // Aldea · el juego: isla, vecinos, oficios, estaciones e historia
-const $=id=>document.getElementById(id),LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const $=id=>document.getElementById(id),LS=window.memoriaJuego;
 const DIAS=60,PORE=7,CENTRO=[14,15],DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1]; // segundos por día, días por estación
 const COMER=['bay','pez','pan','hue','pat','col','zan','cal','mai','man','uva','arr','crn'],RN={crn:'Carne',mad:'Madera',pie:'Piedra',bay:'Moras',pez:'Pescado',tri:'Trigo',pan:'Pan',hue:'Huevos',har:'Harina',tab:'Tablas',zum:'Zumo',rem:'Remolacha',azu:'Azúcar',car:'Caramelos',pat:'Patatas',col:'Coles',zan:'Zanahorias',cal:'Calabazas',mai:'Maíz',man:'Manzanas',uva:'Uvas',arr:'Arroz'},CAMPO={huerto:1,huerto2:1,huerto3:1,huerto4:1,huerto5:1,huerto6:1,huerto7:1,inver:1,inver2:1,inver3:1},FIJO={huerto5:'man',huerto6:'uva',huerto7:'arr',inver3:'arr'};
 // Cultivos. v: ritmo · y: lo que da cada mata · f: crece en invierno al aire libre

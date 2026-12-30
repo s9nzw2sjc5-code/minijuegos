@@ -33,6 +33,7 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #1F429E}
 #lvlup.on{animation:lv 1.1s ease-out}
 @keyframes lv{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
 </style></head><body>
+<script src="memoria.js"></script>
 <div id="top"><button id="holdBox" class="caj" aria-label="Guardar pieza"><small>Guardar</small><div id="hold" class="mini"></div></button><div id="cen"><h1>Tetris</h1><div id="info">Puntos <b id="sc">0</b> · Nivel <b id="lv">1</b><br>Líneas <b id="ln">0</b> · Récord <b id="bs">0</b></div></div><div class="caj sig"><small>Siguientes</small><div class="fila"><div id="next" class="mini"></div><div id="nx2" class="mini peq"></div><div id="nx3" class="mini peq"></div></div></div></div>
 <div id="board"><div id="lvlup"></div><div id="over"><b id="ovt" style="font-size:20px">Tetris</b><div id="ovs">Desliza para mover, toca para girar y desliza rápido hacia abajo para soltar.</div><button id="start">Empezar</button></div></div>
 <div id="pad">
@@ -52,7 +53,7 @@ function pick(){llena();const p=bag.pop();llena();return p;}
 const $=id=>document.getElementById(id);
 const board=$('board');const cells=[];
 for(let i=0;i<W*H;i++){const d=document.createElement('div');d.className='b';board.insertBefore(d,$('lvlup'));cells.push(d);}
-const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const LS=window.memoriaJuego;
 let B,cur,nxt,score,lines,over=true,timer=null,paused=false,busy=false,best=+(LS.get('bsTetris')||0);
 // Para el Perfil: cada partida lleva un nombre, y al terminar se avisa. Sin meta/ no hace nada
 let pid;const meta=f=>{try{return f(MetaJuegos.puente)}catch(_){}};

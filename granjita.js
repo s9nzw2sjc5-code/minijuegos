@@ -1,5 +1,5 @@
 // ================= Utilidades y datos =================
-const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const LS=window.memoriaJuego;
 const $=id=>document.getElementById(id),azar=n=>Math.floor(Math.random()*n),ahora=()=>Date.now()/1000;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // n nombre, t segundos, v precio de venta, c semilla, x experiencia, l nivel

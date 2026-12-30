@@ -1,6 +1,5 @@
 // Piezas compartidas por Hilos, Tuberías y Atasco
-const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}},
- json(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}}};
+const LS=window.memoriaJuego;
 const $=id=>document.getElementById(id);
 const azar=n=>Math.floor(Math.random()*n);
 function mezclar(a){for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}

@@ -114,6 +114,7 @@ button.ghostbtn{margin-top:6px;color:#D3E2FF}
 </style>
 </head>
 <body>
+<script src="memoria.js"></script>
 <header>
   <h1>Bloques</h1>
   <div class="stats">
@@ -139,7 +140,7 @@ const COLS = ["#F0504A","#FFC93C","#3CC46A","#3F93FF","#A862EA","#FF9233","#2CCF
 const SHAPES = [["#"],["##"],["#","#"],["###"],["#","#","#"],["####"],["#","#","#","#"],["##","##"],["##","#."],["##",".#"],["#.","##"],[".#","##"],["#.","#.","##"],[".#",".#","##"],["###","#.."],["###","..#"],["###",".#."],[".#.","###"],["#.","##","#."],[".#","##",".#"],["##.",".##"],[".##","##."],["#.","##",".#"],[".#","##","#."],["###","###"],["##","##","##"],["#.",".#"],[".#","#."],["###","###","###"],["#####"],["#","#","#","#","#"],["#..","#..","###"],["###","#..","#.."]];
 const VARS = SHAPES.map((rows, i) => ({ fam: i % COLS.length, rows, h: rows.length, w: rows[0].length,
   cells: rows.flatMap((r, y) => r.split("").map((ch, x) => ch === "#" ? [y, x] : null).filter(Boolean)) }));
-const LS = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+const LS=window.memoriaJuego;
 let board, pieces, sel, score, lines, best = +(LS.get("bloques-best") || 0), over, msg, hover, revives = 2, streak = 0, drag = null;
 
 const rnd = () => Math.floor(Math.random() * VARS.length);

@@ -63,6 +63,7 @@ button.alt{background:#4F7BE8;box-shadow:0 5px 0 #1F429E}
 :root{--gw:min(92vw,420px,calc(100vh - 220px))}@supports (height:100dvh){:root{--gw:min(92vw,420px,calc(100dvh - 220px))}}
 @media(max-height:470px){:root{--gw:min(92vw,420px,calc(100dvh - 180px))}}
 </style></head><body>
+<script src="memoria.js"></script>
 <header><h1>2048</h1><div class="stats"><div class="stat"><small>Puntos</small><b id="sc">0</b></div><div class="stat"><small>Récord</small><b id="bs">0</b></div></div></header>
 <div id="meta" aria-hidden="true"></div><div id="grid"><div id="over"><b style="font-size:22px">Sin movimientos</b><button id="again">Nueva partida</button></div></div>
 <div id="msg">Desliza para mover</div>
@@ -71,7 +72,7 @@ button.alt{background:#4F7BE8;box-shadow:0 5px 0 #1F429E}
 <script>
 // De crema a oro: el color se va calentando y luego se enciende, para ver de un vistazo quién es mayor
 const COL={2:'#FFF3DC',4:'#FFE0AE',8:'#FFC078',16:'#FF9F5A',32:'#FF7A59',64:'#F2554F',128:'#EC5C9A',256:'#B762E8',512:'#7A6BF0',1024:'#22B8B0',2048:'#FFC928',4096:'#2FBF71',8192:'#1F2A55'};
-const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const LS=window.memoriaJuego;
 let g,score=0,best=+(LS.get('bs2048')||0),tiles=[],nid=1,busy=false;
 const grid=document.getElementById('grid');
 const cells=[...Array(16)].map(()=>{const d=document.createElement('div');d.className='c';grid.insertBefore(d,document.getElementById('over'));return d;});

@@ -86,7 +86,9 @@ body.en-perfil{min-height:100vh;min-height:100dvh}
 .pf-cosas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}#perfil .pf-cosa{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px 4px;color:#4A3427;background:#F6EBD2;box-shadow:0 4px 0 #DCCBA3}#perfil .pf-cosa[aria-pressed=true]{background:#B9E3A5;box-shadow:0 4px 0 #82B56B}.pf-cosa>svg{width:64px;height:64px}.pf-cosa span{font-size:14px;line-height:1.2}.pf-cosa small{display:inline-flex;align-items:center;gap:4px}.pf-cosa small svg{width:16px;height:16px}
 .pf-pide{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;display:flex;gap:12px;align-items:center;background:#FFF8E6;border:3px solid #FFD23F;border-radius:18px;padding:12px;margin:0 0 12px;box-shadow:0 6px 20px #0006}.pf-pide>svg{width:72px;height:72px;flex:none}.pf-pide>div{flex:1;min-width:0}.pf-pide b,.pf-pide span{display:block}.pf-pide span{font-size:14px;line-height:1.35;margin:2px 0 10px}
 #pf-vista>p{margin-top:16px}.pf-copia{border-top:2px solid #E6D6B4;padding-top:12px;margin-top:14px}.pf-copia h3{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
+.inicio{max-width:520px;margin:18px auto;overflow-wrap:anywhere}.inicio :is(button,input,summary,select){min-height:44px;max-width:100%;font:bold 16px system-ui;cursor:pointer}.inicio :is(button,select){border:none;border-radius:16px;background:#fff3ce;color:#493620;padding:8px 14px}.inicio label{display:block;margin:10px 0}.playing .inicio,.en-perfil .inicio{display:none}
 </style></head><body>
+<script src="memoria.js"></script>
 <h1>Minijuegos</h1>
 <p class="sub">Para desconectar un rato</p>
 <div id="menu">
@@ -102,6 +104,7 @@ body.en-perfil{min-height:100vh;min-height:100dvh}
 <button class="card" data-g="2048"><span class="pie"><span class="nm">2048</span><span class="rec" id="r-2048"></span></span></button>
 <button class="card" data-g="tetris"><span class="pie"><span class="nm">Tetris</span><span class="rec" id="r-tetris"></span></span></button>
 </div>
+<details class="inicio"><summary>Copias de seguridad</summary><p>Incluye alias locales, progreso y partidas guardadas de los 11 juegos. Usa solo archivos propios. Haz una copia antes de importar.</p><button id="exportarTodo">Descargar copia integral</button><label>Previsualizar copia <input type="file" id="archivoTodo" accept=".json,application/json"></label><p role="status" id="estadoCopia"></p><button id="aplicarTodo" hidden>Restaurar cambios</button></details>
 <button id="verPerfil" hidden></button>
 <section id="perfil" aria-label="Perfil" hidden></section>
 <div id="bar"><button id="back">← Menú</button><span id="premio" role="status"></span><button id="son" aria-label="Sonido"></button></div>
@@ -143,4 +146,5 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().ca
 <script src="meta/catalogo.js"></script><script src="meta/dibujos.js"></script><script src="meta/motor.js"></script>
 <script src="meta/puente.js"></script>
 <script src="meta/vitrina.js"></script><script src="meta/portada.js"></script>
+<script src="meta/copias.js"></script>
 </body></html>

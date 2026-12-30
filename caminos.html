@@ -45,6 +45,7 @@ h1{margin:0;font:800 24px/1.1 ui-rounded,"SF Pro Rounded",-apple-system,system-u
 @media(max-height:600px){.car{padding:12px;gap:8px}.car h2{font-size:19px}.car p{font-size:13.5px;line-height:1.3}#mapas .op{padding:6px 4px;gap:2px;font-size:13px}#mapas canvas{max-width:54px}.big{padding:10px}#bar button{height:50px}}
 @media(prefers-reduced-motion:reduce){.car{animation:none}}
 </style></head><body>
+<script src="memoria.js"></script>
 <div id="top"><div id="tit"><h1>Caminos</h1><div id="wk"></div></div><div id="info"><b id="sc">0</b><span id="bs"></span></div><button id="stop" aria-label="Parar el tiempo"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="1" width="4" height="14" rx="1.2"/><rect x="10" y="1" width="4" height="14" rx="1.2"/></svg></button><button id="spd" aria-label="Velocidad">x1</button></div>
 <div id="wrap"><canvas id="cv"></canvas>
 <div id="over" class="ov"><div class="car"><h2 id="ovt"></h2><p id="ovp"></p><div id="mapas" class="fila"></div><button id="start" class="big"></button><button id="otra" class="sec"></button></div></div>
@@ -59,7 +60,7 @@ h1{margin:0;font:800 24px/1.1 ui-rounded,"SF Pro Rounded",-apple-system,system-u
 <script src="fx.js"></script>
 <script>
 {
-const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const LS=window.memoriaJuego;
 const $=id=>document.getElementById(id),cv=$('cv'),wrap=$('wrap');let ctx=cv.getContext('2d');
 // Dibujo limpio: suelo liso y casas mínimas. El color fuerte solo dice de quién es cada casa, edificio y coche.
 const COLS=['#DE4F40','#2E74C4','#F0AE2A','#8A5DBE','#1E9E84','#3A4256'],COLSD=['#A1332A','#1E4F8A','#B67A12','#5C3A86','#146A5A','#232838'],COLSL=['#EC7364','#5594DA','#F8C862','#A881D4','#46BDA3','#5A647C'];
