@@ -1,0 +1,21 @@
+# Aldea · diagnóstico de v44
+
+Base f498aad. Prueba reproducible con Python, Playwright y Chromium desde la raíz mediante `python tests/aldea-auditoria.py`. Perfil temporal de navegador, semilla 413, veinte arranques de tres días simulados con vive en pasos de 0,1 s. Sin construir ni jugar los objetivos. Es una prueba de inactividad y no una estimación de dificultad para una jugadora activa.
+
+## Prioridades para continuar
+
+1. **Final antiguo que se pierde al cargar.** En la isla, guardar un final con índice 6, día 50 y Leyenda y llamar a carga devuelve índice 7, fin 0, capT 50 y plazo 24. entra llama a guarda. En consecuencia, basta abrir la partida para perder el final anterior. Hay 12 capítulos en la isla y 6 en cada otro lugar. La continuación debe respetar incluso esa variante antigua.
+2. **Tras el final falta una meta narrativa.** revisa omite los capítulos cuando fin vale 1. ui oculta el indicador y quedan los encargos, el carácter, los dilemas y las expediciones. quedan devuelve null correctamente. No conviene extender los arrays originales porque los índices y plazos pertenecen a esas historias. El Diario es accesible en la barra y pausa el reloj de vive.
+3. **Los requisitos de equipo o mercado dejarían fuera partidas válidas.** explorar pide ocho vecinos y tres aptos. sale aparta a tres y descuenta víveres. llegan devuelve la partida de exploradores y entrega tesoros. cambiaM exige mercado atendido y existencias, descuenta al salir y carros entrega a los 0,3 días hasta llenar el almacén. Hay amistad a los tres trueques y hermandad a los siete. La historia opcional necesita alternativas para aldeas pequeñas o sin suelo edificable.
+
+## Ciclo y balance
+
+- **Arranque y ayuda.** En Tranquila, al día 3,12 y sin puestos, activar Todos a ayudar o dejarlo apagado dio el mismo resultado en los cinco mapas. Quedaban 5 habitantes, cero camas y 0, 0, 20, 20 y 15 alimentos en isla, río, archipiélago, sierra y costa. acude elige entre obras, tareas marcadas y puestos existentes. No construye por sí solo. reparteOf cambia la asignación fija y ofrece deshacer. No hay evidencia de que falle el reparto por esta prueba.
+- **Comida, producción y ánimo.** Sin construir, en Difícil isla y río quedaron cuatro vecinos, sin comida y con ánimo 5. En Leyenda la isla conservó 21 alimentos y cinco vecinos con ánimo 5 por la reserva inicial mayor. comen da prioridad a salud baja. necesita pondera reservas, materiales, encargos y objetivos pendientes. humores suaviza cambios. casas asigna camas y amanece condiciona llegadas a sitio, víveres, ánimo y decretos. La falta de plazas puede frenar nuevas llegadas incluso con excedentes.
+- **Estaciones.** est recorre bloques de siete días. La sierra encadena dos inviernos y la costa no tiene invierno, pero exige riego en verano. amanece consume madera por casas habitadas, comprueba frío y aplica pérdidas de alimentos según dificultad. Los tres días iniciales no permiten inferir el balance de un año.
+- **Terreno y móvil.** vale comprueba superficie, acceso y orilla. huecoC busca alternativas y aparta recalcula salidas tras una obra. brocha protege el agua y las zonas ocupadas. El reloj sigue al trazar caminos y se pausa con otras obras. No se ha probado que todas las configuraciones de edificios sean transitables. Evitar exigir nuevas construcciones para leer la continuación.
+- **Ritmo y riesgos.** hecha recuerda un objetivo aunque luego se gasten existencias. revisa cambia de capítulo, reinicia plazos y guarda. En Leyenda, plazos añade siete días por fallo y permite rendición a la quinta pérdida solo en la isla. Los otros mapas también tienen plazos. suceso depende de la dificultad, dilema procesa efectos diferidos y el carácter condiciona edificios. El final no elimina frío, hambre, envejecimiento, incendios ni decisiones de la simulación. No cambiar estas reglas al entrar o salir de la historia.
+
+## Propuestas aparte, sin aplicar
+
+Estudiar una pista contextual cuando la ayuda no tiene puestos y una previsión de camas, raciones y leña antes del invierno. Medir años completos con estrategias de construcción comparables antes de cambiar consumos, ánimo, muertes, distancias, prioridad de oficios o plazos. Más producción automática también acortaría los capítulos iniciales. Alterar la permanencia del carácter modificaría las cadenas de edificios ya elegidas.
