@@ -27,7 +27,7 @@
  inicia('isla',4);
  for(let i=0;i<5;i++){E.t+=quedan()+.01;plazos()}
  ok(E.ext&&E.ren,'rendición de Leyenda');
- 
+
  for(const l of LUGARES){
   inicia(l.k,4);
   const inicial=quedan();
