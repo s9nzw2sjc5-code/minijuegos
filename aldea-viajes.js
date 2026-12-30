@@ -73,6 +73,15 @@ const disponible=()=>E.m==='cap'&&(E.fin===1||E.fin===true)&&!E.ext&&!!libros[LU
 const valido=s=>s?.v===1&&s.lugar===LU.k&&Array.isArray(s.pasos)&&s.pasos.length<=3&&s.pasos.every(i=>i===0||i===1);
 const antiguo=()=>LU.k==='isla'&&E.cap===6;
 const boton=(a,t,b='',tipo='big')=>`<button class="${tipo}" data-a="${a}" data-b="${b}">${t}</button>`;
+const retratos=new Map();
+function mensaje(k,autor,t){
+ if(!retratos.has(k)){
+  const c=document.createElement('canvas');c.width=c.height=120;
+  const g=c.getContext('2d');g.scale(1.2,1.2);retrato(g,k);
+  retratos.set(k,c.toDataURL());
+ }
+ return `<div style="display:flex;align-items:center;gap:10px"><img src="${retratos.get(k)}" width="54" height="54" alt="">${nota('<b>'+autor+'</b> · '+t)}</div>`;
+}
 const nota=t=>`<p class="nota">${t}</p>`;
 function enlace(){
  if(!disponible())return '';
@@ -89,7 +98,7 @@ function copiaPrevia(){
   if(t!==null)datos[k]=t;
  }
  const original=datos[clave('cap')],g=JSON.parse(original);
- if(!g.fin||g.cap!==E.cap||g.isla!==E.isla||g.segunda!==undefined||original!==ultimoGuardado)throw Error();
+ if(!g.fin||g.cap!==E.cap||g.isla!==E.isla||original!==ultimoGuardado)throw Error();
  datos[clave('cap')]=serie();
  const t=JSON.stringify({app:'minijuegos',tipo:'integral',v:1,datos});
  const a=document.createElement('a');
@@ -111,6 +120,8 @@ function escribe(extra,antes){
 function abre(){
  if(!disponible())return;
  const pueblo=E,l=libros[LU.k];
+ // Conserva el último instante jugado incluso si se cierra durante la descarga.
+ if(!LS.pendiente()&&LS.get(clave('cap'))===ultimoGuardado)guarda();
  let copia=null,via=null,fallo='',editar=null,aliado=null;
  pinta.viaje=true;
  const mostrar=()=>{
@@ -137,7 +148,7 @@ function abre(){
    html+=mapa(l,s.pasos);
    if(n<3)html+=nota('<b>'+ (n+1)+' de 3 · '+l.titulos[n]+'</b>');
    if(n===0){
-    html+=nota('<b>'+autor+'</b> · '+l.inicio);
+    html+=mensaje(l.voz,autor,l.inicio);
     if(via===null){
      html+=nota('Elige una ruta para la excursión. Nadie dejará su puesto.');
      l.rutas.forEach(([t],i)=>html+=boton('ruta',t,i));
@@ -157,7 +168,7 @@ function abre(){
      html+=nota('<b>'+p.n+'</b> · '+p.d+'. Nos mandan un dibujo de lo que producen. Reconoce su sello para cerrar el trato.');
      const materiales=[p.da[0],p.pide[0]];
      if(aliado!==r)materiales.reverse();
-     for(const m of materiales)html+=boton('sello',RN[m],m);
+     for(const m of materiales)html+=boton('sello',`<img width="30" height="30" style="vertical-align:middle" alt="" src="${ico(m)}"> ${RN[m]}`,m);
      html+=boton('socios','Consultar la otra oferta','','sua');
     }
     html+=nota('Un intercambio de saberes. Tu almacén queda igual.');
@@ -167,9 +178,13 @@ function abre(){
     l.finales.forEach(([t],i)=>html+=boton('fiesta',t,i));
     html+=nota('El pueblo se engalana sin gastar provisiones.');
    }else{
-    html+=nota('<b>'+final[0]+'</b> · '+final[1])+nota(ruta[4]+' '+socio[2])
+    html+=mensaje(l.voz,final[0],final[1])+nota(ruta[4]+' '+socio[2])
       +nota('Fin del viaje · Puedes cambiar una elección sin perder las demás.');
     [ruta[0],ALD[socio[0]].n,final[0]].forEach((t,i)=>html+=boton('editar','Cambiar · '+t,i,'sua'));
+   }
+   if(antiguo()&&editar===null&&n===3){
+    html+=nota('Puedes volver a los niveles originales. El segundo libro se conserva hasta que vuelvas a completar la historia.');
+    html+=copia?boton('original','Ya tengo la copia · Retomar nivel 8'+(dif().plazo?' con plazos':''),'','sua'):boton('copia','Descargar copia antes del nivel 8','','sua');
    }
    if(editar!==null)html+=boton('cancelar','Conservar mi elección','','sua');
   }
@@ -181,12 +196,12 @@ function abre(){
   try{
    if(a==='diario')return diario();
    if(a==='copia')copia=copiaPrevia();
-   if(a==='inicio'&&copia)escribe({segunda:{v:1,lugar:LU.k,pasos:[]}},copia);
+   if(a==='inicio'&&copia&&E.segunda===undefined){escribe({segunda:{v:1,lugar:LU.k,pasos:[]}},copia);copia=null}
    if(a==='original'&&antiguo()&&copia){
     escribe({cap:7,fin:0,capT:E.t,tar:0,hec:{}},copia);
     cierra();ui();return charla(LU.caps[7].i);
    }
-   if(a==='editar'){editar=+b;via=null;aliado=null}
+   if(a==='editar'){copia=null;editar=+b;via=null;aliado=null}
    if(a==='cancelar')editar=null;
    if(a==='ruta')via=+b;
    if(a==='rutas')via=null;
