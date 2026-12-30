@@ -1,7 +1,7 @@
 // Una instalación completa por versión. La actualización espera al cierre de los clientes.
-const CACHE='minijuegos-v44';
+const CACHE='minijuegos-v45';
 const JUEGOS=['aldea','granjita','bloques','2048','tetris','colores','lineas','caminos','hilos','tuberias','atasco'];
-const LISTA=['./','memoria.js','comun.css','comun.js','fx.js','meta/postales.js','meta/inicio.js','meta/copias.js','meta/reglas.js','meta/almacen.js','meta/catalogo.js','meta/dibujos.js','meta/motor.js','meta/puente.js','meta/vitrina.js','meta/portada.js','aldea-arte.js','aldea-historia.js','aldea-lugares.js','aldea-sucesos.js','aldea-rumbo.js','aldea-trueque.js','aldea.js','aldea-mini.webp','granjita-arte.js','granjita-historia.js','granjita.js','granjita-mini.webp','manifest.webmanifest',...['bloques','colores','lineas','caminos','hilos','tuberias','atasco','2048','tetris'].map(m=>'mini-'+m+'.webp'),'icon-180.png','icon-192.png','icon-512.png',...JUEGOS.map(j=>j+'.html')];
+const LISTA=['./','memoria.js','comun.css','comun.js','fx.js','meta/postales.js','meta/inicio.js','meta/copias.js','meta/reglas.js','meta/almacen.js','meta/catalogo.js','meta/dibujos.js','meta/motor.js','meta/puente.js','meta/vitrina.js','meta/portada.js','aldea-arte.js','aldea-historia.js','aldea-lugares.js','aldea-sucesos.js','aldea-rumbo.js','aldea-trueque.js','aldea-viajes.js','aldea.js','aldea-mini.webp','granjita-arte.js','granjita-historia.js','granjita.js','granjita-mini.webp','manifest.webmanifest',...['bloques','colores','lineas','caminos','hilos','tuberias','atasco','2048','tetris'].map(m=>'mini-'+m+'.webp'),'icon-180.png','icon-192.png','icon-512.png',...JUEGOS.map(j=>j+'.html')];
 const FIRMA={
  "./": "sha256-2A3a5F45Gx9f3CZOd1LqZ6frBMkH1s1HTcNfE/jV1/E=",
  "memoria.js": "sha256-MaKaAerETdKUE7/1JAeh13okJ8bOFXxVE3nX7QiBSt4=",
@@ -25,7 +25,8 @@ const FIRMA={
  "aldea-sucesos.js": "sha256-y7+eKGQI9cEflFNktxiIWkuK37PjdKTpfBzXk50dRmE=",
  "aldea-rumbo.js": "sha256-TjSGtJ8gQNqXDOdtjRg1OL6TKFNzhitaZEGkVMkyCLQ=",
  "aldea-trueque.js": "sha256-P9pYygps7ahT87y2oYTDpLG1wbkbudVfquMGpS0guf4=",
- "aldea.js": "sha256-vuKqqwiyIHYksl4QJb3CtNETXxvIAIsei9cHA4hMP7w=",
+ "aldea-viajes.js": "sha256-hxhGQ2jw6D/u9zeEbyzzo9BMQXLIwfV3hPsoxLGdPaI=",
+ "aldea.js": "sha256-H1YPpEmAHTZjc/mr73AOgo4408K73GCOcBt/nhqNhJc=",
  "aldea-mini.webp": "sha256-pQZXh36Kc1VKutFE2+xUvBsWnq/6X75oWAVLkPrM+3s=",
  "granjita-arte.js": "sha256-ZrHG9l2bllF/cILk2jBhhRiTS6a6maWK0N7Bw1rfsEA=",
  "granjita-historia.js": "sha256-dkR72d9xVNGiDJ9h6X5z89N1E5jBengE8o9KZXao4qM=",
@@ -44,7 +45,7 @@ const FIRMA={
  "icon-180.png": "sha256-SdS4l7isFyVNKrhEYhFp94mjc5Lw10mDkzfzvLC7QMg=",
  "icon-192.png": "sha256-DhkmC0wif1XGdjN8p8MYOAU/ju5+N3ZYPHE57MuEFDA=",
  "icon-512.png": "sha256-RnpJgw9zwsWMgosfCUNN3XoMQ+D4OjWGX5hxRuD99T4=",
- "aldea.html": "sha256-UopLJWDrzPV39fndHuStR//fECmbtke0Pl0A0+xUJdc=",
+ "aldea.html": "sha256-Paq84Go5Wld2ifdkYJDkVaYRIPJdzQBO1VRBlqgYuEQ=",
  "granjita.html": "sha256-d20UlKdOb6odmzTn/1JFj0JPPXuZSom81dYhHqq+hhE=",
  "bloques.html": "sha256-87pyTXlqaLrjRMMojy4Jz/luWHQByc0Fpszi0NuzC5A=",
  "2048.html": "sha256-JR/UGzxuF8u4TpUDsCLrAnFKth6Du9yaSAA5f6AJSpo=",
