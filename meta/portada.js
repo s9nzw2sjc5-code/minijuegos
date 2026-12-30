@@ -16,6 +16,7 @@ caja.innerHTML='<button id="pf-volver" type="button">← Menú</button><div clas
 +'<form class="pf" id="pf-form" autocomplete="off" hidden><h2>Crear perfil</h2><label class="t" for="pf-alias">Nombre o mote</label><input id="pf-alias" maxlength="40" enterkeyhint="done" autocapitalize="words" spellcheck="false"><fieldset class="pf-avs"><legend>Dibujo</legend>'
 +X.catalogo.LIBRES.map((a,i)=>'<label><input type="radio" name="av" value="'+a+'" aria-label="'+AVATAR[a][0]+'"'+(i?'':' checked')+'>'+dibujo(a)+'</label>').join('')
 +'</fieldset><div class="pf-bot"><button type="submit">Crear</button><button type="button" class="b2" id="pf-no">Cancelar</button></div></form>'
++'<section class="pf" id="pf-postales" aria-label="Postales de Granjita"></section>'
 +'<div class="pf" id="pf-copias"><h2>Copia de seguridad</h2><p>Guarda en un archivo los perfiles con su nivel y sus monedas. No incluye las partidas de los juegos.</p><div class="pf-bot"><button type="button" id="pf-guardar">Guardar copia</button><button type="button" class="b2" id="pf-abrir">Abrir una copia</button></div><input type="file" id="pf-archivo" accept=".json,application/json" hidden><div id="pf-vista"></div></div></div>'
 +'<div id="pf-aviso" role="status"></div>';
 const $=s=>caja.querySelector(s),nf=n=>n.toLocaleString('es-ES');

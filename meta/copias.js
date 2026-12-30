@@ -5,6 +5,7 @@ function exigir(ok){if(!ok)throw Error('Formato, versión o datos no válidos.')
 const ciudades=['vega','sierra','bahia','canon','islas','noche'];
 const lugares=['isla','rio','archi','sierra','costa'];
 const opciones={
+ mjPostalRel1:["1"],mjPostalValle1:["1"],
  mjUltimo:"aldea granjita caminos lineas hilos atasco colores tuberias 2048 bloques tetris".split(" "),
  aldeaModo:['cap','lib'],aldeaLugar:lugares,granjitaModo:['rel','valle'],
  caminosCiudad:ciudades,speedLineas:['1','1.5','2'],speedCaminos:['1','2']
