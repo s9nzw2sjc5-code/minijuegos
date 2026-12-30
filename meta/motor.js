@@ -42,6 +42,15 @@ function crea({almacen,reloj=()=>Date.now(),azar=Math.random,cerrojo=cerrojoDelN
 
  const creaPerfil=(alias,avatar)=>paso(()=>{const a=String(alias??'').replace(/\s+/g,' ').trim();if(!A.aliasBien(a))return no('alias');
   const r=anade(A.perfilNuevo(nuevoId(),a,avatar,reloj()),true);if(r.ok)asienta();return r;});
+ // Editar nunca crea un perfil ni cambia el propietario de la partida.
+ const edita=(id,alias,avatar,anterior)=>paso(()=>{
+  const a=String(alias??'').replace(/\s+/g,' ').trim();
+  if(!A.aliasBien(a))return no('alias');
+  const l=almacen.leePerfil(id);
+  if(almacen.leeLista().datos?.activo!==id||!l.datos||l.datos.alias!==anterior.alias||l.datos.avatar!==anterior.avatar)return no('cambiado');
+  if(avatar!==l.datos.avatar&&!C.LIBRES.includes(avatar))return no('no-es-tuyo');
+  return almacen.guardaPerfil({...l.datos,alias:a,avatar},l.texto);
+ });
  const elige=id=>paso(()=>{const l=listaLibre();if(!l.datos)return no('lista-'+l.estado);if(!l.datos.ids.includes(id))return no('no-existe');if(l.datos.activo===id)return{ok:true};
   l.datos.activo=id;return almacen.guardaLista(l.datos,l.texto);});
 
@@ -129,7 +138,7 @@ function crea({almacen,reloj=()=>Date.now(),azar=Math.random,cerrojo=cerrojoDelN
  const repara=antes=>paso(()=>{const l=almacen.leeLista();if(l.estado!=='ilegible')return no('no-hace-falta');if(l.texto!==antes)return no('cambiado');
   const ids=[...new Set(l.texto.match(/\bp[a-z0-9]{17}\b/g)||[])].filter(i=>!['vacio','bloqueado'].includes(almacen.leePerfil(i).estado)).slice(0,A.MAX.perfiles),r=almacen.guardaLista({v:A.V,activo:ids[0]||null,ids},l.texto);return r.ok?{ok:true,cuantos:ids.length}:r;});
 
- return{estado,creaPerfil,elige,registra,compra,pone,revisa,exporta,analiza,importa,repara,reparaGlobal,prepara,alCambiar:f=>{oyentes.push(f);}};
+ return{estado,creaPerfil,edita,elige,registra,compra,pone,revisa,exporta,analiza,importa,repara,reparaGlobal,prepara,alCambiar:f=>{oyentes.push(f);}};
 }
 return{crea,fecha,VUELTA};
 });

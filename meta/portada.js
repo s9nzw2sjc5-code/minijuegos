@@ -33,6 +33,8 @@ async function haz(f){if(ocupado)return;ocupado=true;try{await f();}catch(_){di(
 function pinta(){
  const e=motor.estado(),activo=e.perfiles.find(p=>p.id===e.activo),d=activo&&activo.datos,a=$('#pf-activo');
  boton.innerHTML=d?retrato(d.avatar,d.puesto&&{fondo:d.puesto.fondo}):dibujo('gato')+'<span>Perfil</span>';boton.setAttribute('aria-label',d?'Perfil de '+d.alias:'Perfil');boton.hidden=false;
+ const sub=document.querySelector('.sub');
+ if(sub)sub.textContent=d?resumen(d):'Para desconectar un rato';
  if(caja.hidden)return;
  a.textContent='';const con=(...n)=>n.forEach(x=>a.append(x)),lista=e.lista;
  if(d){const v=R.avance(d.xp),q=el('div','pf-quien');q.innerHTML=retrato(d.avatar,d.puesto)+'<div><h2></h2><div class="pf-linea"><span></span><span class="pf-mon">'+MONEDA+'<span></span></span></div><div class="pf-barra" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>';
@@ -40,8 +42,11 @@ function pinta(){
   q.querySelector('small').textContent=v.pide?nf(v.lleva)+' de '+nf(v.pide)+' para el nivel '+(v.nivel+1):'Nivel máximo';
   const t=el('div','pf-datos'),n=Object.values(d.est.partidas);[[n.reduce((s,x)=>s+x,0),'Partidas'],[d.est.records,'Récords'],[n.length,'Juegos']].forEach(([x,y])=>{const c=el('div');c.append(el('b','',nf(x)),el('span','',y));t.append(c);});
   const pj=Object.keys(R.JUEGOS).filter(j=>d.est.partidas[j]).map(j=>R.JUEGOS[j].nombre+': '+cuanto(d.est.partidas[j],...(R.JUEGOS[j].tipo==='nivel'?['nivel','niveles']:['partida','partidas'])));
-  con(q,t,el('p','',pj.length?pj.join(' · '):'De momento dan experiencia y monedas '+Object.values(R.JUEGOS).map(j=>j.nombre).join(' y ')+'.'));if(pestana==='perfil')con(el('p','','Las partidas y los récords de cada juego son los mismos para todos los perfiles.'));}
- else if(lista==='vacio'||lista==='ok'&&!activo)con(el('h2','','Crea tu perfil'),el('p','','Cada persona puede tener el suyo, con su nivel y sus monedas. Se queda en este móvil, sin cuentas. Las partidas y los récords de cada juego son los mismos para todos.'));
+  con(q,t,el('p','',pj.length?pj.join(' · '):'De momento dan experiencia y monedas '+Object.values(R.JUEGOS).map(j=>j.nombre).join(' y ')+'.'));if(pestana==='perfil'){
+   if(form.hidden)con(bot('Editar nombre y dibujo',()=>abreForm(true,d),'b2'));
+   if(e.perfiles.length>1)con(el('p','','Las partidas y los récords son compartidos. El perfil activo al terminar recibe el progreso.'));
+  }}
+ else if(lista==='vacio'||lista==='ok'&&!activo)con(el('h2','','Crea tu perfil'),el('p','','Elige un nombre y un dibujo para guardar tus logros en este móvil. También puedes jugar sin perfil.'));
  else if(lista==='bloqueado')con(el('h2','','Aquí no se puede guardar'),el('p','',ERR.bloqueado));
  else if(lista==='version'||activo&&activo.estado==='version')con(el('h2','','Hace falta la última versión'),el('p','','Estos perfiles son de una versión más nueva. Cierra Minijuegos y vuelve a abrirlo con internet. No se ha tocado nada.'));
  else{const t=lista==='ilegible'?e.texto:activo.texto,b=el('div','pf-bot');con(el('h2','',lista==='ilegible'?'La lista de perfiles está dañada':'Este perfil está dañado'),el('p','','No se ha borrado nada y puedes seguir jugando. '+(lista==='ilegible'?'Puedes recuperar los perfiles que siguen guardados.':'Elige otro perfil o abre una copia de seguridad.')),b);
@@ -51,7 +56,11 @@ function pinta(){
   b.append(bot('Reparar',()=>haz(async()=>{const r=await motor.reparaGlobal(e.global.texto);pinta();r.ok?di('Registro reparado.'):error(r);})),bot('Guardar lo dañado en un archivo',()=>baja(e.global.texto||'','minijuegos-records-danados.txt','text/plain'),'b2'));}
  const l=$('.pf-lista'),foco=l.contains(document.activeElement);l.textContent='';
  e.perfiles.forEach(p=>{const b=bot('',()=>haz(async()=>{const r=await motor.elige(p.id);pinta();if(!r.ok)error(r);else di(p.datos?'Perfil: '+p.datos.alias:'');}),'b2');b.innerHTML=p.datos?retrato(p.datos.avatar,p.datos.puesto):dibujo('gato');const s=el('span','',p.datos?p.datos.alias:'Perfil dañado');b.append(s);if(p.datos)b.append(el('small','','Nivel '+R.nivelDeXp(p.datos.xp)));b.setAttribute('aria-pressed',p.id===e.activo);l.append(b);if(foco&&p.id===e.activo)b.focus();});
- const puede=lista==='vacio'||lista==='ok';if(!puede)$('#pf-form').hidden=true;$('#pf-perfiles').hidden=!puede;$('#pf-perfiles h2').hidden=l.hidden=!e.perfiles.length;$('#pf-otro').hidden=!$('#pf-form').hidden||e.perfiles.length>=A.MAX.perfiles;$('#pf-copias').hidden=!puede;$('#pf-guardar').hidden=!e.perfiles.some(p=>p.datos);
+ const puede=lista==='vacio'||lista==='ok';if(!puede)$('#pf-form').hidden=true;$('#pf-perfiles').hidden=!puede;$('#pf-perfiles h2').hidden=l.hidden=e.perfiles.length<2;
+ $('#pf-perfiles h2').textContent='Cambiar de perfil';
+ $('#pf-otro').textContent=e.perfiles.length?'Añadir otro perfil':'Elegir nombre y dibujo';
+ $('#pf-otro').className=e.perfiles.length?'b2':'';
+ $('#pf-otro').hidden=!$('#pf-form').hidden||e.perfiles.length>=A.MAX.perfiles;$('#pf-copias').hidden=!puede;$('#pf-guardar').hidden=!e.perfiles.some(p=>p.datos);
  pintaTabs(d);
 }
 
@@ -63,9 +72,30 @@ TABS.forEach((t,i)=>{const b=$('#pt-'+t);b.onclick=()=>ve(t);b.onkeydown=e=>{con
 
 // ---------- Crear ----------
 const form=$('#pf-form');
-function abreForm(si){form.hidden=!si;if(si)form.reset();di('');pinta();if(si)$('#pf-alias').focus();else if(!$('#pf-otro').hidden)$('#pf-otro').focus();}
+let edicion=null;
+function abreForm(si,d=null){
+ edicion=si?d:null;
+ form.hidden=!si;
+ if(si){
+  form.reset();
+  $('#pf-form h2').textContent=d?'Editar perfil':'Crear perfil';
+  $('#pf-form button[type=submit]').textContent=d?'Guardar cambios':'Crear';
+  if(d){
+   $('#pf-alias').value=d.alias;
+   // Un avatar de tienda se conserva aunque no esté entre los gratuitos.
+   for(const radio of form.elements.av)radio.checked=radio.value===d.avatar;
+  }
+ }
+ di('');pinta();
+ if(si)$('#pf-alias').focus();else if(!$('#pf-otro').hidden)$('#pf-otro').focus();
+}
 $('#pf-otro').onclick=()=>abreForm(true);$('#pf-no').onclick=()=>abreForm(false);
-form.onsubmit=ev=>{ev.preventDefault();haz(async()=>{const r=await motor.creaPerfil($('#pf-alias').value,form.elements.av.value);if(!r.ok){error(r);if(r.error==='alias')$('#pf-alias').focus();return;}abreForm(false);scrollTo(0,0);di('Perfil creado.');});};
+form.onsubmit=ev=>{ev.preventDefault();haz(async()=>{
+ const d=edicion,nombre=$('#pf-alias').value,av=form.elements.av.value;
+ const r=d?await motor.edita(d.id,nombre,av||d.avatar,d):await motor.creaPerfil(nombre,av);
+ if(!r.ok){error(r);if(r.error==='alias')$('#pf-alias').focus();return;}
+ abreForm(false);scrollTo(0,0);di(d?'Perfil actualizado.':'Perfil creado.');
+});};
 
 // ---------- Copias ----------
 function baja(t,nombre,tipo){const u=URL.createObjectURL(new Blob([t],{type:tipo})),a=el('a');a.href=u;a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
@@ -88,7 +118,7 @@ function pintaVista(avisa){const z=$('#pf-vista');z.textContent='';if(vista===nu
 
 // ---------- Entrar y salir (el gesto de volver también vale) ----------
 function muestra(){caja.hidden=false;document.body.classList.add('en-perfil');pinta();scrollTo(0,0);$('#pf-volver').focus({preventScroll:true});}
-function oculta(){caja.hidden=true;document.body.classList.remove('en-perfil');form.hidden=true;vista=null;pestana='perfil';vitrina.limpia();$('#pf-vista').textContent='';di('');pinta();scrollTo(0,0);boton.focus({preventScroll:true});}
+function oculta(){edicion=null;caja.hidden=true;document.body.classList.remove('en-perfil');form.hidden=true;vista=null;pestana='perfil';vitrina.limpia();$('#pf-vista').textContent='';di('');pinta();scrollTo(0,0);boton.focus({preventScroll:true});}
 const enPerfil=()=>!!(history.state&&history.state.perfil);
 boton.onclick=()=>{if(!enPerfil())history.pushState({perfil:1},'');muestra();};
 $('#pf-volver').onclick=()=>{if(enPerfil())history.back();else oculta();};

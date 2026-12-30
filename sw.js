@@ -1,5 +1,5 @@
 // Una instalación completa por versión. La actualización espera al cierre de los clientes.
-const CACHE='minijuegos-v43';
+const CACHE='minijuegos-v44';
 const JUEGOS=['aldea','granjita','bloques','2048','tetris','colores','lineas','caminos','hilos','tuberias','atasco'];
 const LISTA=['./','memoria.js','comun.css','comun.js','fx.js','meta/inicio.js','meta/copias.js','meta/reglas.js','meta/almacen.js','meta/catalogo.js','meta/dibujos.js','meta/motor.js','meta/puente.js','meta/vitrina.js','meta/portada.js','aldea-arte.js','aldea-historia.js','aldea-lugares.js','aldea-sucesos.js','aldea-rumbo.js','aldea-trueque.js','aldea.js','aldea-mini.webp','granjita-arte.js','granjita-historia.js','granjita.js','granjita-mini.webp','manifest.webmanifest',...['bloques','colores','lineas','caminos','hilos','tuberias','atasco','2048','tetris'].map(m=>'mini-'+m+'.webp'),'icon-180.png','icon-192.png','icon-512.png',...JUEGOS.map(j=>j+'.html')];
 const FIRMA={
@@ -14,10 +14,10 @@ const FIRMA={
  "meta/almacen.js": "sha256-FWeSQFvXlhXrJm9QB9pXhGzyK2A2FeN5gKsPlnh6xCY=",
  "meta/catalogo.js": "sha256-ioUIMzhAt/IRblmN+vN4twbtEcNbPVsG05uyW7bjYPs=",
  "meta/dibujos.js": "sha256-UbiAWvffUCkpQnj5kpOUGc3nxUIWg3I6Z+C08dvRIZM=",
- "meta/motor.js": "sha256-EB+yYEsYPvQALpjfxrplsPkQTKr355maqXDQdPbe7hA=",
+ "meta/motor.js": "sha256-0TeeLruSdNxj2yOBNlZaavLu5xRSbGAjpj8gSlZvvFQ=",
  "meta/puente.js": "sha256-G8yUm4xXE3YOEy1Fy2axZKQ1db9ThQVpENRIzXhrHeE=",
  "meta/vitrina.js": "sha256-2MAYHOwoEJMphIP67+7L5n5LS/VJEPg84G6M1XotH1g=",
- "meta/portada.js": "sha256-g6m6b9eKGABddMSlN8PN/THfQ/boHEqrRdOSZ1YuXzw=",
+ "meta/portada.js": "sha256-m4TQRTFiQzBnqnNdmor1psi2CYgTDDMJr+kHIX0wOuE=",
  "aldea-arte.js": "sha256-SzLSWuV/FhC0+Zx83Dya3nNMC8TycHbY3oCv/vbW4/o=",
  "aldea-historia.js": "sha256-0+1I5XrzcDGS7/5tg0AemodNBXoyewJgxsTeZTIJExo=",
  "aldea-lugares.js": "sha256-uLxJZyXpxHe65aAylE11MbwzTfDrcnCEVl55Bg19iT8=",
