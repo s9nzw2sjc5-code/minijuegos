@@ -13,6 +13,8 @@ function pintarAjustes(){
     document.querySelectorAll(id+' button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===+S[k]));
   });
   $('#sNom').value=S.nom||'';$('#sMuj').value=S.muj||'';$('#sHom').value=S.hom||'';
+  document.body.classList.toggle('sinvoz',!S.voz);
+  const vt=S.voz?'Quitar voz':'Poner voz';$('#vozb .vozt').textContent=vt;$('#vozb').setAttribute('aria-label',vt);
   $('#hola').textContent='¡Hola, '+(S.nom||'Papá')+'!';
 }
 [['#sVoz','voz'],['#sSon','son']].forEach(([id,k])=>{
@@ -197,3 +199,4 @@ function fin(){
 function volver(){gen++;quitarPista();G=null;pistaFn=null;try{speechSynthesis.cancel();}catch(_){}document.body.dataset.s='palabras';pintarHome();ver('home');}
 $('#back').onclick=volver;$('#inicio').onclick=volver;
 $('#say').onclick=()=>decir(ultimaFrase);
+$('#vozb').onclick=()=>{S.voz=S.voz?0:1;guardar();pintarAjustes();if(S.voz)decir(ultimaFrase);else try{speechSynthesis.cancel();}catch(_){}};

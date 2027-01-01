@@ -57,6 +57,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .back:active,.say:active{transform:translateY(3px);box-shadow:0 1px 0 var(--s)}
 .say{width:72px;justify-content:center;padding:0}
 .say .emo{font-size:32px}
+/* Quitar o poner la voz, junto a Volver; sin voz no hace falta el botón de repetir */
+.vozb{width:auto;padding:0 16px;white-space:nowrap}.vozb .tacha,.sinvoz .vozb .ondas,.sinvoz #say{display:none}.sinvoz .vozb .tacha{display:inline}
 .ttl{flex:1;text-align:center;font-size:clamp(24px,5vw,34px);line-height:1.15}
 .dots{display:flex;justify-content:center;gap:12px;margin:10px 0 4px;flex:none}
 .dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--s);background:#fff}
@@ -302,7 +304,10 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .back:active,.say:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .dots i{border-color:var(--s)}
 .dots b{color:#3F4F70}
-@media (max-width:560px){.ttl{font-size:21px;line-height:1.05}.back{padding:0 12px;font-size:21px}.say{width:58px}.bar{gap:8px}}
+@media (max-width:560px){.ttl{font-size:21px;line-height:1.05}.back{padding:0 12px;font-size:21px}.say{width:58px}.bar{gap:8px}.vozb{padding:0}.vozt{display:none}}
+.dots{pointer-events:none}
+@media (max-height:480px){.vozb{padding:0;width:58px}.vozt{display:none}.dots{padding:0 76px 0 226px}}
+@media (max-width:360px){.bar .ttl{font-size:17px}.back{padding:0 9px;font-size:18px}.say,.vozb{width:50px}.bar{gap:6px}}
 @media (max-height:480px){.dots b{color:#fff}.bar{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px}.dots i{border-color:#fff;background:transparent}.dots i.ok{background:#FFC93C;border-color:#FFC93C}}
 /* ---- Respuestas y fichas ---- */
 .opt.bien{position:relative}
@@ -436,8 +441,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 <section id="game" class="scr">
   <div class="bar">
     <button class="back" id="back">← Volver</button>
+    <button class="say vozb" id="vozb"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z" fill="#14264A"/><path class="ondas" d="M33 17q6 7 0 14M38 11q12 13 0 26" fill="none" stroke="#14264A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path class="tacha" d="M33 18l11 12M44 18L33 30" fill="none" stroke="#C62828" stroke-width="5" stroke-linecap="round"/></svg></span><span class="vozt"></span></button>
     <div class="ttl" id="ttl"></div>
-    <button class="say" id="say" aria-label="Escuchar"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z" fill="#14264A"/><path d="M33 17q6 7 0 14M38 11q12 13 0 26" fill="none" stroke="#14264A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button>
+    <button class="say" id="say" aria-label="Repetir la pregunta en voz alta"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M39 24a15 15 0 1 1-5-11M35 4v10H25" fill="none" stroke="#14264A" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button>
   </div>
   <div class="dots" id="dots"></div>
   <div class="ask" id="ask"></div>
